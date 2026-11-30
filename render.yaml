@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: pets-care-hospital
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: update
+      - key: MYSQL_SSL_MODE
+        value: VERIFY_IDENTITY
+      - key: MYSQLPORT
+        value: "4000"
+      - key: MYSQLDATABASE
+        value: test
+      - key: MYSQLHOST
+        sync: false
+      - key: MYSQLUSER
+        sync: false
+      - key: MYSQLPASSWORD
+        sync: false
