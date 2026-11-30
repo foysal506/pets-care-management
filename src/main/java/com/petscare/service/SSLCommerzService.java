@@ -4,6 +4,7 @@ import com.petscare.entity.Order;
 import com.petscare.entity.PaymentConfig;
 import com.petscare.repository.PaymentConfigRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -18,6 +19,9 @@ public class SSLCommerzService {
     @Autowired
     private PaymentConfigRepository paymentConfigRepository;
 
+    @Value("${app.base-url:http://localhost:8085}")
+    private String appBaseUrl;
+
     private final RestTemplate restTemplate = new RestTemplate();
 
     public String initiatePayment(Order order) {
@@ -26,7 +30,7 @@ public class SSLCommerzService {
             throw new RuntimeException("Payment configuration not found");
 
         return sendPaymentRequest(config, order.getTotalAmount(), order.getTransactionId(), order.getCustomerName(),
-                order.getPhone(), "Pet Supplies", "http://localhost:8080/api/payment/success");
+                order.getPhone(), "Pet Supplies", appBaseUrl + "/api/payment/success");
     }
 
     public String initiatePayment(com.petscare.entity.Donation donation) {
@@ -35,7 +39,7 @@ public class SSLCommerzService {
             throw new RuntimeException("Payment configuration not found");
 
         return sendPaymentRequest(config, donation.getAmount(), donation.getTransactionId(), donation.getDonorName(),
-                donation.getPhone(), "Donation", "http://localhost:8080/api/donation/success");
+                donation.getPhone(), "Donation", appBaseUrl + "/api/donation/success");
     }
 
     private String sendPaymentRequest(PaymentConfig config, Double amount, String tranId, String cusName,
@@ -50,8 +54,8 @@ public class SSLCommerzService {
         map.add("currency", "BDT");
         map.add("tran_id", tranId);
         map.add("success_url", successUrl);
-        map.add("fail_url", "http://localhost:8080/api/payment/fail");
-        map.add("cancel_url", "http://localhost:8080/api/payment/cancel");
+        map.add("fail_url", appBaseUrl + "/api/payment/fail");
+        map.add("cancel_url", appBaseUrl + "/api/payment/cancel");
         map.add("cus_name", cusName);
         map.add("cus_email", "donor@example.com");
         map.add("cus_add1", "Dhaka");

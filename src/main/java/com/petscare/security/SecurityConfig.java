@@ -30,6 +30,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/", "/index.html", "/aboutus.html", "/login.html", "/register.html",
                                                                 "/shop.html", "/cart.html", "/adoption.html",
                                                                 "/track.html",
+                                                                "/manifest.json", "/sw.js", "/icons/**", "/favicon.ico",
                                                                 "/style.css", "/css/**", "/js/**", "/images/**")
                                                 .permitAll()
                                                 .requestMatchers("/api/auth/**", "/login", "/api/emergency/**",
