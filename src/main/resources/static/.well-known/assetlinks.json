@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onrender.pets_care_hospital.twa",
+      "sha256_cert_fingerprints": [
+        "08:6B:3E:9C:A1:29:61:83:54:A0:B2:E6:18:39:43:03:87:88:1B:41:D9:FB:8A:BF:24:DC:22:5E:CE:AA:04:88"
+      ]
+    }
+  }
+]
