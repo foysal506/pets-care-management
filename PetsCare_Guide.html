@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pets Care Hospital - Full Project Guide</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a2e; background: #fff; font-size: 13px; }
+
+  .cover {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    page-break-after: always; padding: 40px;
+  }
+  .cover .logo { font-size: 72px; margin-bottom: 20px; }
+  .cover h1 { font-size: 42px; font-weight: 700; margin-bottom: 10px; color: #e94560; }
+  .cover h2 { font-size: 22px; font-weight: 300; margin-bottom: 30px; color: #a8b2d8; }
+  .cover .badge {
+    background: rgba(233,69,96,0.2); border: 1px solid #e94560;
+    color: #e94560; padding: 8px 24px; border-radius: 50px; font-size: 14px;
+    display: inline-block; margin: 8px;
+  }
+  .cover .info { margin-top: 40px; color: #a8b2d8; font-size: 14px; line-height: 2; }
+
+  .section {
+    padding: 30px 50px; page-break-inside: avoid;
+  }
+  .section-break { page-break-before: always; }
+
+  h2.section-title {
+    font-size: 24px; color: #0f3460; border-bottom: 3px solid #e94560;
+    padding-bottom: 10px; margin-bottom: 20px; margin-top: 10px;
+  }
+  h3.sub-title {
+    font-size: 16px; color: #16213e; margin: 18px 0 10px;
+    padding-left: 12px; border-left: 4px solid #e94560;
+  }
+
+  /* Credential Tables */
+  .cred-table { width: 100%; border-collapse: collapse; margin: 10px 0 20px; }
+  .cred-table th {
+    background: #0f3460; color: white; padding: 10px 14px;
+    text-align: left; font-size: 12px; letter-spacing: 0.5px;
+  }
+  .cred-table td { padding: 9px 14px; border-bottom: 1px solid #e8e8f0; font-size: 13px; }
+  .cred-table tr:nth-child(even) td { background: #f8f8ff; }
+  .cred-table tr:hover td { background: #fff0f3; }
+  .role-badge {
+    display: inline-block; padding: 2px 10px; border-radius: 50px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-admin { background: #ffd6d6; color: #c0392b; }
+  .badge-doctor { background: #d6e8ff; color: #1a5276; }
+  .badge-rescue { background: #d6f5e8; color: #1e8449; }
+  .badge-customer { background: #fff3d6; color: #b7770d; }
+
+  .pass-pill {
+    background: #0f3460; color: #fff; padding: 2px 10px;
+    border-radius: 20px; font-family: monospace; font-size: 12px;
+  }
+
+  /* Flow diagram */
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 15px 0; }
+  .flow-box {
+    background: #0f3460; color: white; padding: 10px 18px;
+    border-radius: 8px; font-size: 12px; text-align: center; min-width: 120px;
+  }
+  .flow-arrow { font-size: 20px; color: #e94560; padding: 0 8px; font-weight: bold; }
+
+  /* Info boxes */
+  .info-box {
+    border-radius: 8px; padding: 14px 18px; margin: 12px 0; border-left: 5px solid;
+  }
+  .info-box.blue { background: #eaf2ff; border-color: #2980b9; }
+  .info-box.green { background: #eafaf1; border-color: #27ae60; }
+  .info-box.orange { background: #fef9e7; border-color: #f39c12; }
+  .info-box.red { background: #fdedec; border-color: #e74c3c; }
+  .info-box strong { display: block; margin-bottom: 5px; font-size: 13px; }
+
+  /* Step list */
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step; padding: 10px 10px 10px 50px; position: relative;
+    margin-bottom: 8px; background: #f8f9ff; border-radius: 8px;
+  }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%); background: #e94560; color: white;
+    width: 26px; height: 26px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-weight: bold; font-size: 13px;
+    line-height: 26px; text-align: center;
+  }
+
+  /* URL box */
+  .url-box {
+    background: #1a1a2e; color: #64ffda; font-family: monospace;
+    padding: 12px 20px; border-radius: 8px; font-size: 14px; margin: 10px 0;
+    letter-spacing: 0.5px;
+  }
+
+  /* 2 column */
+  .two-col { display: flex; gap: 20px; }
+  .two-col > div { flex: 1; }
+
+  /* Page number */
+  @page { margin: 15mm; }
+
+  @media print {
+    .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .info-box, .cred-table th, .flow-box, .url-box, .steps li::before,
+    .cred-table tr:nth-child(even) td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  .print-btn {
+    position: fixed; bottom: 30px; right: 30px; background: #e94560; color: white;
+    border: none; padding: 14px 28px; border-radius: 50px; font-size: 15px;
+    cursor: pointer; box-shadow: 0 4px 15px rgba(233,69,96,0.4);
+    z-index: 999;
+  }
+  .print-btn:hover { background: #c0392b; }
+  @media print { .print-btn { display: none; } }
+
+  .emoji { font-style: normal; }
+  hr.divider { border: none; border-top: 1px dashed #ddd; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ Save as PDF</button>
+
+<!-- ===== COVER PAGE ===== -->
+<div class="cover">
+  <div class="logo">🐾</div>
+  <h1>Pets Care Hospital</h1>
+  <h2>Management System — Complete Project Guide</h2>
+
+  <div>
+    <span class="badge">🌐 Web Application</span>
+    <span class="badge">☕ Spring Boot</span>
+    <span class="badge">🗄️ MySQL</span>
+    <span class="badge">📋 Version 1.0</span>
+  </div>
+
+  <div class="info">
+    <div>📅 Date: November 2026</div>
+    <div>🔗 URL: http://localhost:8085</div>
+    <div>📂 Project: Pets-Care-Management-System</div>
+  </div>
+</div>
+
+<!-- ===== TABLE OF CONTENTS ===== -->
+<div class="section section-break">
+  <h2 class="section-title">📋 Table of Contents</h2>
+  <table style="width:100%; border-collapse:collapse;">
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">1.</td><td style="padding:10px;">Project Overview</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">2.</td><td style="padding:10px;">How to Run the Project</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">3.</td><td style="padding:10px;">All Login Credentials (Username & Password)</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">4.</td><td style="padding:10px;">Emergency Rescue Flow</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">5.</td><td style="padding:10px;">Admin Dashboard Guide</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">6.</td><td style="padding:10px;">Rescue Team Guide</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">7.</td><td style="padding:10px;">Doctor Portal Guide</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">8.</td><td style="padding:10px;">Customer Guide</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 5px;">9.</td><td style="padding:10px;">Database Information</td></tr>
+    <tr><td style="padding:10px 5px;">10.</td><td style="padding:10px;">Troubleshooting</td></tr>
+  </table>
+</div>
+
+<!-- ===== SECTION 1: OVERVIEW ===== -->
+<div class="section section-break">
+  <h2 class="section-title">1. Project Overview</h2>
+
+  <div class="info-box blue">
+    <strong>🎯 What is Pets Care Hospital System?</strong>
+    একটি সম্পূর্ণ পোষা প্রাণী হাসপাতাল ম্যানেজমেন্ট সিস্টেম যেখানে Emergency Rescue, Doctor Treatment, Online Shop, Adoption এবং Donation সব পরিচালনা করা যায়।
+  </div>
+
+  <h3 class="sub-title">🏗️ Technology Stack</h3>
+  <div class="two-col">
+    <div>
+      <table class="cred-table">
+        <tr><th>Component</th><th>Technology</th></tr>
+        <tr><td>Backend</td><td>Java Spring Boot 3.2</td></tr>
+        <tr><td>Database</td><td>MySQL 8.0</td></tr>
+        <tr><td>Frontend</td><td>HTML, CSS, JavaScript</td></tr>
+        <tr><td>Build Tool</td><td>Apache Maven 3.9.6</td></tr>
+        <tr><td>Java Version</td><td>JDK 25</td></tr>
+        <tr><td>Security</td><td>Spring Security</td></tr>
+      </table>
+    </div>
+    <div>
+      <table class="cred-table">
+        <tr><th>Module</th><th>Description</th></tr>
+        <tr><td>🚨 Emergency</td><td>Rescue & Treatment</td></tr>
+        <tr><td>🛒 Shop</td><td>Pet Products</td></tr>
+        <tr><td>🐕 Adoption</td><td>Pet Adoption</td></tr>
+        <tr><td>❤️ Donation</td><td>Charity</td></tr>
+        <tr><td>📊 Admin</td><td>Full Management</td></tr>
+        <tr><td>📱 Tracking</td><td>Application Status</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3 class="sub-title">👥 User Roles</h3>
+  <div class="flow" style="justify-content:center; gap:15px; flex-wrap:wrap;">
+    <div class="flow-box" style="background:#c0392b;">👑 Admin</div>
+    <div class="flow-box" style="background:#1a5276;">🩺 Doctor</div>
+    <div class="flow-box" style="background:#1e8449;">🚑 Rescue Team</div>
+    <div class="flow-box" style="background:#7d6608;">👤 Customer</div>
+  </div>
+</div>
+
+<!-- ===== SECTION 2: HOW TO RUN ===== -->
+<div class="section section-break">
+  <h2 class="section-title">2. How to Run the Project</h2>
+
+  <div class="info-box orange">
+    <strong>⚠️ Prerequisites</strong>
+    MySQL Server চালু থাকতে হবে এবং <code>petscare</code> database তৈরি থাকতে হবে।
+  </div>
+
+  <h3 class="sub-title">🚀 Start the Server</h3>
+  <ol class="steps">
+    <li>File Explorer খুলুন → <code>Desktop → Pets-Care-Management-System → Pets-Care-Management-System-main</code> ফোল্ডারে যান</li>
+    <li><strong>run.bat</strong> ফাইলে double-click করুন (অথবা PowerShell-এ <code>.\run.bat</code> লিখুন)</li>
+    <li>Terminal-এ <strong>"Started PetsCareApplication"</strong> দেখা গেলে server ready</li>
+    <li>Browser খুলুন এবং নিচের URL-এ যান:</li>
+  </ol>
+
+  <div class="url-box">🌐 http://localhost:8085</div>
+
+  <h3 class="sub-title">⏱️ Important Notes</h3>
+  <div class="info-box green">
+    <strong>✅ Server start হতে ৩০-৬০ সেকেন্ড সময় লাগে — ধৈর্য রাখুন!</strong>
+    যদি page না আসে, আরও ১ মিনিট অপেক্ষা করে Refresh করুন।
+  </div>
+
+  <h3 class="sub-title">📂 Project Location</h3>
+  <div class="url-box">📁 C:\Users\win-10\Desktop\Pets-Care-Management-System\Pets-Care-Management-System-main</div>
+
+  <div class="two-col" style="margin-top:15px;">
+    <div>
+      <div class="info-box blue">
+        <strong>🗄️ Database Config</strong>
+        Name: <strong>petscare</strong><br>
+        User: <strong>root</strong><br>
+        Password: <strong>root1234</strong><br>
+        Port: <strong>3306</strong>
+      </div>
+    </div>
+    <div>
+      <div class="info-box blue">
+        <strong>⚙️ Server Config</strong>
+        Port: <strong>8085</strong><br>
+        Java: <strong>JDK 25</strong><br>
+        Maven: <strong>3.9.6</strong><br>
+        Profile: <strong>default</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 3: CREDENTIALS ===== -->
+<div class="section section-break">
+  <h2 class="section-title">3. All Login Credentials</h2>
+
+  <div class="info-box blue">
+    <strong>🔗 Login URL</strong>
+    http://localhost:8085 → উপরে "Login" বাটনে click করুন → Role select করুন → Username & Password দিন
+  </div>
+
+  <!-- ADMIN -->
+  <h3 class="sub-title">👑 Admin Account</h3>
+  <table class="cred-table">
+    <tr><th>Role</th><th>Username</th><th>Password</th><th>Dashboard URL</th></tr>
+    <tr>
+      <td><span class="role-badge badge-admin">ADMIN</span></td>
+      <td><strong>admin</strong></td>
+      <td><span class="pass-pill">admin123</span></td>
+      <td>localhost:8085/admin.html</td>
+    </tr>
+  </table>
+
+  <!-- DOCTORS -->
+  <h3 class="sub-title">🩺 Doctor Accounts</h3>
+  <table class="cred-table">
+    <tr><th>Name</th><th>Username</th><th>Password</th><th>Specialty</th></tr>
+    <tr><td>Rupa Doctor</td><td><strong>rupa</strong></td><td><span class="pass-pill">1234</span></td><td>Surgeon</td></tr>
+    <tr><td>Farzana Chowdhury</td><td><strong>emp1</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Sabbir Miah</td><td><strong>emp2</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Sajid Uddin</td><td><strong>emp3</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Puja Islam</td><td><strong>emp4</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Nabil Hasan</td><td><strong>emp5</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Sohel Uddin</td><td><strong>emp6</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Arif Saha</td><td><strong>emp7</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Sakib Saha</td><td><strong>emp8</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Tasnim Rahman</td><td><strong>emp9</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Brishti Uddin</td><td><strong>emp10</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Ratul Islam</td><td><strong>emp11</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Rafi Saha</td><td><strong>emp12</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Siam Uddin</td><td><strong>emp13</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Ritu Roy</td><td><strong>emp14</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+    <tr><td>Towhid Islam</td><td><strong>emp15</strong></td><td><span class="pass-pill">pass123</span></td><td>Doctor</td></tr>
+  </table>
+  <div style="color:#666; font-size:12px; margin-bottom:10px;">📌 Doctor login করতে Login modal-এ <strong>"Doctor"</strong> tab select করুন</div>
+
+  <!-- RESCUE -->
+  <h3 class="sub-title">🚑 Rescue Team Accounts</h3>
+  <table class="cred-table">
+    <tr><th>Name</th><th>Username</th><th>Password</th><th>Location</th></tr>
+    <tr><td>Rescue One (Main)</td><td><strong>rescue_main</strong></td><td><span class="pass-pill">1234</span></td><td>Dhaka</td></tr>
+    <tr><td>Sabrina Hasan</td><td><strong>rescue1</strong></td><td><span class="pass-pill">pass123</span></td><td>Dhaka</td></tr>
+    <tr><td>Riya Chowdhury</td><td><strong>rescue2</strong></td><td><span class="pass-pill">pass123</span></td><td>Khulna</td></tr>
+    <tr><td>Shahadat Saha</td><td><strong>rescue3</strong></td><td><span class="pass-pill">pass123</span></td><td>Pabna</td></tr>
+    <tr><td>Sabrina Miah</td><td><strong>rescue4</strong></td><td><span class="pass-pill">pass123</span></td><td>Satkhira</td></tr>
+    <tr><td>Afroza Rahman</td><td><strong>rescue5</strong></td><td><span class="pass-pill">pass123</span></td><td>Rajshahi</td></tr>
+    <tr><td>Siam Chowdhury</td><td><strong>rescue6</strong></td><td><span class="pass-pill">pass123</span></td><td>Dhaka</td></tr>
+    <tr><td>Rafi Islam</td><td><strong>rescue7</strong></td><td><span class="pass-pill">pass123</span></td><td>Khulna</td></tr>
+    <tr><td>Fatema Roy</td><td><strong>rescue8</strong></td><td><span class="pass-pill">pass123</span></td><td>Dhaka</td></tr>
+    <tr><td>Farzana Ahmed</td><td><strong>rescue9</strong></td><td><span class="pass-pill">pass123</span></td><td>Rajshahi</td></tr>
+    <tr><td>Farhana Chowdhury</td><td><strong>rescue10</strong></td><td><span class="pass-pill">pass123</span></td><td>Dhaka</td></tr>
+    <tr><td>Tanzim Ahmed</td><td><strong>rescue11</strong></td><td><span class="pass-pill">pass123</span></td><td>Pabna</td></tr>
+    <tr><td>Nabil Chowdhury</td><td><strong>rescue12</strong></td><td><span class="pass-pill">pass123</span></td><td>Khulna</td></tr>
+    <tr><td>Hasan Das</td><td><strong>rescue13</strong></td><td><span class="pass-pill">pass123</span></td><td>Dhaka</td></tr>
+    <tr><td>Jannat Chowdhury</td><td><strong>rescue14</strong></td><td><span class="pass-pill">pass123</span></td><td>Satkhira</td></tr>
+    <tr><td>Sumaiya Roy</td><td><strong>rescue15</strong></td><td><span class="pass-pill">pass123</span></td><td>Rajshahi</td></tr>
+    <tr><td>Ritu Saha</td><td><strong>rescue16</strong></td><td><span class="pass-pill">pass123</span></td><td>Dhaka</td></tr>
+    <tr><td>Jannat Das</td><td><strong>rescue17</strong></td><td><span class="pass-pill">pass123</span></td><td>Khulna</td></tr>
+    <tr><td>Hasan Chowdhury</td><td><strong>rescue18</strong></td><td><span class="pass-pill">pass123</span></td><td>Pabna</td></tr>
+    <tr><td>Nadia Islam</td><td><strong>rescue19</strong></td><td><span class="pass-pill">pass123</span></td><td>Dhaka</td></tr>
+    <tr><td>Parvez Das</td><td><strong>rescue20</strong></td><td><span class="pass-pill">pass123</span></td><td>Rajshahi</td></tr>
+    <tr><td>Nabil Miah</td><td><strong>rescue21</strong></td><td><span class="pass-pill">pass123</span></td><td>Dhaka</td></tr>
+    <tr><td>Arif Islam</td><td><strong>rescue22</strong></td><td><span class="pass-pill">pass123</span></td><td>Khulna</td></tr>
+  </table>
+  <div style="color:#666; font-size:12px; margin-bottom:10px;">📌 Rescue login করতে Login modal-এ <strong>"Rescue"</strong> tab select করুন</div>
+
+  <!-- CUSTOMERS -->
+  <h3 class="sub-title">👤 Customer Accounts</h3>
+  <table class="cred-table">
+    <tr><th>Username</th><th>Password</th><th>Note</th></tr>
+    <tr><td>customer1 ~ customer22</td><td><span class="pass-pill">pass123</span></td><td>সব customer-এর password একই</td></tr>
+  </table>
+  <div style="color:#666; font-size:12px;">📌 Customer login করতে Login modal-এ <strong>"Customer"</strong> tab select করুন (Register করেও নতুন account বানাতে পারবেন)</div>
+
+  <!-- QUICK REF -->
+  <h3 class="sub-title">🔑 Quick Reference</h3>
+  <div class="info-box green">
+    <strong>সহজে মনে রাখার নিয়ম:</strong>
+    &nbsp;&nbsp;• বেশিরভাগ সবার password → <strong>pass123</strong><br>
+    &nbsp;&nbsp;• Admin → <strong>admin123</strong><br>
+    &nbsp;&nbsp;• rupa ও rescue_main → <strong>1234</strong>
+  </div>
+</div>
+
+<!-- ===== SECTION 4: EMERGENCY FLOW ===== -->
+<div class="section section-break">
+  <h2 class="section-title">4. Emergency Rescue Flow</h2>
+
+  <div class="info-box orange">
+    <strong>⚡ Emergency পাঠানো থেকে Treatment পর্যন্ত সম্পূর্ণ প্রক্রিয়া নিচে দেওয়া হলো</strong>
+  </div>
+
+  <h3 class="sub-title">📋 Step-by-Step Flow</h3>
+  <div class="flow" style="flex-direction:column; align-items:flex-start; gap:5px;">
+    <div style="display:flex; align-items:center; gap:10px; width:100%;">
+      <div class="flow-box" style="background:#7d6608; min-width:200px;">👤 Customer</div>
+      <div class="flow-arrow">→</div>
+      <div style="font-size:12px; color:#555;">Emergency form পূরণ করে Submit করে (নাম, ফোন, এলাকা, প্রাণীর ধরন, সমস্যার বিবরণ)</div>
+    </div>
+    <div style="padding-left:90px; color:#aaa; font-size:18px;">↓</div>
+    <div style="display:flex; align-items:center; gap:10px; width:100%;">
+      <div class="flow-box" style="background:#1a5276; min-width:200px;">🖥️ System</div>
+      <div class="flow-arrow">→</div>
+      <div style="font-size:12px; color:#555;">স্বয়ংক্রিয়ভাবে নিকটবর্তী Rescue Team assign করে এবং Confirmation modal দেখায়</div>
+    </div>
+    <div style="padding-left:90px; color:#aaa; font-size:18px;">↓</div>
+    <div style="display:flex; align-items:center; gap:10px; width:100%;">
+      <div class="flow-box" style="background:#1e8449; min-width:200px;">🚑 Rescue Team</div>
+      <div class="flow-arrow">→</div>
+      <div style="font-size:12px; color:#555;">Dashboard-এ URGENT mission দেখতে পায় → গিয়ে প্রাণী উদ্ধার করে → "Mark as Rescued" চাপে</div>
+    </div>
+    <div style="padding-left:90px; color:#aaa; font-size:18px;">↓</div>
+    <div style="display:flex; align-items:center; gap:10px; width:100%;">
+      <div class="flow-box" style="background:#1a5276; min-width:200px;">🩺 Doctor</div>
+      <div class="flow-arrow">→</div>
+      <div style="font-size:12px; color:#555;">My Patients-এ case দেখতে পায় → Treatment করে → Medicine prescribe করে → Healthy mark করে</div>
+    </div>
+    <div style="padding-left:90px; color:#aaa; font-size:18px;">↓</div>
+    <div style="display:flex; align-items:center; gap:10px; width:100%;">
+      <div class="flow-box" style="background:#c0392b; min-width:200px;">📊 Admin</div>
+      <div class="flow-arrow">→</div>
+      <div style="font-size:12px; color:#555;">সব কিছু monitor করে — Treatments, Applications, Rescue Team, Doctors সব দেখতে পায়</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <h3 class="sub-title">🧪 Test করার নিয়ম</h3>
+  <ol class="steps">
+    <li>Browser-এ <strong>http://localhost:8085</strong> খুলুন</li>
+    <li><strong>"Emergency Rescue"</strong> বাটনে click করুন → Form পূরণ করুন → Submit করুন</li>
+    <li>Popup-এ Assigned Rescue ও Doctor-এর নাম দেখুন</li>
+    <li>নতুন tab-এ <strong>rescue_main / 1234</strong> দিয়ে Rescue login করুন</li>
+    <li>Active Missions-এ আপনার request দেখুন → <strong>"Mark as Rescued"</strong> চাপুন</li>
+    <li>নতুন tab-এ <strong>rupa / 1234</strong> দিয়ে Doctor login করুন</li>
+    <li><strong>"My Patients"</strong> tab-এ case দেখুন → Treatment করুন</li>
+  </ol>
+
+  <h3 class="sub-title">📍 Application Track করুন</h3>
+  <div class="url-box">🔗 http://localhost:8085/track.html → Application ID দিয়ে status দেখুন</div>
+</div>
+
+<!-- ===== SECTION 5: ADMIN GUIDE ===== -->
+<div class="section section-break">
+  <h2 class="section-title">5. Admin Dashboard Guide</h2>
+  <div class="url-box">🔗 http://localhost:8085/admin.html — Username: admin | Password: admin123</div>
+
+  <h3 class="sub-title">📊 Admin Dashboard Features</h3>
+  <table class="cred-table">
+    <tr><th>Menu</th><th>কী করা যায়</th></tr>
+    <tr><td>📈 Overview</td><td>Total Customers, Doctors, Rescue Teams, Revenue দেখা</td></tr>
+    <tr><td>🩺 Doctors</td><td>Doctor list দেখা, নতুন Doctor add করা, delete করা</td></tr>
+    <tr><td>🚑 Rescue Team</td><td>Rescue member list, নতুন member add করা</td></tr>
+    <tr><td>🛒 Shop Items</td><td>Product add/edit/delete করা</td></tr>
+    <tr><td>💊 Treatments</td><td>সব treatment live দেখা (Live Treatment Oversight)</td></tr>
+    <tr><td>📋 Applications</td><td>সব Emergency Application দেখা</td></tr>
+    <tr><td>🛍️ Orders</td><td>Customer orders দেখা ও manage করা</td></tr>
+    <tr><td>🐕 Adoption</td><td>Adoption requests দেখা ও approve/reject করা</td></tr>
+    <tr><td>❤️ Donations</td><td>Donation records দেখা</td></tr>
+  </table>
+
+  <div class="info-box green">
+    <strong>✅ Admin সব কিছু দেখতে ও manage করতে পারে</strong>
+    Admin panel-এ login করলে সব real-time data দেখা যায়।
+  </div>
+</div>
+
+<!-- ===== SECTION 6: RESCUE GUIDE ===== -->
+<div class="section section-break">
+  <h2 class="section-title">6. Rescue Team Guide</h2>
+  <div class="url-box">🔗 http://localhost:8085/rescue.html — Login: Rescue tab → rescue_main / 1234</div>
+
+  <h3 class="sub-title">📱 Rescue Dashboard</h3>
+  <ol class="steps">
+    <li><strong>Active Missions</strong> tab-এ সব URGENT mission দেখা যায়</li>
+    <li>প্রতিটি card-এ Location, Phone, Problem Description দেখা যায়</li>
+    <li>Mission সম্পন্ন করে <strong>"Mark as Rescued"</strong> বাটন চাপুন</li>
+    <li>Rescue done হলে Doctor automatically notify হয়</li>
+    <li><strong>Mission History</strong> tab-এ পুরনো missions দেখা যায়</li>
+  </ol>
+
+  <div class="info-box orange">
+    <strong>⚠️ Important</strong>
+    Dashboard auto-refresh হয় প্রতি ৩০ সেকেন্ডে। নতুন mission আসলে দেখা যাবে।
+  </div>
+</div>
+
+<!-- ===== SECTION 7: DOCTOR GUIDE ===== -->
+<div class="section section-break">
+  <h2 class="section-title">7. Doctor Portal Guide</h2>
+  <div class="url-box">🔗 http://localhost:8085/doctor.html — Login: Doctor tab → rupa / 1234</div>
+
+  <h3 class="sub-title">🩺 Doctor Portal Features</h3>
+  <ol class="steps">
+    <li><strong>Available Cases</strong> — Rescue complete হওয়ার পর cases এখানে আসে</li>
+    <li>Filter দিয়ে নিজের specialty অনুযায়ী cases দেখুন (<strong>Show All Cases</strong> বেছে নিন)</li>
+    <li><strong>My Patients</strong> — Assigned cases ও treatment history দেখুন</li>
+    <li>Medicine prescribe করুন ও treatment notes লিখুন</li>
+    <li>Patient সুস্থ হলে <strong>"Mark as Healthy"</strong> করুন</li>
+  </ol>
+
+  <div class="info-box blue">
+    <strong>💡 Tip</strong>
+    Filter → <strong>"Show All Cases"</strong> select করলে সব cases দেখা যাবে। "Match My Specialty" শুধু specialty match হলে দেখায়।
+  </div>
+</div>
+
+<!-- ===== SECTION 8: CUSTOMER GUIDE ===== -->
+<div class="section section-break">
+  <h2 class="section-title">8. Customer Guide</h2>
+
+  <h3 class="sub-title">🏠 Homepage Features (Login ছাড়াই)</h3>
+  <table class="cred-table">
+    <tr><th>Feature</th><th>URL</th><th>Description</th></tr>
+    <tr><td>🚨 Emergency Rescue</td><td>/index.html</td><td>Emergency form submit করুন</td></tr>
+    <tr><td>🔍 Track Application</td><td>/track.html</td><td>Application ID দিয়ে status দেখুন</td></tr>
+    <tr><td>🛒 Shop</td><td>/shop.html</td><td>Pet products কিনুন</td></tr>
+    <tr><td>🐕 Adoption</td><td>/adoption.html</td><td>Pet adopt করুন</td></tr>
+    <tr><td>❤️ Donate</td><td>/index.html</td><td>Donation করুন</td></tr>
+  </table>
+
+  <h3 class="sub-title">👤 Customer Login করুন</h3>
+  <ol class="steps">
+    <li>Homepage-এ Login বাটন → <strong>Customer</strong> tab select করুন</li>
+    <li>Username: <strong>customer1</strong>, Password: <strong>pass123</strong></li>
+    <li>অথবা নতুন account: <strong>"Register Here"</strong> click করুন</li>
+  </ol>
+</div>
+
+<!-- ===== SECTION 9: DATABASE ===== -->
+<div class="section section-break">
+  <h2 class="section-title">9. Database Information</h2>
+
+  <div class="two-col">
+    <div>
+      <div class="info-box blue">
+        <strong>🗄️ MySQL Connection</strong>
+        Database: <strong>petscare</strong><br>
+        Host: <strong>localhost:3306</strong><br>
+        Username: <strong>root</strong><br>
+        Password: <strong>root1234</strong>
+      </div>
+    </div>
+    <div>
+      <div class="info-box green">
+        <strong>📋 Main Tables</strong>
+        admins, customer, employee<br>
+        rescueteam, emergencyapplication<br>
+        treatments, products, orders<br>
+        adoptionpets, donation, medicines
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub-title">📊 Treatment Status Values</h3>
+  <table class="cred-table">
+    <tr><th>Status</th><th>মানে</th></tr>
+    <tr><td>Emergency Submitted</td><td>Application জমা হয়েছে</td></tr>
+    <tr><td>Rescue Assigned</td><td>Rescue team assign হয়েছে, যাওয়ার অপেক্ষা</td></tr>
+    <tr><td>Awaiting Doctor</td><td>Rescue done, Doctor assign হয়েছে</td></tr>
+    <tr><td>Under Treatment</td><td>Doctor treatment করছে</td></tr>
+    <tr><td>Completed</td><td>সম্পূর্ণ সুস্থ</td></tr>
+    <tr><td>Rejected</td><td>Reject করা হয়েছে</td></tr>
+  </table>
+</div>
+
+<!-- ===== SECTION 10: TROUBLESHOOTING ===== -->
+<div class="section section-break">
+  <h2 class="section-title">10. Troubleshooting</h2>
+
+  <table class="cred-table">
+    <tr><th>সমস্যা</th><th>সমাধান</th></tr>
+    <tr>
+      <td>🔴 Page load হচ্ছে না</td>
+      <td>run.bat দিয়ে server চালু করুন। ৬০ সেকেন্ড অপেক্ষা করুন।</td>
+    </tr>
+    <tr>
+      <td>🔴 Login হচ্ছে না</td>
+      <td>সঠিক Role tab select করুন (Doctor/Rescue/Customer/Admin)</td>
+    </tr>
+    <tr>
+      <td>🔴 Rescue dashboard empty</td>
+      <td>নতুন করে Login করুন। Browser hard refresh করুন (Ctrl+Shift+R)</td>
+    </tr>
+    <tr>
+      <td>🔴 Doctor-এ case আসছে না</td>
+      <td>আগে Rescue "Mark as Rescued" করতে হবে। Filter → "Show All Cases" করুন।</td>
+    </tr>
+    <tr>
+      <td>🔴 Database error</td>
+      <td>MySQL service চালু আছে কিনা দেখুন। Password: root1234</td>
+    </tr>
+    <tr>
+      <td>🔴 Port 8085 already in use</td>
+      <td>Task Manager → Java process kill করুন → আবার run.bat চালান</td>
+    </tr>
+  </table>
+
+  <div class="info-box green" style="margin-top:20px;">
+    <strong>✅ সব ঠিকঠাক থাকলে এই URL গুলো কাজ করবে:</strong>
+    &nbsp;&nbsp;• http://localhost:8085 → Homepage<br>
+    &nbsp;&nbsp;• http://localhost:8085/admin.html → Admin Panel<br>
+    &nbsp;&nbsp;• http://localhost:8085/rescue.html → Rescue Dashboard<br>
+    &nbsp;&nbsp;• http://localhost:8085/doctor.html → Doctor Portal<br>
+    &nbsp;&nbsp;• http://localhost:8085/track.html → Track Application
+  </div>
+
+  <div style="text-align:center; margin-top:40px; padding:20px; background:#f8f9ff; border-radius:12px;">
+    <div style="font-size:36px;">🐾</div>
+    <div style="font-size:18px; font-weight:700; color:#0f3460; margin:10px 0;">Pets Care Hospital Management System</div>
+    <div style="color:#888; font-size:12px;">Version 1.0 | Built with Spring Boot + MySQL | © 2026</div>
+  </div>
+</div>
+
+</body>
+</html>
