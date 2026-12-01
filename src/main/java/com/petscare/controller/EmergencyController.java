@@ -101,11 +101,9 @@ public class EmergencyController {
             String rescueLocation = assignedRescue != null ? assignedRescue.getLocation() : "-";
             String rescueStatus = assignedRescue != null ? assignedRescue.getStatus() : "-";
 
-            String doctorName = assignedDoctor != null
-                    ? "After Rescue -> Dr. " + assignedDoctor.getFirstName() + " " + assignedDoctor.getLastName()
-                    : "Assigned after rescue";
-            String doctorSpecialty = assignedDoctor != null ? assignedDoctor.getSpecialty() : "-";
-            String doctorPhone = assignedDoctor != null ? assignedDoctor.getPhone() : "-";
+            String doctorName = "Assigned after Rescue Team marks as Rescued";
+            String doctorSpecialty = "Based on pet condition";
+            String doctorPhone = "-";
 
             Map<String, Object> responseMap = new HashMap<>();
             responseMap.put("success", true);

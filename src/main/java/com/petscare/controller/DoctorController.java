@@ -85,10 +85,12 @@ public class DoctorController {
                 continue;
             }
 
-            // Wait for Rescue Team first when a rescue mission is still in progress
-            boolean waitingForRescue = "Rescue Assigned".equalsIgnoreCase(status)
-                    || ("Emergency Submitted".equalsIgnoreCase(status) && t != null && t.getRescueId() != null);
-            if (waitingForRescue) {
+            // Strict handoff: Doctor ONLY sees cases after Rescue Team has marked them rescued
+            boolean readyForDoctor = "Awaiting Doctor".equalsIgnoreCase(status)
+                    || "Rescued".equalsIgnoreCase(status)
+                    || "Under Treatment".equalsIgnoreCase(status)
+                    || "RescueRequested".equalsIgnoreCase(status);
+            if (!readyForDoctor) {
                 continue;
             }
 

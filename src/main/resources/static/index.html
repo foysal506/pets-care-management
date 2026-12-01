@@ -16,6 +16,7 @@
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
     <script src="/js/pwa.js" defer></script>
+    <script src="/js/auth.js" defer></script>
 </head>
 
 <body>
@@ -211,15 +212,18 @@
             <h2 class="text-center mb-3" style="color:#1e293b; font-weight:700;">Welcome Back</h2>
 
             <div class="login-tabs">
-                <div class="tab active" onclick="switchTab('doctor')">Doctor</div>
-                <div class="tab" onclick="switchTab('rescue')">Rescue</div>
-                <div class="tab" onclick="switchTab('admin')">Admin</div>
+                <div class="tab active" onclick="switchTab('customer', this)">Customer</div>
+                <div class="tab" onclick="switchTab('doctor', this)">Doctor</div>
+                <div class="tab" onclick="switchTab('rescue', this)">Rescue</div>
+                <div class="tab" onclick="switchTab('admin', this)">Admin</div>
             </div>
 
+            <div id="modalGoogleBtn" style="margin-bottom:0.85rem; display:flex; justify-content:center;"></div>
+
             <form onsubmit="handleLogin(event)">
-                <input type="hidden" id="loginType" name="type" value="doctor">
+                <input type="hidden" id="loginType" name="type" value="customer">
                 <div class="form-group" style="position:relative;">
-                    <label style="color:#475569; font-size:0.9rem;">Username</label>
+                    <label style="color:#475569; font-size:0.9rem;">Username or Email</label>
                     <div style="position:relative;">
                         <i class="fa-solid fa-user" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8;"></i>
                         <input type="text" name="username" required style="padding-left:2.5rem; background:#f8fafc; border:1px solid #cbd5e1;">
@@ -232,13 +236,14 @@
                         <input type="password" name="password" required style="padding-left:2.5rem; background:#f8fafc; border:1px solid #cbd5e1;">
                     </div>
                 </div>
-                <button type="submit" class="btn-submit" style="width:100%; margin-top:1rem; padding:1rem; font-size:1.1rem; border-radius:0.75rem; background:linear-gradient(135deg, var(--primary), var(--primary-light)); border:none; box-shadow:0 10px 15px -3px rgba(37, 99, 235, 0.4);">
+                <p id="modalLoginError" style="display:none; color:#dc2626; font-size:0.88rem; margin-bottom:0.65rem;"></p>
+                <button type="submit" class="btn-submit" style="width:100%; margin-top:0.5rem; padding:0.95rem; font-size:1.05rem; border-radius:0.75rem; background:linear-gradient(135deg, var(--primary), var(--primary-light)); border:none; box-shadow:0 10px 15px -3px rgba(37, 99, 235, 0.4);">
                     Login Securely <i class="fa-solid fa-arrow-right-to-bracket ml-2"></i>
                 </button>
             </form>
 
             <p class="text-center mt-3" style="font-size:0.95rem; color:#64748b;">
-                New user? <a href="/client.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Register here</a>
+                New customer? <a href="/register.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Register here</a>
             </p>
         </div>
     </div>
@@ -291,16 +296,16 @@
             <p class="text-muted mb-3">Your emergency request has been received.</p>
 
             <!-- Applicant Info -->
-            <div style="background:var(--bg-light); padding:1rem; border-radius:0.5rem; text-align:left; margin-bottom:1rem;">
+            <div style="background:var(--bg-light); padding:0.75rem; border-radius:0.5rem; text-align:left; margin-bottom:0.65rem;">
                 <p><strong>Application ID:</strong> <span id="confAppId"
-                        style="color:var(--primary); font-size:1.2rem; font-weight:700;">#</span></p>
+                        style="color:var(--primary); font-size:1.15rem; font-weight:700;">#</span></p>
                 <p><strong>Name:</strong> <span id="confName"></span></p>
                 <p><strong>Phone:</strong> <span id="confPhone"></span></p>
             </div>
 
             <!-- Rescue Team Assignment -->
-            <div style="background:#fff3cd; border:1.5px solid #ffc107; padding:1rem; border-radius:0.5rem; text-align:left; margin-bottom:1rem;">
-                <p style="font-size:1rem; font-weight:700; color:#856404; margin-bottom:0.5rem;">
+            <div style="background:#fff3cd; border:1.5px solid #ffc107; padding:0.75rem; border-radius:0.5rem; text-align:left; margin-bottom:0.65rem;">
+                <p style="font-size:0.95rem; font-weight:700; color:#856404; margin-bottom:0.35rem;">
                     🚑 Assigned Rescue Team
                 </p>
                 <p><strong>Name:</strong> <span id="confRescueName" style="color:#333;"></span></p>
@@ -309,13 +314,12 @@
             </div>
 
             <!-- Doctor Assignment -->
-            <div style="background:#d1ecf1; border:1.5px solid #17a2b8; padding:1rem; border-radius:0.5rem; text-align:left; margin-bottom:1.5rem;">
-                <p style="font-size:1rem; font-weight:700; color:#0c5460; margin-bottom:0.5rem;">
-                    🩺 Doctor (Assigned After Rescue)
+            <div style="background:#d1ecf1; border:1.5px solid #17a2b8; padding:0.75rem; border-radius:0.5rem; text-align:left; margin-bottom:1rem;">
+                <p style="font-size:0.95rem; font-weight:700; color:#0c5460; margin-bottom:0.35rem;">
+                    🩺 Next Step (Doctor)
                 </p>
-                <p><strong>Name:</strong> <span id="confDoctorName" style="color:#333;"></span></p>
-                <p><strong>Specialty:</strong> <span id="confDoctorSpecialty" style="color:#333;"></span></p>
-                <p><strong>Phone:</strong> <span id="confDoctorPhone" style="color:#333;"></span></p>
+                <p><strong>Status:</strong> <span id="confDoctorName" style="color:#333;"></span></p>
+                <p style="display:none;"><span id="confDoctorSpecialty"></span> <span id="confDoctorPhone"></span></p>
             </div>
 
             <div style="display:flex; gap:1rem;">
@@ -327,7 +331,14 @@
     </div>
 
     <script>
-        function openLogin() { document.getElementById('loginModal').classList.add('active'); }
+        function openLogin() {
+            document.getElementById('loginModal').classList.add('active');
+            const err = document.getElementById('modalLoginError');
+            if (err) err.style.display = 'none';
+            if (window.initGoogleSignIn) {
+                window.initGoogleSignIn('modalGoogleBtn', 'modalLoginError');
+            }
+        }
         function closeLogin() { document.getElementById('loginModal').classList.remove('active'); }
         function openDonate() { document.getElementById('donateModal').classList.add('active'); }
         function closeDonate() { document.getElementById('donateModal').classList.remove('active'); }
@@ -357,20 +368,23 @@
             const modal = document.getElementById('confirmationModal');
             modal.style.display = 'none';
             modal.classList.remove('active');
-            // Optional: Reload page on close to prevent resubmission confusion
-            // window.location.reload();
         }
 
-        function switchTab(type) {
+        function switchTab(type, tabEl) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
+            const target = tabEl || (typeof event !== 'undefined' ? event.target : null);
+            if (target) target.classList.add('active');
             document.getElementById('loginType').value = type;
+            const gWrap = document.getElementById('modalGoogleBtn');
+            if (gWrap) gWrap.style.display = type === 'customer' ? 'flex' : 'none';
         }
 
         function handleLogin(e) {
             e.preventDefault();
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData.entries());
+            const errEl = document.getElementById('modalLoginError');
+            if (errEl) errEl.style.display = 'none';
 
             fetch('/login', {
                 method: 'POST',
@@ -380,23 +394,13 @@
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
-                        // Set cookies for user session
-                        document.cookie = `user=${data.username}; path=/`;
-                        document.cookie = `userId=${res.userId}; path=/`;
-
-                        // Set role-specific cookies
-                        if (data.type === 'doctor') {
-                            document.cookie = `doctorId=${res.userId}; path=/`;
-                            // Set specialty from response if available
-                            const doctorSpecialty = res.specialty || 'General';
-                            document.cookie = `specialty=${doctorSpecialty}; path=/`;
-                        } else if (data.type === 'rescue') {
-                            document.cookie = `rescueId=${res.userId}; path=/`;
-                        } else if (data.type === 'customer') {
-                            document.cookie = `customerId=${res.userId}; path=/`;
+                        if (window.setAuthCookies) {
+                            window.setAuthCookies(data.username, res);
                         }
-
                         window.location.href = res.redirect;
+                    } else if (errEl) {
+                        errEl.textContent = res.message || 'Invalid username or password';
+                        errEl.style.display = 'block';
                     } else {
                         alert(res.message);
                     }
