@@ -10,25 +10,26 @@ public class Pet {
     @Column(name = "PetID")
     private Integer id;
 
-    @Column(name = "Pet_Name", nullable = false)
+    @Column(name = "PetName", nullable = false)
     private String petName;
 
-    @Column(name = "Age", nullable = false)
+    @Column(name = "Age")
     private String age;
 
-    @Column(name = "Species", nullable = false)
+    @Column(name = "Species")
     private String species;
 
     @Column(name = "Price", nullable = false)
     private Double price;
 
-    @Column(name = "Pet_Type", nullable = false)
+    @Column(name = "PetType")
     private String petType;
 
-    @Column(name = "ImagePath", nullable = false)
+    @Lob
+    @Column(name = "ImagePath", columnDefinition = "LONGTEXT")
     private String imagePath;
 
-    @Column(name = "AdminID", nullable = false)
+    @Column(name = "AdminID")
     private Integer adminId;
 
     // Getters and Setters

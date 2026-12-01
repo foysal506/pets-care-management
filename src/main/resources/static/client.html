@@ -17,25 +17,39 @@
 
 <body>
     <header>
-        <div class="logo"><i class="fa-solid fa-user"></i> My Dashboard</div>
-        <nav>
-            <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="shop.html"><i class="fa-solid fa-bag-shopping"></i> Shop</a></li>
-                <li><a href="cart.html"><i class="fa-solid fa-cart-shopping"></i> Cart (<span
-                            id="cartCount">0</span>)</a></li>
-                <li><a href="/logout" class="btn-login">Logout</a></li>
-            </ul>
-        </nav>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="logo"><i class="fa-solid fa-user"></i> My Dashboard</div>
+            <nav>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/#emergency">Emergency</a></li>
+                    <li><a href="shop.html"><i class="fa-solid fa-bag-shopping"></i> Shop</a></li>
+                    <li><a href="adoption.html">Adoption</a></li>
+                    <li><a href="cart.html"><i class="fa-solid fa-cart-shopping"></i> Cart (<span id="cartCount">0</span>)</a></li>
+                    <li><a href="/logout" class="btn-login">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
     </header>
 
     <div class="dashboard-container">
-        <h2 style="margin-bottom: 1.5rem;">My Pets</h2>
-        <div class="services" id="myPets">
+        <div class="card mb-4" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+            <div>
+                <h2 style="margin:0 0 0.25rem;" id="welcomeCustomer">Welcome!</h2>
+                <p style="color:var(--text-secondary); margin:0;">Quick access to emergency rescue, pet shop, and adoption.</p>
+            </div>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                <a href="/#emergency" class="btn-primary" style="background:var(--danger);"><i class="fa-solid fa-truck-medical"></i> Emergency Rescue</a>
+                <a href="/track.html" class="btn-login"><i class="fa-solid fa-magnifying-glass"></i> Track Status</a>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 1.5rem;">Available Hospital Pets</h2>
+        <div class="services" id="myPets" style="padding:0;">
             <p style="color: var(--text-muted);">Loading...</p>
         </div>
 
-        <h2 style="margin-bottom: 1.5rem; margin-top: 3rem;">My Orders</h2>
+        <h2 style="margin-bottom: 1.5rem; margin-top: 2.5rem;">My Orders</h2>
         <table class="data-table">
             <thead>
                 <tr>
@@ -55,7 +69,6 @@
     </div>
 
     <script>
-        // Update cart count from localStorage
         function updateCartCount() {
             const cart = JSON.parse(localStorage.getItem('cart') || '[]');
             const count = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -63,45 +76,74 @@
         }
         updateCartCount();
 
+        fetch('/api/auth/me')
+            .then(r => r.json())
+            .then(me => {
+                if (me.authenticated) {
+                    const label = me.name || me.username || 'Customer';
+                    document.getElementById('welcomeCustomer').textContent = `Welcome, ${label}!`;
+                }
+            })
+            .catch(() => {});
+
         fetch('/api/client/pets')
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
             .then(pets => {
                 const container = document.getElementById('myPets');
-                if (pets.length === 0) {
-                    container.innerHTML = '<p style="color:var(--text-muted)">You have no registered pets.</p>';
+                if (!Array.isArray(pets) || pets.length === 0) {
+                    container.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--text-muted)">No hospital pets listed right now. Check <a href="/adoption.html">Adoption Center</a>!</p></div>';
                     return;
                 }
                 container.innerHTML = pets.map(pet => `
                     <div class="card">
-                        <h3>${pet.name}</h3>
-                        <p>${pet.species} - ${pet.age}</p>
+                        <h3>${pet.petName || pet.name || 'Pet'}</h3>
+                        <p>${pet.species || pet.petType || 'Pet'} - ${pet.age || 'N/A'}</p>
                     </div>
                 `).join('');
             })
             .catch(err => {
-                document.getElementById('myPets').innerHTML = '<p style="color:var(--text-muted);">Error loading pets.</p>';
+                document.getElementById('myPets').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--text-muted);">Could not load pets.</p></div>';
             });
 
+        function formatItems(raw) {
+            try {
+                const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                if (Array.isArray(arr)) {
+                    return arr.map(i => `${i.name || 'Item'} x${i.quantity || 1}`).join(', ');
+                }
+            } catch (e) {}
+            return raw || '-';
+        }
+
         fetch('/api/client/orders')
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
             .then(orders => {
                 const tbody = document.getElementById('ordersTable');
-                if (orders.length === 0) {
+                if (!Array.isArray(orders) || orders.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No orders yet. <a href="shop.html">Start shopping!</a></td></tr>';
                     return;
                 }
-                tbody.innerHTML = orders.map(order => `
+                tbody.innerHTML = orders.map(order => {
+                    const amount = Number(order.totalAmount ?? order.total ?? 0);
+                    const dateStr = (order.orderDate || order.date || '').toString().slice(0, 10) || '-';
+                    return `
                     <tr>
                         <td>#${order.id}</td>
-                        <td>${order.date}</td>
-                        <td>${order.items}</td>
-                        <td>৳${order.total.toFixed(2)}</td>
-                        <td>${order.status}</td>
-                    </tr>
-                `).join('');
+                        <td>${dateStr}</td>
+                        <td>${formatItems(order.items)}</td>
+                        <td>৳${amount.toFixed(2)}</td>
+                        <td><span class="badge badge-info">${order.status || 'Pending'}</span></td>
+                    </tr>`;
+                }).join('');
             })
             .catch(err => {
-                document.getElementById('ordersTable').innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Error loading orders.</td></tr>';
+                document.getElementById('ordersTable').innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No orders available yet.</td></tr>';
             });
     </script>
 </body>
