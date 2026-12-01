@@ -60,17 +60,7 @@
     </div>
 
     <script>
-        // Initial Load
-        loadMissions();
-        setInterval(loadMissions, 30000); // Auto refresh every 30s
-
-        function showSection(id) {
-            document.querySelectorAll('.section').forEach(el => el.style.display = 'none');
-            document.getElementById(id).style.display = 'block';
-
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            event.target.classList.add('active');
-        }
+        let currentRescueId = null;
 
         function getCookie(name) {
             const value = `; ${document.cookie}`;
@@ -79,69 +69,123 @@
             return null;
         }
 
-        function loadMissions() {
-            const rescueId = getCookie('rescueId');
-            if (!rescueId) {
-                console.error("No rescueId found");
-                return;
+        async function initRescue() {
+            currentRescueId = getCookie('rescueId');
+            if (!currentRescueId) {
+                try {
+                    const meRes = await fetch('/api/auth/me');
+                    const me = await meRes.json();
+                    if (me.authenticated && me.userId) {
+                        currentRescueId = String(me.userId);
+                        document.cookie = `rescueId=${currentRescueId}; path=/`;
+                        if (me.username) document.cookie = `user=${me.username}; path=/`;
+                    }
+                } catch (err) {
+                    console.warn('Could not sync session:', err);
+                }
             }
+            loadMissions();
+            setInterval(loadMissions, 30000);
+        }
 
-            fetch(`/api/rescue/${rescueId}/missions`)
-                .then(res => res.json())
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(el => el.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const activeBtn = document.querySelector(`.nav-item[onclick*="'${id}'"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        function loadMissions() {
+            const url = currentRescueId ? `/api/rescue/${currentRescueId}/missions` : '/api/rescue/my-missions';
+            fetch(url)
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(data => {
                     const activeGrid = document.getElementById('activeGrid');
                     const historyGrid = document.getElementById('historyGrid');
 
-                    // Active = any status that means rescue is needed (not yet completed/doctor assigned)
                     const activeStatuses = ['RescueRequested', 'Rescue Assigned', 'Emergency Submitted', 'Assigned'];
                     const active = data.filter(m => activeStatuses.includes(m.status));
                     const history = data.filter(m => !activeStatuses.includes(m.status));
 
                     if (active.length === 0) {
-                        activeGrid.innerHTML = '<p class="text-muted">No active rescue missions.</p>';
+                        activeGrid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">No active rescue missions.</p></div>';
                     } else {
                         activeGrid.innerHTML = active.map(m => `
                             <div class="card">
-                                <span class="badge badge-danger mb-2">URGENT</span>
+                                ${m.image ? `<img src="${m.image}" alt="Emergency pet photo" style="width:100%; height:190px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.85rem;">` : ''}
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                                    <span class="badge badge-danger">URGENT #${m.id}</span>
+                                    <span class="badge badge-warning">${m.status}</span>
+                                </div>
                                 <h3>${m.category} Emergency</h3>
+                                ${m.applicant ? `<p class="mb-1"><i class="fa-solid fa-user"></i> ${m.applicant}</p>` : ''}
                                 <p class="mb-1"><i class="fa-solid fa-location-dot"></i> ${m.area} - ${m.location}</p>
-                                <p class="mb-1"><i class="fa-solid fa-phone"></i> ${m.phone}</p>
+                                <p class="mb-1"><i class="fa-solid fa-phone"></i> <a href="tel:${m.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${m.phone}</a></p>
                                 <p class="mb-2 p-2" style="background:var(--bg-light); border-radius:0.5rem;">${m.desc}</p>
-                                <button onclick="completeRescue(${m.id})" class="btn-primary" style="width:100%; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark as Rescued</button>
+                                <button onclick="completeRescue(${m.id}, this)" class="btn-primary" style="width:100%; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark as Rescued</button>
                             </div>
                         `).join('');
                     }
 
                     if (history.length === 0) {
-                        historyGrid.innerHTML = '<p class="text-muted">No mission history.</p>';
+                        historyGrid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">No mission history.</p></div>';
                     } else {
                         historyGrid.innerHTML = history.map(m => `
-                            <div class="card" style="opacity:0.8;">
-                                <div style="display:flex; justify-content:space-between;">
-                                    <h3>${m.category}</h3>
-                                    <div class="badge badge-success" style="background-color: var(--secondary);">Completed</div>
+                            <div class="card" style="opacity:0.9;">
+                                ${m.image ? `<img src="${m.image}" alt="Emergency pet photo" style="width:100%; height:160px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.75rem;">` : ''}
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+                                    <h3 style="margin:0;">${m.category} #${m.id}</h3>
+                                    <span class="badge badge-success">${m.status}</span>
                                 </div>
-                                <p class="mb-1"><i class="fa-solid fa-location-dot"></i> ${m.area}</p>
+                                <p class="mb-1"><i class="fa-solid fa-location-dot"></i> ${m.area} - ${m.location}</p>
                                 <p class="text-muted" style="font-size:0.9rem;">${m.desc}</p>
-                                <p style="font-size:0.8rem; margin-top:5px;"><strong>Status:</strong> ${m.status}</p>
+                                ${m.doctorName ? `<p style="font-size:0.85rem; margin-top:6px; color:#0c5460;"><strong>Doctor:</strong> ${m.doctorName}</p>` : ''}
                             </div>
                         `).join('');
                     }
+                })
+                .catch(err => {
+                    console.error('Failed to load missions:', err);
+                    document.getElementById('activeGrid').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--danger);">Could not load missions. Please refresh or log in again.</p></div>';
                 });
         }
 
-        function completeRescue(id) {
+        function completeRescue(id, btn) {
             if (!confirm('Confirm animal has been rescued and brought to hospital?')) return;
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Updating...';
+            }
 
             fetch(`/api/rescue/complete/${id}`, { method: 'POST' })
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
-                        alert('Mission completed! Good job.');
+                        alert(data.message || 'Mission completed! Handed over to Doctor.');
                         loadMissions();
+                    } else {
+                        alert(data.message || 'Error completing mission');
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Mark as Rescued';
+                        }
+                    }
+                })
+                .catch(err => {
+                    alert('Network error: ' + err.message);
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Mark as Rescued';
                     }
                 });
         }
+
+        initRescue();
     </script>
 </body>
 

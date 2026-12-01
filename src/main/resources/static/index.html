@@ -66,14 +66,13 @@
 
     <div class="dashboard-container">
         <!-- Emergency Form -->
-        <div id="emergency" class="card"
-            style="max-width:850px; margin: -5rem auto 3rem; position:relative; z-index:10; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 3rem;">
+        <div id="emergency" class="card emergency-card">
             <div style="text-align:center; color:var(--danger); font-size:2.5rem; margin-bottom:0.5rem;">
                 <i class="fa-solid fa-truck-medical fa-bounce"></i>
             </div>
             <h2 class="text-center mb-4" style="font-weight: 800; color: #1e293b;">Emergency Rescue Request</h2>
             <form id="emergencyForm" onsubmit="submitEmergency(event)">
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                <div class="form-row-2">
                     <div class="form-group">
                         <label>Applicant Name</label>
                         <input type="text" name="applicantName" required placeholder="Your Name" class="form-control">
@@ -84,7 +83,7 @@
                     </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                <div class="form-row-2">
                     <div class="form-group">
                         <label>Animal Category</label>
                         <select name="animalCategory" class="form-control">
@@ -118,7 +117,25 @@
 
                 <div class="form-group">
                     <label>Upload Photo (Optional)</label>
-                    <input type="file" id="animalPhoto" accept="image/*" class="form-control" style="padding: 0.5rem 1rem;">
+                    <input type="file" id="animalCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelected(this)">
+                    <input type="file" id="animalPhoto" accept="image/*" style="display:none;" onchange="handlePhotoSelected(this)">
+                    <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+                        <button type="button" onclick="document.getElementById('animalCamera').click()" class="btn-login" style="flex:1; min-width:140px; padding:0.65rem 1rem; border-radius:0.75rem; font-size:0.95rem;">
+                            <i class="fa-solid fa-camera"></i> Take Photo
+                        </button>
+                        <button type="button" onclick="document.getElementById('animalPhoto').click()" class="btn-login" style="flex:1; min-width:140px; padding:0.65rem 1rem; border-radius:0.75rem; font-size:0.95rem; border-color:#64748b; color:#334155;">
+                            <i class="fa-solid fa-images"></i> Choose Photo
+                        </button>
+                    </div>
+                    <div id="photoPreviewBox" style="display:none; margin-top:0.75rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:0.75rem; padding:0.75rem; align-items:center; gap:0.75rem;">
+                        <img id="photoPreviewImg" src="" alt="Selected photo" style="width:72px; height:72px; object-fit:cover; border-radius:0.5rem; flex-shrink:0;">
+                        <div style="flex:1; min-width:0;">
+                            <div id="photoStatusText" style="font-size:0.85rem; color:#0f172a; font-weight:600;">Photo ready</div>
+                            <button type="button" onclick="clearSelectedPhoto()" style="margin-top:0.35rem; background:#fee2e2; color:#b91c1c; border:none; border-radius:0.4rem; padding:0.25rem 0.6rem; font-size:0.8rem; font-weight:600; cursor:pointer;">
+                                <i class="fa-solid fa-trash"></i> Remove
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn-danger-submit"><i class="fa-solid fa-truck-medical"></i> Submit Emergency
@@ -127,7 +144,7 @@
         </div>
 
         <!-- Services -->
-        <div style="padding: 5rem 5%; background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);">
+        <div class="services-band">
             <h2 class="section-title" style="color: #1e293b; text-shadow: 0 2px 4px rgba(255,255,255,0.5);">Our Core Services</h2>
             <div class="services">
                 <div class="card text-center service-card">
@@ -294,7 +311,7 @@
             <!-- Doctor Assignment -->
             <div style="background:#d1ecf1; border:1.5px solid #17a2b8; padding:1rem; border-radius:0.5rem; text-align:left; margin-bottom:1.5rem;">
                 <p style="font-size:1rem; font-weight:700; color:#0c5460; margin-bottom:0.5rem;">
-                    🩺 Assigned Doctor
+                    🩺 Doctor (Assigned After Rescue)
                 </p>
                 <p><strong>Name:</strong> <span id="confDoctorName" style="color:#333;"></span></p>
                 <p><strong>Specialty:</strong> <span id="confDoctorSpecialty" style="color:#333;"></span></p>
@@ -386,31 +403,89 @@
                 });
         }
 
+        let compressedImageDataUrl = null;
+
+        function compressImageFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onerror = () => resolve(null);
+                reader.onload = function (ev) {
+                    const rawUrl = ev.target.result;
+                    const img = new Image();
+                    img.onerror = () => resolve(rawUrl);
+                    img.onload = function () {
+                        const maxDim = 900;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.src = rawUrl;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handlePhotoSelected(input) {
+            if (!input.files || input.files.length === 0) return;
+            const file = input.files[0];
+            const box = document.getElementById('photoPreviewBox');
+            const imgEl = document.getElementById('photoPreviewImg');
+            const statusEl = document.getElementById('photoStatusText');
+
+            box.style.display = 'flex';
+            statusEl.textContent = 'Compressing photo...';
+
+            compressedImageDataUrl = await compressImageFile(file);
+            if (compressedImageDataUrl) {
+                imgEl.src = compressedImageDataUrl;
+                const kb = Math.round((compressedImageDataUrl.length * 3) / 4 / 1024);
+                statusEl.textContent = `Photo ready (${kb} KB)`;
+            } else {
+                clearSelectedPhoto();
+                alert('Could not read the selected image. Please try another photo.');
+            }
+        }
+
+        function clearSelectedPhoto() {
+            compressedImageDataUrl = null;
+            const cam = document.getElementById('animalCamera');
+            const gal = document.getElementById('animalPhoto');
+            if (cam) cam.value = '';
+            if (gal) gal.value = '';
+            document.getElementById('photoPreviewBox').style.display = 'none';
+            document.getElementById('photoPreviewImg').src = '';
+        }
+
         function submitEmergency(e) {
             e.preventDefault();
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData.entries());
-
-            const fileInput = document.getElementById('animalPhoto');
-            if (fileInput.files.length > 0) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    data.image = e.target.result;
-                    sendEmergency(data);
-                };
-                reader.readAsDataURL(fileInput.files[0]);
-            } else {
-                sendEmergency(data);
+            if (compressedImageDataUrl) {
+                data.image = compressedImageDataUrl;
             }
+            sendEmergency(data);
         }
 
         function sendEmergency(data) {
-            // Safely select button
-            const btn = document.querySelector('#emergencyForm .btn-submit') || document.querySelector('.btn-submit'); // Fallback
-            let originalText = 'Submit Emergency Request';
+            const btn = document.querySelector('#emergencyForm button[type="submit"]');
+            let originalHtml = '<i class="fa-solid fa-truck-medical"></i> Submit Emergency Request';
 
             if (btn) {
-                originalText = btn.textContent;
+                originalHtml = btn.innerHTML;
                 btn.textContent = 'Submitting...';
                 btn.disabled = true;
             }
@@ -427,9 +502,8 @@
                     return res.json();
                 })
                 .then(res => {
-                    // Restore button
                     if (btn) {
-                        btn.textContent = originalText;
+                        btn.innerHTML = originalHtml;
                         btn.disabled = false;
                     }
 
@@ -445,7 +519,7 @@
                         document.getElementById('confRescueLocation').textContent = res.assignedRescueLocation || '-';
 
                         // Populate doctor assignment info
-                        document.getElementById('confDoctorName').textContent = res.assignedDoctorName || 'No doctor available';
+                        document.getElementById('confDoctorName').textContent = res.assignedDoctorName || 'Assigned after rescue';
                         document.getElementById('confDoctorSpecialty').textContent = res.assignedDoctorSpecialty || '-';
                         document.getElementById('confDoctorPhone').textContent = res.assignedDoctorPhone || '-';
 
@@ -457,6 +531,7 @@
 
                         const form = document.getElementById('emergencyForm');
                         if (form) form.reset();
+                        clearSelectedPhoto();
                     } else {
                         alert('Error submitting application: ' + (res.message || 'Unknown error'));
                     }
@@ -464,7 +539,7 @@
                 .catch(err => {
                     console.error('Submission error:', err);
                     if (btn) {
-                        btn.textContent = originalText;
+                        btn.innerHTML = originalHtml;
                         btn.disabled = false;
                     }
                     alert('Network error: ' + err.message + '. Please check your connection or server logs.');

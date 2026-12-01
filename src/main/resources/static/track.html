@@ -46,7 +46,20 @@
         }
 
         .logo, nav a {
-            color: white !important;
+            color: #0f172a !important;
+        }
+
+        .track-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        @media (max-width: 768px) {
+            .track-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .card {
@@ -125,7 +138,7 @@
     <div class="dashboard-container" style="max-width:800px;">
         <div class="card mb-4">
             <h2 class="mb-3">Track Your Emergency Status</h2>
-            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:1rem; align-items:end;">
+            <div class="track-grid">
                 <div class="form-group" style="margin:0;">
                     <label>Application ID</label>
                     <input type="text" id="trackId" placeholder="e.g. 15">

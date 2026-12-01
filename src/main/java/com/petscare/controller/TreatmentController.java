@@ -1,11 +1,14 @@
 package com.petscare.controller;
 
+import com.petscare.entity.Employee;
 import com.petscare.entity.Treatment;
+import com.petscare.repository.EmployeeRepository;
 import com.petscare.repository.TreatmentRepository;
 import com.petscare.repository.EmergencyApplicationRepository;
 import com.petscare.utils.SMSService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -20,6 +23,9 @@ public class TreatmentController {
 
     @Autowired
     private EmergencyApplicationRepository emergencyRepo;
+
+    @Autowired
+    private EmployeeRepository employeeRepo;
 
     @GetMapping("/get_treatment")
     public ResponseEntity<?> getTreatment(@RequestParam("appId") Integer appId) {
@@ -71,14 +77,19 @@ public class TreatmentController {
     }
 
     @PostMapping("/assign_medicine")
-    public ResponseEntity<?> assignMedicine(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<?> assignMedicine(@RequestBody Map<String, String> payload, Authentication auth) {
         try {
             Integer id = Integer.parseInt(payload.get("treatmentId"));
             Optional<Treatment> tOpt = treatmentRepo.findById(id);
             if (tOpt.isPresent()) {
                 Treatment t = tOpt.get();
                 t.setMedicineAssigned(payload.get("medicine"));
-                t.setDoctorId(Integer.parseInt(payload.get("doctorId")));
+                String docIdStr = payload.get("doctorId");
+                if (docIdStr != null && !docIdStr.isBlank() && !"undefined".equals(docIdStr)) {
+                    t.setDoctorId(Integer.parseInt(docIdStr));
+                } else if (auth != null) {
+                    employeeRepo.findByUsername(auth.getName()).map(Employee::getId).ifPresent(t::setDoctorId);
+                }
                 t.setNotes(payload.get("notes"));
                 t.setStatus("Under Treatment");
                 treatmentRepo.save(t);

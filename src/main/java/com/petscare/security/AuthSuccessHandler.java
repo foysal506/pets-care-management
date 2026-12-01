@@ -2,6 +2,7 @@ package com.petscare.security;
 
 import com.petscare.entity.Employee;
 import com.petscare.repository.EmployeeRepository;
+import com.petscare.repository.RescueTeamRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,6 +22,8 @@ public class AuthSuccessHandler implements AuthenticationSuccessHandler {
 
     @Autowired
     private EmployeeRepository employeeRepository;
+    @Autowired
+    private RescueTeamRepository rescueRepository;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
@@ -53,6 +56,8 @@ public class AuthSuccessHandler implements AuthenticationSuccessHandler {
         } else if (role.equals("ROLE_RESCUE")) {
             redirectUrl = "/rescue.html";
             response.addCookie(new Cookie("type", "rescue"));
+            rescueRepository.findByUsername(username).ifPresent(r ->
+                    response.addCookie(new Cookie("rescueId", String.valueOf(r.getId()))));
         } else {
             redirectUrl = "/client.html";
             response.addCookie(new Cookie("type", "customer"));

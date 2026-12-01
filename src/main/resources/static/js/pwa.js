@@ -16,6 +16,44 @@
     );
   }
 
+  function initMobileSidebar() {
+    const layout = document.querySelector('.admin-layout');
+    const sidebar = layout ? layout.querySelector('.sidebar') : null;
+    if (!layout || !sidebar || document.querySelector('.mobile-topbar')) return;
+
+    const logoEl = sidebar.querySelector('.sidebar-header .logo');
+    const titleHtml = logoEl ? logoEl.innerHTML : 'Pets Care';
+
+    const topbar = document.createElement('div');
+    topbar.className = 'mobile-topbar';
+    topbar.innerHTML =
+      `<button type="button" class="mobile-menu-btn" aria-label="Open menu"><i class="fa-solid fa-bars"></i> Menu</button>` +
+      `<div style="font-weight:700; font-size:1rem; display:flex; align-items:center; gap:0.45rem;">${titleHtml}</div>`;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'sidebar-backdrop';
+
+    layout.insertBefore(topbar, layout.firstChild);
+    document.body.appendChild(backdrop);
+
+    function toggleDrawer(open) {
+      sidebar.classList.toggle('active', open);
+      backdrop.classList.toggle('active', open);
+    }
+
+    topbar.querySelector('.mobile-menu-btn').addEventListener('click', () => {
+      toggleDrawer(!sidebar.classList.contains('active'));
+    });
+
+    backdrop.addEventListener('click', () => toggleDrawer(false));
+
+    sidebar.querySelectorAll('.nav-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        if (window.innerWidth <= 768) toggleDrawer(false);
+      });
+    });
+  }
+
   function showInstallButton() {
     if (isStandalone() || document.getElementById('pwaInstallBtn')) return;
 
@@ -26,22 +64,22 @@
     btn.setAttribute('aria-label', 'Install Pets Care App');
     Object.assign(btn.style, {
       position: 'fixed',
-      bottom: '20px',
-      right: '20px',
+      bottom: '16px',
+      right: '16px',
       zIndex: '9998',
       background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
       color: '#ffffff',
       border: 'none',
       borderRadius: '999px',
-      padding: '12px 20px',
-      fontSize: '0.95rem',
+      padding: '10px 16px',
+      fontSize: '0.88rem',
       fontWeight: '600',
       fontFamily: 'inherit',
       cursor: 'pointer',
       boxShadow: '0 8px 25px rgba(37, 99, 235, 0.45)',
       display: 'flex',
       alignItems: 'center',
-      gap: '8px'
+      gap: '7px'
     });
 
     btn.addEventListener('click', async () => {
@@ -55,6 +93,12 @@
     });
 
     document.body.appendChild(btn);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileSidebar);
+  } else {
+    initMobileSidebar();
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {

@@ -83,11 +83,13 @@
                     <label><strong>Filter Cases:</strong></label>
                     <select id="caseFilter" onchange="filterCases()"
                         style="padding:0.5rem; border-radius:0.25rem; border:1px solid #ddd;">
-                        <option value="all">Show All Cases</option>
-                        <option value="my">Match My Specialty</option>
+                        <option value="all" selected>Show All Cases</option>
+                        <option value="Awaiting Doctor">Awaiting Doctor (Rescued)</option>
+                        <option value="Under Treatment">Under Treatment</option>
                         <option value="Dog">Dogs Only</option>
                         <option value="Cat">Cats Only</option>
                         <option value="Bird">Birds Only</option>
+                        <option value="Other">Other Animals</option>
                     </select>
                     <button onclick="loadCases()" class="btn-login"><i class="fa-solid fa-rotate-right"></i> Refresh
                         List</button>
@@ -138,38 +140,50 @@
     </div>
 
     <script>
-        // Get doctor info from cookies
         const getCookie = (name) => {
             const value = `; ${document.cookie}`;
             const parts = value.split(`; ${name}=`);
             if (parts.length === 2) return parts.pop().split(';').shift();
-        }
+        };
 
-        const doctorId = getCookie('doctorId');
-        const specialty = getCookie('specialty') || 'General';
-        const username = getCookie('user');
-
-        // Update UI with doctor info
-        document.getElementById('docName').textContent = username || 'Doctor';
-        document.getElementById('docSpecialty').textContent = specialty;
-
-        // Set default filter to "My Specialty" if not General
-        if (specialty && specialty !== 'General') {
-            document.getElementById('caseFilter').value = 'my';
-        }
-
-        // Global data storage
+        let doctorId = getCookie('doctorId');
+        let specialty = getCookie('specialty') || 'General';
+        let username = getCookie('user');
         let allCases = [];
 
-        // Initial Load
-        loadCases();
+        function updateDoctorHeader() {
+            document.getElementById('docName').textContent = username || 'Doctor';
+            document.getElementById('docSpecialty').textContent = specialty || 'General';
+        }
+
+        async function initDoctor() {
+            if (!doctorId || doctorId === 'undefined') {
+                try {
+                    const meRes = await fetch('/api/auth/me');
+                    const me = await meRes.json();
+                    if (me.authenticated && me.userId) {
+                        doctorId = String(me.userId);
+                        specialty = me.specialty || 'General';
+                        username = me.username || username;
+                        document.cookie = `doctorId=${doctorId}; path=/`;
+                        document.cookie = `specialty=${specialty}; path=/`;
+                        if (username) document.cookie = `user=${username}; path=/`;
+                    }
+                } catch (err) {
+                    console.warn('Session sync warning:', err);
+                }
+            }
+            updateDoctorHeader();
+            loadCases();
+        }
 
         function showSection(id) {
             document.querySelectorAll('.section').forEach(el => el.style.display = 'none');
             document.getElementById(id).style.display = 'block';
 
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            event.target.classList.add('active');
+            const activeBtn = document.querySelector(`.nav-item[onclick*="'${id}'"]`);
+            if (activeBtn) activeBtn.classList.add('active');
 
             if (id === 'available') loadCases();
             if (id === 'patients') loadPatients();
@@ -178,20 +192,26 @@
         function openModal(id) { document.getElementById(id).classList.add('active'); }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
+        function openMedicineModal(treatmentId) {
+            document.getElementById('modalTreatmentId').value = treatmentId;
+            document.getElementById('medicineNotes').value = '';
+            openModal('medicineModal');
+        }
+
         function loadCases() {
-            console.log('Fetching cases for doctorId:', doctorId);
-            // Pass doctorId so server returns only THIS doctor's assigned cases
             const url = doctorId ? `/api/doctor/cases?doctorId=${doctorId}` : '/api/doctor/cases';
             fetch(url)
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(data => {
-                    console.log('Received cases:', data);
-                    allCases = data;
+                    allCases = Array.isArray(data) ? data : [];
                     filterCases();
                 })
                 .catch(err => {
                     console.error('Error loading cases:', err);
-                    document.getElementById('casesGrid').innerHTML = '<p class="text-danger">Error loading cases. Please try again.</p>';
+                    document.getElementById('casesGrid').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--danger);">Error loading cases. Please refresh.</p></div>';
                 });
         }
 
@@ -199,10 +219,8 @@
             const filter = document.getElementById('caseFilter').value;
             let filtered = allCases;
 
-            if (filter === 'my') {
-                if (specialty && specialty !== 'General') {
-                    filtered = allCases.filter(c => c.category === specialty || c.category === 'Other');
-                }
+            if (filter === 'Awaiting Doctor' || filter === 'Under Treatment') {
+                filtered = allCases.filter(c => c.status === filter);
             } else if (filter !== 'all') {
                 filtered = allCases.filter(c => c.category === filter);
             }
@@ -213,86 +231,92 @@
         function renderCases(cases) {
             const grid = document.getElementById('casesGrid');
             if (cases.length === 0) {
-                grid.innerHTML = '<div class="card text-center" style="grid-column: 1/-1;"><p class="text-muted">No cases found matching your criteria.</p></div>';
+                grid.innerHTML = '<div class="card text-center" style="grid-column: 1/-1;"><p class="text-muted">No rescued cases waiting for doctor right now.</p></div>';
                 return;
             }
 
             grid.innerHTML = cases.map(c => {
                 let statusClass = 'status-pending';
                 if (c.status === 'RescueRequested') statusClass = 'status-rescue';
-                if (c.status === 'Rescued') statusClass = 'status-rescued';
+                if (c.status === 'Rescued' || c.status === 'Awaiting Doctor') statusClass = 'status-rescued';
 
                 return `
                 <div class="card">
-                    ${c.image ? `<img src="${c.image}" style="width:100%; height:200px; object-fit:cover; border-radius:0.5rem; margin-bottom:1rem;">` : ''}
-                    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; align-items:center;">
+                    ${c.image ? `<img src="${c.image}" alt="Animal photo" style="width:100%; height:200px; object-fit:cover; border-radius:0.5rem; margin-bottom:1rem;">` : ''}
+                    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; align-items:center; gap:0.5rem;">
                         <span class="status-badge ${statusClass}">${c.status}</span>
-                        <span class="badge badge-info">${c.category}</span>
+                        <span class="badge badge-info">${c.category} #${c.id}</span>
                     </div>
                     <h3>${c.applicant}</h3>
-                    <p class="mb-1"><i class="fa-solid fa-phone"></i> ${c.phone}</p>
+                    <p class="mb-1"><i class="fa-solid fa-phone"></i> <a href="tel:${c.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${c.phone}</a></p>
                     <p class="mb-1"><i class="fa-solid fa-location-dot"></i> ${c.area} - ${c.location}</p>
                     <p class="mb-2 p-2" style="background:var(--bg-light); border-radius:0.5rem;">${c.desc}</p>
-                    <div style="display:flex; gap:0.5rem;">
-                        <button onclick="assignToMe(${c.id})" class="btn-primary" style="flex:1">Assign to Me</button>
-                        ${c.status !== 'RescueRequested' && c.status !== 'Rescued' ?
-                        `<button onclick="requestRescue(${c.id})" class="btn-login" style="flex:1; border-color:var(--warning); color:var(--warning);">Request Rescue</button>` :
-                        ''}
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                        <button onclick="assignToMe(${c.id})" class="btn-primary" style="flex:1"><i class="fa-solid fa-stethoscope"></i> Start Treatment</button>
                     </div>
                 </div>
             `}).join('');
         }
 
         function loadPatients() {
-            fetch(`/api/doctor/my_patients?doctorId=${doctorId}`)
-                .then(res => res.json())
+            const url = doctorId ? `/api/doctor/my_patients?doctorId=${doctorId}` : '/api/doctor/my_patients';
+            fetch(url)
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(data => {
                     const grid = document.getElementById('patientsGrid');
-                    if (data.length === 0) {
-                        grid.innerHTML = '<p class="text-muted">You have no assigned patients.</p>';
+                    if (!Array.isArray(data) || data.length === 0) {
+                        grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">You have no assigned patients yet.</p></div>';
                         return;
                     }
-                    grid.innerHTML = data.map(p => `
+                    grid.innerHTML = data.map(p => {
+                        const isDone = p.status === 'Completed' || p.status === 'Rejected';
+                        return `
                         <div class="card">
-                            ${p.image ? `<img src="${p.image}" style="width:100%; height:200px; object-fit:cover; border-radius:0.5rem; margin-bottom:1rem;">` : ''}
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                            ${p.image ? `<img src="${p.image}" alt="Patient photo" style="width:100%; height:200px; object-fit:cover; border-radius:0.5rem; margin-bottom:1rem;">` : ''}
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
                                 <h3 style="margin:0;">${p.applicant}'s ${p.category}</h3>
-                                <span class="badge ${p.status === 'Completed' ? 'badge-success' : 'badge-info'}">${p.status}</span>
+                                <span class="badge ${isDone ? 'badge-success' : 'badge-info'}">${p.status}</span>
                             </div>
+                            <p class="mb-1"><i class="fa-solid fa-phone"></i> <a href="tel:${p.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${p.phone}</a></p>
+                            <p class="mb-2"><i class="fa-solid fa-location-dot"></i> ${p.area} - ${p.location}</p>
                             
                             <div class="form-group">
                                 <label>Treatment Notes</label>
-                                <textarea id="notes-${p.treatmentId}" rows="3" placeholder="Add clinical notes...">${p.notes}</textarea>
-                                <button onclick="saveNotes(${p.treatmentId})" class="btn-login" style="margin-top:0.5rem; font-size:0.8rem; padding:0.4rem 0.8rem;">Save Notes</button>
+                                <textarea id="notes-${p.treatmentId}" rows="3" placeholder="Add clinical notes..." ${isDone ? 'readonly' : ''}>${p.notes || ''}</textarea>
+                                ${!isDone ? `<button onclick="saveNotes(${p.treatmentId})" class="btn-login" style="margin-top:0.5rem; font-size:0.85rem; padding:0.45rem 0.85rem;">Save Notes</button>` : ''}
                             </div>
 
                             ${p.medicine ? `<p class="mb-2 p-2" style="background:#dbeafe; color:#1e40af; border-radius:0.5rem;"><strong><i class="fa-solid fa-pills"></i> Prescribed:</strong> ${p.medicine}</p>` : ''}
 
-                            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
-                                <button onclick="openMedicineModal(${p.treatmentId})" class="btn-login" style="flex:1"><i class="fa-solid fa-prescription-bottle-medical"></i> Prescribe</button>
-                                <button onclick="markHealthy(${p.treatmentId})" class="btn-primary" style="flex:1; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark Healthy</button>
-                            </div>
+                            ${isDone
+                                ? `<div class="badge badge-success" style="width:100%; text-align:center; padding:0.65rem;">Recovered & Completed ✅</div>`
+                                : `<div style="display:flex; gap:0.5rem; margin-top:1rem; flex-wrap:wrap;">
+                                    <button onclick="openMedicineModal(${p.treatmentId})" class="btn-login" style="flex:1"><i class="fa-solid fa-prescription-bottle-medical"></i> Prescribe</button>
+                                    <button onclick="markHealthy(${p.treatmentId})" class="btn-primary" style="flex:1; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark Healthy</button>
+                                   </div>`
+                            }
                         </div>
-                    `).join('');
+                    `}).join('');
+                })
+                .catch(err => {
+                    console.error('Error loading patients:', err);
+                    document.getElementById('patientsGrid').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--danger);">Error loading patients. Please refresh.</p></div>';
                 });
         }
 
         function assignToMe(caseId) {
-            if (!doctorId) {
-                alert('Error: Doctor ID not found. Please log in again.');
-                return;
-            }
-
             fetch('/api/doctor/assign_to_me', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ caseId: caseId.toString(), doctorId: doctorId.toString() })
+                body: JSON.stringify({ caseId: caseId.toString(), doctorId: doctorId ? doctorId.toString() : '' })
             })
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
-                        alert('Case assigned to you!');
-                        loadCases();
+                        showSection('patients');
                     } else {
                         alert('Error: ' + (data.message || 'Failed to assign case'));
                     }
@@ -324,7 +348,7 @@
             fetch('/api/treatment/assign_medicine', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ treatmentId, medicine, doctorId, notes })
+                body: JSON.stringify({ treatmentId, medicine, doctorId: doctorId || '', notes })
             })
                 .then(res => res.json())
                 .then(data => {
@@ -352,28 +376,7 @@
                 });
         }
 
-        function requestRescue(id) {
-            if (!confirm('Request rescue team for this case?')) return;
-
-            fetch('/api/doctor/request_rescue', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: id.toString(), doctorId: doctorId.toString() })
-            })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        alert(data.message || 'Rescue team requested!');
-                        loadCases();
-                    } else {
-                        alert('Error: ' + (data.message || 'Failed to request rescue'));
-                    }
-                })
-                .catch(err => {
-                    console.error('Error requesting rescue:', err);
-                    alert('Error requesting rescue: ' + err.message);
-                });
-        }
+        initDoctor();
     </script>
 </body>
 

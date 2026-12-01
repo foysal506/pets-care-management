@@ -11,12 +11,15 @@ import com.petscare.repository.TreatmentRepository;
 import com.petscare.utils.SMSService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/rescue")
 public class RescueController {
@@ -30,24 +33,38 @@ public class RescueController {
     @Autowired
     private EmployeeRepository employeeRepo;
 
+    @GetMapping("/my-missions")
+    public List<Map<String, Object>> getMyMissions(Authentication authentication) {
+        if (authentication == null) return List.of();
+        return rescueRepo.findByUsername(authentication.getName())
+                .map(r -> getMissions(r.getId()))
+                .orElse(List.of());
+    }
+
     @GetMapping("/{id}/missions")
     public List<Map<String, Object>> getMissions(@PathVariable("id") Integer rescueId) {
         List<Treatment> treatments = treatmentRepo.findByRescueId(rescueId);
 
         return treatments.stream()
+                .sorted(Comparator.comparing(Treatment::getEmergencyAppId, Comparator.nullsLast(Comparator.reverseOrder())))
                 .<Map<String, Object>>map(t -> {
                     Optional<EmergencyApplication> appOpt = emergencyRepo.findById(t.getEmergencyAppId());
                     if (appOpt.isPresent()) {
                         EmergencyApplication app = appOpt.get();
                         Map<String, Object> map = new java.util.HashMap<>();
                         map.put("id", app.getId());
+                        map.put("applicant", app.getApplicantName() != null ? app.getApplicantName() : "Anonymous");
                         map.put("category", app.getAnimalCategory());
                         map.put("desc", app.getDescription() != null ? app.getDescription() : "");
                         map.put("location", app.getLocation() != null ? app.getLocation() : "");
                         map.put("area", app.getArea() != null ? app.getArea() : "");
                         map.put("phone", app.getPhone() != null ? app.getPhone() : "");
                         map.put("image", app.getImageBase64() != null ? app.getImageBase64() : "");
-                        map.put("status", t.getStatus() != null ? t.getStatus() : "Assigned");
+                        map.put("status", t.getStatus() != null ? t.getStatus() : "Rescue Assigned");
+                        if (t.getDoctorId() != null) {
+                            employeeRepo.findById(t.getDoctorId()).ifPresent(d ->
+                                    map.put("doctorName", "Dr. " + d.getFirstName() + " " + d.getLastName()));
+                        }
                         return map;
                     }
                     return null;

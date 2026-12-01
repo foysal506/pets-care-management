@@ -11,9 +11,11 @@ import com.petscare.repository.TreatmentRepository;
 import com.petscare.utils.SMSService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,102 +31,118 @@ public class DoctorController {
     private TreatmentRepository treatmentRepo;
     @Autowired
     private RescueTeamRepository rescueRepo;
+    @Autowired
+    private EmployeeRepository employeeRepo;
+
+    private Integer resolveDoctorId(Integer doctorId, Authentication auth) {
+        if (doctorId != null && doctorId > 0) {
+            return doctorId;
+        }
+        if (auth != null) {
+            return employeeRepo.findByUsername(auth.getName())
+                    .map(Employee::getId)
+                    .orElse(null);
+        }
+        return null;
+    }
+
+    private Map<String, Object> buildCaseMap(EmergencyApplication app, Treatment t, boolean includePatientFields) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", app.getId());
+        map.put("applicant", app.getApplicantName() != null ? app.getApplicantName() : "Anonymous");
+        map.put("phone", app.getPhone() != null ? app.getPhone() : "");
+        map.put("category", app.getAnimalCategory() != null ? app.getAnimalCategory() : "Other");
+        map.put("desc", app.getDescription() != null ? app.getDescription() : "");
+        map.put("location", app.getLocation() != null ? app.getLocation() : "");
+        map.put("area", app.getArea() != null ? app.getArea() : "");
+        map.put("image", app.getImageBase64() != null ? app.getImageBase64() : "");
+        map.put("status", (t != null && t.getStatus() != null) ? t.getStatus() : "New");
+        if (t != null) {
+            map.put("doctorId", t.getDoctorId());
+            if (includePatientFields) {
+                map.put("treatmentId", t.getId());
+                map.put("medicine", t.getMedicineAssigned() != null ? t.getMedicineAssigned() : "");
+                map.put("notes", t.getNotes() != null ? t.getNotes() : "");
+            }
+        }
+        return map;
+    }
 
     @GetMapping("/cases")
-    public List<Map<String, Object>> getCases(@RequestParam(value = "doctorId", required = false) Integer doctorId) {
+    public List<Map<String, Object>> getCases(
+            @RequestParam(value = "doctorId", required = false) Integer doctorId,
+            Authentication auth) {
+        Integer resolvedDoctorId = resolveDoctorId(doctorId, auth);
         List<EmergencyApplication> allApps = emergencyRepo.findAllByOrderByIdDesc();
         List<Map<String, Object>> result = new ArrayList<>();
 
         for (EmergencyApplication app : allApps) {
             Optional<Treatment> tOpt = treatmentRepo.findByEmergencyAppId(app.getId());
-            boolean isCompleted = tOpt.isPresent()
-                    && ("Completed".equals(tOpt.get().getStatus()) || "Rejected".equals(tOpt.get().getStatus()));
+            Treatment t = tOpt.orElse(null);
+            String status = (t != null && t.getStatus() != null) ? t.getStatus() : "New";
 
-            if (isCompleted) continue;
-
-            // If doctorId provided: show only THIS doctor's assigned cases
-            if (doctorId != null) {
-                boolean isMyCase = tOpt.isPresent() && doctorId.equals(tOpt.get().getDoctorId());
-                if (!isMyCase) continue;
-            } else {
-                // No doctorId: show unassigned cases (original behavior for open pool)
-                boolean isAssigned = tOpt.isPresent() && tOpt.get().getDoctorId() != null && tOpt.get().getDoctorId() != 0;
-                if (isAssigned) continue;
+            if ("Completed".equalsIgnoreCase(status) || "Rejected".equalsIgnoreCase(status)) {
+                continue;
             }
 
-            String status = "New";
-            if (tOpt.isPresent() && tOpt.get().getStatus() != null) {
-                status = tOpt.get().getStatus();
+            // Wait for Rescue Team first when a rescue mission is still in progress
+            boolean waitingForRescue = "Rescue Assigned".equalsIgnoreCase(status)
+                    || ("Emergency Submitted".equalsIgnoreCase(status) && t != null && t.getRescueId() != null);
+            if (waitingForRescue) {
+                continue;
             }
 
-            Map<String, Object> map = new java.util.HashMap<>();
-            map.put("id", app.getId());
-            map.put("applicant", app.getApplicantName());
-            map.put("phone", app.getPhone() != null ? app.getPhone() : "");
-            map.put("category", app.getAnimalCategory());
-            map.put("desc", app.getDescription() != null ? app.getDescription() : "");
-            map.put("location", app.getLocation() != null ? app.getLocation() : "");
-            map.put("area", app.getArea() != null ? app.getArea() : "");
-            map.put("image", app.getImageBase64() != null ? app.getImageBase64() : "");
-            map.put("status", status);
-            result.add(map);
+            // If already under active treatment by a different doctor, keep it in their My Patients only
+            if ("Under Treatment".equalsIgnoreCase(status)
+                    && t != null && t.getDoctorId() != null
+                    && resolvedDoctorId != null && !resolvedDoctorId.equals(t.getDoctorId())) {
+                continue;
+            }
+
+            result.add(buildCaseMap(app, t, false));
         }
         return result;
     }
 
     @GetMapping("/my_patients")
-    public List<Map<String, Object>> getMyPatients(@RequestParam("doctorId") Integer doctorId) {
-        List<Treatment> treatments = treatmentRepo.findAllByOrderByIdDesc(); // Should filter by doctorId in repo
-        // But repo method findAllByOrderByIdDesc doesn't filter.
-        // Let's use stream filter or add method to repo.
-        // Adding method is better but for speed:
+    public List<Map<String, Object>> getMyPatients(
+            @RequestParam(value = "doctorId", required = false) Integer doctorId,
+            Authentication auth) {
+        Integer resolvedDoctorId = resolveDoctorId(doctorId, auth);
+        if (resolvedDoctorId == null) {
+            return List.of();
+        }
+        List<Treatment> treatments = treatmentRepo.findAllByOrderByIdDesc();
 
         return treatments.stream()
-                .filter(t -> doctorId.equals(t.getDoctorId()))
-                .map(t -> {
-                    Optional<EmergencyApplication> appOpt = emergencyRepo.findById(t.getEmergencyAppId());
-                    if (appOpt.isPresent()) {
-                        EmergencyApplication app = appOpt.get();
-                        Map<String, Object> map = new java.util.HashMap<>();
-                        map.put("id", app.getId());
-                        map.put("treatmentId", t.getId());
-                        map.put("applicant", app.getApplicantName());
-                        map.put("phone", app.getPhone());
-                        map.put("category", app.getAnimalCategory());
-                        map.put("desc", app.getDescription() != null ? app.getDescription() : "");
-                        map.put("location", app.getLocation() != null ? app.getLocation() : "");
-                        map.put("area", app.getArea() != null ? app.getArea() : "");
-                        map.put("image", app.getImageBase64() != null ? app.getImageBase64() : "");
-                        map.put("status", t.getStatus() != null ? t.getStatus() : "New");
-                        map.put("medicine", t.getMedicineAssigned() != null ? t.getMedicineAssigned() : "");
-                        map.put("notes", t.getNotes() != null ? t.getNotes() : "");
-                        return map;
-                    }
-                    return null;
-                })
+                .filter(t -> resolvedDoctorId.equals(t.getDoctorId()))
+                .map(t -> emergencyRepo.findById(t.getEmergencyAppId())
+                        .map(app -> buildCaseMap(app, t, true))
+                        .orElse(null))
                 .filter(item -> item != null)
                 .collect(Collectors.toList());
     }
 
     @PostMapping("/assign_to_me")
-    public ResponseEntity<?> assignToMe(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<?> assignToMe(@RequestBody Map<String, String> payload, Authentication auth) {
         try {
-            Integer doctorId = Integer.parseInt(payload.get("doctorId"));
+            Integer parsedDocId = payload.get("doctorId") != null && !payload.get("doctorId").isBlank()
+                    ? Integer.parseInt(payload.get("doctorId"))
+                    : null;
+            Integer doctorId = resolveDoctorId(parsedDocId, auth);
+            if (doctorId == null) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "Doctor session not found. Please log in again."));
+            }
             Integer caseId = Integer.parseInt(payload.get("caseId"));
 
-            Optional<Treatment> tOpt = treatmentRepo.findByEmergencyAppId(caseId);
-            if (tOpt.isPresent()) {
-                Treatment t = tOpt.get();
-                t.setDoctorId(doctorId);
-                t.setStatus("Under Treatment");
-                treatmentRepo.save(t);
-            } else {
-                Treatment t = new Treatment();
-                t.setEmergencyAppId(caseId);
-                t.setDoctorId(doctorId);
-                t.setStatus("Under Treatment");
-                treatmentRepo.save(t);
-            }
+            Treatment t = treatmentRepo.findByEmergencyAppId(caseId).orElseGet(() -> {
+                Treatment created = new Treatment();
+                created.setEmergencyAppId(caseId);
+                return created;
+            });
+            t.setDoctorId(doctorId);
+            t.setStatus("Under Treatment");
+            treatmentRepo.save(t);
             return ResponseEntity.ok(Map.of("success", true));
         } catch (Exception e) {
             e.printStackTrace();

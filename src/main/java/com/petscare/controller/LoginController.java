@@ -59,8 +59,14 @@ public class LoginController {
             securityContextRepository.saveContext(context, request, response);
 
             // 3. Determine Redirect & User ID based on Role/Type
-            // Note: The UserDetailsService determines the role. We can verify if it matches
-            // requested type.
+            String resolvedRole = authentication.getAuthorities().isEmpty() ? ""
+                    : authentication.getAuthorities().iterator().next().getAuthority();
+            if (type == null || type.isBlank() || "auto".equalsIgnoreCase(type)) {
+                if ("ROLE_ADMIN".equals(resolvedRole)) type = "admin";
+                else if ("ROLE_RESCUE".equals(resolvedRole)) type = "rescue";
+                else if ("ROLE_CUSTOMER".equals(resolvedRole)) type = "customer";
+                else type = "doctor";
+            }
 
             String redirect = "/index.html";
             Integer userId = 0;
@@ -106,6 +112,7 @@ public class LoginController {
             responseMap.put("success", true);
             responseMap.put("redirect", redirect);
             responseMap.put("userId", userId);
+            responseMap.put("type", type);
             if (specialty != null) {
                 responseMap.put("specialty", specialty);
             }
@@ -118,5 +125,39 @@ public class LoginController {
                     "success", false,
                     "message", "Invalid username or password"));
         }
+    }
+
+    @GetMapping("/api/auth/me")
+    public ResponseEntity<?> currentUser(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getName())) {
+            return ResponseEntity.ok(Map.of("authenticated", false));
+        }
+        String username = authentication.getName();
+        String role = authentication.getAuthorities().isEmpty() ? ""
+                : authentication.getAuthorities().iterator().next().getAuthority();
+
+        java.util.HashMap<String, Object> res = new java.util.HashMap<>();
+        res.put("authenticated", true);
+        res.put("username", username);
+        res.put("role", role);
+
+        if ("ROLE_DOCTOR".equals(role)) {
+            employeeRepo.findByUsername(username).ifPresent(emp -> {
+                res.put("userId", emp.getId());
+                res.put("specialty", emp.getSpecialty() != null ? emp.getSpecialty() : "General");
+                res.put("name", emp.getFirstName() + " " + emp.getLastName());
+            });
+        } else if ("ROLE_RESCUE".equals(role)) {
+            rescueRepo.findByUsername(username).ifPresent(r -> {
+                res.put("userId", r.getId());
+                res.put("name", r.getFirstName() + " " + r.getLastName());
+            });
+        } else if ("ROLE_ADMIN".equals(role)) {
+            adminRepo.findByUsername(username).ifPresent(a -> res.put("userId", a.getId()));
+        } else if ("ROLE_CUSTOMER".equals(role)) {
+            customerRepo.findByUsername(username).ifPresent(c -> res.put("userId", c.getId()));
+        }
+        return ResponseEntity.ok(res);
     }
 }

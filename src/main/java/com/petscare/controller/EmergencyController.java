@@ -102,8 +102,8 @@ public class EmergencyController {
             String rescueStatus = assignedRescue != null ? assignedRescue.getStatus() : "-";
 
             String doctorName = assignedDoctor != null
-                    ? "Dr. " + assignedDoctor.getFirstName() + " " + assignedDoctor.getLastName()
-                    : "No doctor available";
+                    ? "After Rescue -> Dr. " + assignedDoctor.getFirstName() + " " + assignedDoctor.getLastName()
+                    : "Assigned after rescue";
             String doctorSpecialty = assignedDoctor != null ? assignedDoctor.getSpecialty() : "-";
             String doctorPhone = assignedDoctor != null ? assignedDoctor.getPhone() : "-";
 
