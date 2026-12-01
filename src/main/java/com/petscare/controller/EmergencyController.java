@@ -77,21 +77,7 @@ public class EmergencyController {
             }
             treatmentRepo.save(treatment);
 
-            // 4. Find Doctor — first try specialty match, then any Doctor
-            List<Employee> doctors = employeeRepo.findByRoleAndSpecialty("Doctor", category);
-            if (doctors.isEmpty()) {
-                doctors = employeeRepo.findAll().stream()
-                        .filter(e -> "Doctor".equalsIgnoreCase(e.getRole()))
-                        .collect(Collectors.toList());
-            }
-            Employee assignedDoctor = doctors.isEmpty() ? null : doctors.get(0);
-
-            // ✅ STEP 1: Only assign Rescue Team now.
-            // Doctor will be assigned AFTER rescue completes their mission.
-            // Status = "Rescue Assigned" means waiting for rescue to arrive first.
-            System.out.println("Emergency saved. Rescue assigned. Doctor will be assigned after rescue completes.");
-            System.out.println("Pre-selected doctor for later: " +
-                (assignedDoctor != null ? assignedDoctor.getFirstName() + " " + assignedDoctor.getLastName() : "None"));
+            // STEP 1: Only assign Rescue Team now; Doctor is assigned AFTER rescue completes.
 
             // 5. Build response with full assignment details
             String rescueName = assignedRescue != null

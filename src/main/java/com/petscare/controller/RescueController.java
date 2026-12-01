@@ -43,31 +43,50 @@ public class RescueController {
 
     @GetMapping("/{id}/missions")
     public List<Map<String, Object>> getMissions(@PathVariable("id") Integer rescueId) {
-        List<Treatment> treatments = treatmentRepo.findByRescueId(rescueId);
+        List<Treatment> treatments = treatmentRepo.findByRescueIdOrderByEmergencyAppIdDesc(rescueId);
+        if (treatments.isEmpty()) {
+            return List.of();
+        }
+
+        List<Integer> appIds = treatments.stream()
+                .map(Treatment::getEmergencyAppId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        List<Integer> docIds = treatments.stream()
+                .map(Treatment::getDoctorId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+
+        Map<Integer, EmergencyApplication> appMap = appIds.isEmpty() ? Map.of() : emergencyRepo.findAllById(appIds).stream()
+                .collect(Collectors.toMap(EmergencyApplication::getId, a -> a, (a, b) -> a));
+        Map<Integer, Employee> docMap = docIds.isEmpty() ? Map.of() : employeeRepo.findAllById(docIds).stream()
+                .collect(Collectors.toMap(Employee::getId, d -> d, (a, b) -> a));
 
         return treatments.stream()
-                .sorted(Comparator.comparing(Treatment::getEmergencyAppId, Comparator.nullsLast(Comparator.reverseOrder())))
                 .<Map<String, Object>>map(t -> {
-                    Optional<EmergencyApplication> appOpt = emergencyRepo.findById(t.getEmergencyAppId());
-                    if (appOpt.isPresent()) {
-                        EmergencyApplication app = appOpt.get();
-                        Map<String, Object> map = new java.util.HashMap<>();
-                        map.put("id", app.getId());
-                        map.put("applicant", app.getApplicantName() != null ? app.getApplicantName() : "Anonymous");
-                        map.put("category", app.getAnimalCategory());
-                        map.put("desc", app.getDescription() != null ? app.getDescription() : "");
-                        map.put("location", app.getLocation() != null ? app.getLocation() : "");
-                        map.put("area", app.getArea() != null ? app.getArea() : "");
-                        map.put("phone", app.getPhone() != null ? app.getPhone() : "");
-                        map.put("image", app.getImageBase64() != null ? app.getImageBase64() : "");
-                        map.put("status", t.getStatus() != null ? t.getStatus() : "Rescue Assigned");
-                        if (t.getDoctorId() != null) {
-                            employeeRepo.findById(t.getDoctorId()).ifPresent(d ->
-                                    map.put("doctorName", "Dr. " + d.getFirstName() + " " + d.getLastName()));
-                        }
-                        return map;
+                    EmergencyApplication app = t.getEmergencyAppId() != null ? appMap.get(t.getEmergencyAppId()) : null;
+                    if (app == null) {
+                        return null;
                     }
-                    return null;
+                    Map<String, Object> map = new java.util.HashMap<>();
+                    map.put("id", app.getId());
+                    map.put("applicant", app.getApplicantName() != null ? app.getApplicantName() : "Anonymous");
+                    map.put("category", app.getAnimalCategory());
+                    map.put("desc", app.getDescription() != null ? app.getDescription() : "");
+                    map.put("location", app.getLocation() != null ? app.getLocation() : "");
+                    map.put("area", app.getArea() != null ? app.getArea() : "");
+                    map.put("phone", app.getPhone() != null ? app.getPhone() : "");
+                    map.put("image", app.getImageBase64() != null ? app.getImageBase64() : "");
+                    map.put("status", t.getStatus() != null ? t.getStatus() : "Rescue Assigned");
+                    if (t.getDoctorId() != null) {
+                        Employee d = docMap.get(t.getDoctorId());
+                        if (d != null) {
+                            map.put("doctorName", "Dr. " + d.getFirstName() + " " + d.getLastName());
+                        }
+                    }
+                    return map;
                 })
                 .filter(item -> item != null)
                 .collect(Collectors.toList());

@@ -54,12 +54,9 @@ public class ApiController {
                 }
             }
 
-            // 2. If no ID match, try Name + Phone (Get LATEST by sorting)
+            // 2. If no ID match, try Name + Phone (Get LATEST)
             if (appOpt.isEmpty() && name != null && phone != null) {
-                appOpt = emergencyRepo.findAll().stream()
-                        .filter(app -> app.getApplicantName().equalsIgnoreCase(name) && app.getPhone().equals(phone))
-                        .sorted((a, b) -> b.getId().compareTo(a.getId())) // Sort Descending by ID to get latest
-                        .findFirst();
+                appOpt = emergencyRepo.findTopByApplicantNameIgnoreCaseAndPhoneOrderByIdDesc(name.trim(), phone.trim());
             }
 
             if (appOpt.isEmpty()) {
@@ -69,10 +66,8 @@ public class ApiController {
 
             var app = appOpt.get();
 
-            // Find the treatment record for this emergency application
-            var treatment = treatmentRepo.findAll().stream()
-                    .filter(t -> t.getEmergencyAppId().equals(app.getId()))
-                    .findFirst();
+            // Find the treatment record for this emergency application via direct indexed lookup
+            var treatment = treatmentRepo.findByEmergencyAppId(app.getId());
 
             String status = "Emergency Submitted"; // Default
             String updated = app.getApplicationDate() != null ? app.getApplicationDate().toString() : "N/A";
@@ -122,13 +117,11 @@ public class ApiController {
 
     @GetMapping("/client/pets")
     public List<Pet> getClientPets() {
-        // Should limit to 5
-        return petRepo.findAll().stream().limit(5).toList();
+        return petRepo.findTop5ByOrderByIdAsc();
     }
 
     @GetMapping("/client/orders")
     public List<Order> getClientOrders() {
-        // Should limit to 5
-        return orderRepo.findAllByOrderByIdDesc().stream().limit(5).toList();
+        return orderRepo.findTop5ByOrderByIdDesc();
     }
 }

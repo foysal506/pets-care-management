@@ -35,10 +35,20 @@ public class AdminUserController {
 
     // Doctor Management
     @GetMapping("/doctor")
-    public List<Employee> listDoctors() {
-        // Assuming we can filter by role in repo or here
-        return employeeRepo.findAll().stream()
-                .filter(e -> "Doctor".equalsIgnoreCase(e.getRole()))
+    public List<Map<String, Object>> listDoctors() {
+        return employeeRepo.findByRoleIgnoreCaseOrderByIdDesc("Doctor").stream()
+                .map(d -> {
+                    Map<String, Object> m = new java.util.HashMap<>();
+                    m.put("id", d.getId());
+                    m.put("firstName", d.getFirstName() != null ? d.getFirstName() : "");
+                    m.put("lastName", d.getLastName() != null ? d.getLastName() : "");
+                    m.put("specialty", d.getSpecialty() != null ? d.getSpecialty() : "General");
+                    m.put("phone", d.getPhone() != null ? d.getPhone() : "");
+                    m.put("location", d.getLocation() != null ? d.getLocation() : "");
+                    m.put("photo", d.getPhoto() != null ? d.getPhoto() : "");
+                    m.put("role", d.getRole() != null ? d.getRole() : "Doctor");
+                    return m;
+                })
                 .toList();
     }
 
@@ -105,8 +115,20 @@ public class AdminUserController {
 
     // Rescue Management
     @GetMapping("/rescue_list")
-    public List<RescueTeam> listRescue() {
-        return rescueRepo.findAll();
+    public List<Map<String, Object>> listRescue() {
+        return rescueRepo.findAllByOrderByIdDesc().stream()
+                .map(r -> {
+                    Map<String, Object> m = new java.util.HashMap<>();
+                    m.put("id", r.getId());
+                    m.put("firstName", r.getFirstName() != null ? r.getFirstName() : "");
+                    m.put("lastName", r.getLastName() != null ? r.getLastName() : "");
+                    m.put("phone", r.getPhone() != null ? r.getPhone() : "");
+                    m.put("location", r.getLocation() != null ? r.getLocation() : "");
+                    m.put("photo", r.getPhoto() != null ? r.getPhoto() : "");
+                    m.put("status", r.getStatus() != null ? r.getStatus() : "Active");
+                    return m;
+                })
+                .toList();
     }
 
     @PostMapping("/add_rescue")
@@ -207,48 +229,96 @@ public class AdminUserController {
     // Treatment Management
     @GetMapping("/treatments/list")
     public List<Map<String, Object>> listTreatments() {
-        return treatmentRepo.findAll().stream()
-                .sorted((a, b) -> Integer.compare(b.getId(), a.getId())) // Latest first
-                .map(t -> {
-                    var app = emergencyRepo.findById(t.getEmergencyAppId()).orElse(null);
-                    String applicant = app != null ? app.getApplicantName() : "Unknown";
-                    String animal = app != null ? app.getAnimalCategory() : "Unknown";
+        var treatments = treatmentRepo.findAllByOrderByIdDesc();
+        if (treatments.isEmpty()) {
+            return List.of();
+        }
 
-                    // Find doctor name if assigned
-                    String doctorName = "Unassigned";
-                    if (t.getDoctorId() != null) {
-                        var doc = employeeRepo.findById(t.getDoctorId()).orElse(null);
-                        if (doc != null)
-                            doctorName = doc.getFirstName() + " " + doc.getLastName();
-                    }
+        List<Integer> appIds = treatments.stream()
+                .map(com.petscare.entity.Treatment::getEmergencyAppId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
 
-                    return Map.of(
-                            "id", (Object) t.getId(),
-                            "appId", t.getEmergencyAppId(),
-                            "applicant", applicant,
-                            "animal", animal,
-                            "doctor", doctorName,
-                            "status", t.getStatus() != null ? t.getStatus() : "Pending",
-                            "updated", t.getLastUpdated() != null ? t.getLastUpdated().toString() : "N/A");
-                }).toList();
+        List<Integer> docIds = treatments.stream()
+                .map(com.petscare.entity.Treatment::getDoctorId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+
+        Map<Integer, com.petscare.repository.EmergencyApplicationRepository.EmergencySummary> appMap =
+                appIds.isEmpty() ? Map.of() : emergencyRepo.findSummariesByIds(appIds).stream()
+                        .collect(java.util.stream.Collectors.toMap(
+                                com.petscare.repository.EmergencyApplicationRepository.EmergencySummary::getId,
+                                java.util.function.Function.identity(),
+                                (a, b) -> a));
+
+        Map<Integer, Employee> docMap = docIds.isEmpty() ? Map.of() : employeeRepo.findAllById(docIds).stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        Employee::getId,
+                        java.util.function.Function.identity(),
+                        (a, b) -> a));
+
+        return treatments.stream().map(t -> {
+            var app = t.getEmergencyAppId() != null ? appMap.get(t.getEmergencyAppId()) : null;
+            String applicant = app != null && app.getApplicantName() != null ? app.getApplicantName() : "Unknown";
+            String animal = app != null && app.getAnimalCategory() != null ? app.getAnimalCategory() : "Unknown";
+
+            String doctorName = "Unassigned";
+            if (t.getDoctorId() != null) {
+                var doc = docMap.get(t.getDoctorId());
+                if (doc != null) {
+                    doctorName = doc.getFirstName() + " " + doc.getLastName();
+                }
+            }
+
+            Map<String, Object> item = new java.util.HashMap<>();
+            item.put("id", t.getId());
+            item.put("appId", t.getEmergencyAppId());
+            item.put("applicant", applicant);
+            item.put("animal", animal);
+            item.put("doctor", doctorName);
+            item.put("status", t.getStatus() != null ? t.getStatus() : "Pending");
+            item.put("updated", t.getLastUpdated() != null ? t.getLastUpdated().toString() : "N/A");
+            return item;
+        }).toList();
     }
 
     // Adoption Management
     @GetMapping("/adoption/requests")
     public List<Map<String, Object>> listAdoptionRequests() {
-        return adoptionRequestRepo.findAll().stream()
-                .sorted((a, b) -> Integer.compare(b.getId(), a.getId())) // Latest first
-                .map(r -> {
-                    var pet = adoptionPetRepo.findById(r.getPetId()).orElse(null);
-                    String petName = pet != null ? pet.getName() : "Unknown Pet";
-                    return Map.<String, Object>of(
-                            "id", r.getId(),
-                            "petName", petName,
-                            "applicant", r.getApplicantName(),
-                            "phone", r.getPhone(),
-                            "reason", r.getReason(),
-                            "status", r.getStatus());
-                }).toList();
+        var requests = adoptionRequestRepo.findAllByOrderByIdDesc();
+        if (requests.isEmpty()) {
+            return List.of();
+        }
+
+        List<Integer> petIds = requests.stream()
+                .map(com.petscare.entity.AdoptionRequest::getPetId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+
+        Map<Integer, String> petNames = petIds.isEmpty() ? Map.of() : adoptionPetRepo.findNamesByIds(petIds).stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        AdoptionPetRepository.PetNameProjection::getId,
+                        p -> p.getName() != null ? p.getName() : "Unknown Pet",
+                        (a, b) -> a));
+
+        return requests.stream().map(r -> {
+            Map<String, Object> item = new java.util.HashMap<>();
+            item.put("id", r.getId());
+            item.put("petName", r.getPetId() != null ? petNames.getOrDefault(r.getPetId(), "Unknown Pet") : "Unknown Pet");
+            item.put("applicant", r.getApplicantName() != null ? r.getApplicantName() : "");
+            item.put("phone", r.getPhone() != null ? r.getPhone() : "");
+            item.put("reason", r.getReason() != null ? r.getReason() : "");
+            item.put("status", r.getStatus() != null ? r.getStatus() : "Pending");
+            return item;
+        }).toList();
+    }
+
+    @GetMapping("/adoption/pets")
+    public List<AdoptionPetRepository.AdoptionPetSummary> listAdoptionPets() {
+        return adoptionPetRepo.findAllSummariesOrderByIdDesc();
     }
 
     @PostMapping("/adoption/decide")
@@ -326,12 +396,16 @@ public class AdminUserController {
         }
     }
 
-    // Emergency Applications Management
+    // Emergency Applications Management (lightweight summary; loads photo on demand)
     @GetMapping("/applications")
-    public List<com.petscare.entity.EmergencyApplication> listApplications() {
-        // Return latest applications first
-        return emergencyRepo.findAll().stream()
-                .sorted((a, b) -> Integer.compare(b.getId(), a.getId()))
-                .toList();
+    public List<com.petscare.repository.EmergencyApplicationRepository.EmergencySummary> listApplications() {
+        return emergencyRepo.findAllSummariesOrderByIdDesc();
+    }
+
+    @GetMapping("/applications/{id}/image")
+    public ResponseEntity<?> getApplicationImage(@PathVariable("id") Integer id) {
+        return emergencyRepo.findById(id)
+                .map(app -> ResponseEntity.ok(Map.of("image", app.getImageBase64() != null ? app.getImageBase64() : "")))
+                .orElseGet(() -> ResponseEntity.ok(Map.of("image", "")));
     }
 }

@@ -40,32 +40,27 @@ public class AdminController {
     private com.petscare.repository.TreatmentRepository treatmentRepo;
     @Autowired
     private com.petscare.repository.DonationRepository donationRepo;
+    @Autowired
+    private com.petscare.repository.EmergencyApplicationRepository emergencyRepo;
 
     @GetMapping("/stats")
     public Map<String, Object> getStats() {
-        // Calculate total donations amount
-        Double totalDonation = donationRepo.findAll().stream()
-                .filter(d -> "Successful".equalsIgnoreCase(d.getStatus()))
-                .mapToDouble(d -> d.getAmount())
-                .sum();
-
-        // Count recovered pets (Treatments marked as Completed)
-        long recovered = treatmentRepo.findAll().stream()
-                .filter(t -> "Completed".equalsIgnoreCase(t.getStatus()))
-                .count();
-
-        // Count doctors
-        long doctors = employeeRepo.findAll().stream()
-                .filter(e -> "Doctor".equalsIgnoreCase(e.getRole()))
-                .count();
-
+        Double totalDonation = donationRepo.sumSuccessfulDonations();
         return Map.of(
-                "users", customerRepo.count(), // Keep for legacy if needed, but UI will hide it
-                "doctors", doctors,
+                "users", customerRepo.count(),
+                "doctors", employeeRepo.countDoctors(),
                 "rescuers", rescueRepo.count(),
-                "recovered", recovered,
-                "donations", totalDonation,
-                "orders", orderRepo.count());
+                "recovered", treatmentRepo.countCompleted(),
+                "donations", totalDonation != null ? totalDonation : 0.0,
+                "orders", orderRepo.count(),
+                "emergencies", emergencyRepo.count());
+    }
+
+    @GetMapping("/dashboard-summary")
+    public Map<String, Object> getDashboardSummary() {
+        return Map.of(
+                "stats", getStats(),
+                "recentOrders", orderRepo.findTop5ByOrderByIdDesc());
     }
 
     @PostMapping("/update_order")

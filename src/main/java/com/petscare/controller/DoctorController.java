@@ -73,35 +73,36 @@ public class DoctorController {
             @RequestParam(value = "doctorId", required = false) Integer doctorId,
             Authentication auth) {
         Integer resolvedDoctorId = resolveDoctorId(doctorId, auth);
-        List<EmergencyApplication> allApps = emergencyRepo.findAllByOrderByIdDesc();
+        // Only load treatments in Doctor's post-rescue queue (strict handoff + avoids fetching old blobs)
+        List<Treatment> candidateTreatments = treatmentRepo.findDoctorQueueCases().stream()
+                .filter(t -> {
+                    if ("Under Treatment".equalsIgnoreCase(t.getStatus())
+                            && t.getDoctorId() != null
+                            && resolvedDoctorId != null
+                            && !resolvedDoctorId.equals(t.getDoctorId())) {
+                        return false;
+                    }
+                    return t.getEmergencyAppId() != null;
+                })
+                .toList();
+
+        if (candidateTreatments.isEmpty()) {
+            return List.of();
+        }
+
+        List<Integer> appIds = candidateTreatments.stream()
+                .map(Treatment::getEmergencyAppId)
+                .distinct()
+                .toList();
+        Map<Integer, EmergencyApplication> appMap = emergencyRepo.findAllById(appIds).stream()
+                .collect(Collectors.toMap(EmergencyApplication::getId, a -> a, (a, b) -> a));
+
         List<Map<String, Object>> result = new ArrayList<>();
-
-        for (EmergencyApplication app : allApps) {
-            Optional<Treatment> tOpt = treatmentRepo.findByEmergencyAppId(app.getId());
-            Treatment t = tOpt.orElse(null);
-            String status = (t != null && t.getStatus() != null) ? t.getStatus() : "New";
-
-            if ("Completed".equalsIgnoreCase(status) || "Rejected".equalsIgnoreCase(status)) {
-                continue;
+        for (Treatment t : candidateTreatments) {
+            EmergencyApplication app = appMap.get(t.getEmergencyAppId());
+            if (app != null) {
+                result.add(buildCaseMap(app, t, false));
             }
-
-            // Strict handoff: Doctor ONLY sees cases after Rescue Team has marked them rescued
-            boolean readyForDoctor = "Awaiting Doctor".equalsIgnoreCase(status)
-                    || "Rescued".equalsIgnoreCase(status)
-                    || "Under Treatment".equalsIgnoreCase(status)
-                    || "RescueRequested".equalsIgnoreCase(status);
-            if (!readyForDoctor) {
-                continue;
-            }
-
-            // If already under active treatment by a different doctor, keep it in their My Patients only
-            if ("Under Treatment".equalsIgnoreCase(status)
-                    && t != null && t.getDoctorId() != null
-                    && resolvedDoctorId != null && !resolvedDoctorId.equals(t.getDoctorId())) {
-                continue;
-            }
-
-            result.add(buildCaseMap(app, t, false));
         }
         return result;
     }
@@ -114,13 +115,24 @@ public class DoctorController {
         if (resolvedDoctorId == null) {
             return List.of();
         }
-        List<Treatment> treatments = treatmentRepo.findAllByOrderByIdDesc();
+        List<Treatment> treatments = treatmentRepo.findByDoctorIdOrderByIdDesc(resolvedDoctorId);
+        if (treatments.isEmpty()) {
+            return List.of();
+        }
+
+        List<Integer> appIds = treatments.stream()
+                .map(Treatment::getEmergencyAppId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<Integer, EmergencyApplication> appMap = appIds.isEmpty() ? Map.of() : emergencyRepo.findAllById(appIds).stream()
+                .collect(Collectors.toMap(EmergencyApplication::getId, a -> a, (a, b) -> a));
 
         return treatments.stream()
-                .filter(t -> resolvedDoctorId.equals(t.getDoctorId()))
-                .map(t -> emergencyRepo.findById(t.getEmergencyAppId())
-                        .map(app -> buildCaseMap(app, t, true))
-                        .orElse(null))
+                .map(t -> {
+                    EmergencyApplication app = t.getEmergencyAppId() != null ? appMap.get(t.getEmergencyAppId()) : null;
+                    return app != null ? buildCaseMap(app, t, true) : null;
+                })
                 .filter(item -> item != null)
                 .collect(Collectors.toList());
     }

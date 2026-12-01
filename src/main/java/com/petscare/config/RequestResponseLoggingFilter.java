@@ -24,6 +24,14 @@ public class RequestResponseLoggingFilter extends OncePerRequestFilter {
     private static final Logger logger = LoggerFactory.getLogger(RequestResponseLoggingFilter.class);
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        if (uri == null) return true;
+        // Skip static assets so HTML/CSS/images stream without buffering or log overhead
+        return !(uri.startsWith("/api/") || "/login".equals(uri));
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 

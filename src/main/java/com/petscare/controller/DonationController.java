@@ -63,6 +63,6 @@ public class DonationController {
 
     @GetMapping("/list")
     public List<Donation> listDonations() {
-        return donationRepo.findAll();
+        return donationRepo.findAllByOrderByIdDesc();
     }
 }
