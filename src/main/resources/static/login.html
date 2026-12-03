@@ -4,9 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Pets Care Hospital</title>
+    <title>Sign In - Pets Care Hospital</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=2026120203">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -19,43 +20,102 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: var(--bg-light);
+            background: linear-gradient(-45deg, #0f172a, #1e3a8a, #312e81, #0369a1);
+            background-size: 300% 300%;
+            padding: 1rem;
         }
 
         .login-container {
-            background: white;
-            padding: 2rem;
-            border-radius: 1rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+            padding: 2rem 1.65rem;
+            border-radius: 1.25rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
             width: 100%;
-            max-width: 400px;
+            max-width: 440px;
         }
     </style>
 </head>
 
 <body>
-    <div class="login-container" style="margin:1rem;">
-        <h2 class="text-center mb-3">Login</h2>
+    <div class="login-container">
+        <div style="text-align:center; color:var(--primary); font-size:2.3rem; margin-bottom:0.35rem;">
+            <i class="fa-solid fa-hospital"></i>
+        </div>
+        <h2 class="text-center mb-1" style="color:#0f172a; font-weight:800;">Pets Care Hospital</h2>
+        <p class="text-center text-muted mb-3" style="font-size:0.9rem;">Sign in with your role to continue</p>
+
+        <div class="login-tabs">
+            <div class="tab active" onclick="selectRole('customer', this)">Customer</div>
+            <div class="tab" onclick="selectRole('doctor', this)">Doctor</div>
+            <div class="tab" onclick="selectRole('rescue', this)">Rescue</div>
+            <div class="tab" onclick="selectRole('admin', this)">Admin</div>
+        </div>
+
         <div id="pageGoogleBtn" style="margin-bottom:0.85rem; display:flex; justify-content:center;"></div>
+
         <form onsubmit="submitLogin(event)">
+            <input type="hidden" id="loginType" value="customer">
             <div class="form-group">
-                <label>Username or Email</label>
-                <input type="text" id="loginUser" name="username" required class="form-control">
+                <label id="usernameLabel">Username or Email</label>
+                <input type="text" id="loginUser" name="username" required placeholder="Enter username or email" class="form-control">
             </div>
             <div class="form-group">
                 <label>Password</label>
-                <input type="password" id="loginPass" name="password" required class="form-control">
+                <input type="password" id="loginPass" name="password" required placeholder="Enter password" class="form-control">
             </div>
-            <p id="loginErr" style="display:none; color:#dc2626; font-size:0.9rem; margin-bottom:0.75rem;"></p>
-            <button type="submit" id="loginBtn" class="btn-submit" style="width:100%">Login</button>
+            <p id="loginErr" style="display:none; color:#dc2626; font-size:0.88rem; margin-bottom:0.75rem;"></p>
+            <button type="submit" id="loginBtn" class="btn-submit" style="width:100%; padding:0.9rem; border-radius:0.75rem;">
+                Sign In <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
         </form>
-        <p class="text-center mt-3" style="font-size:0.9rem;">
-            New customer? <a href="/register.html" style="color:var(--primary); font-weight:600;">Register here</a> ·
-            <a href="/index.html" style="color:#475569;">Back to Home</a>
-        </p>
+
+        <div id="signupFooter" class="text-center mt-3" style="font-size:0.92rem; color:#64748b;">
+            New customer? <a href="/register.html" style="color:var(--primary); font-weight:700; text-decoration:none;">Sign up here</a>
+        </div>
     </div>
+
     <script>
+        function redirectByRole(role) {
+            if (role === 'ROLE_ADMIN') return '/admin.html';
+            if (role === 'ROLE_DOCTOR') return '/doctor.html';
+            if (role === 'ROLE_RESCUE') return '/rescue.html';
+            return '/client.html';
+        }
+
+        function selectRole(type, tabEl) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if (tabEl) tabEl.classList.add('active');
+            document.getElementById('loginType').value = type;
+            document.getElementById('loginErr').style.display = 'none';
+
+            const gBtn = document.getElementById('pageGoogleBtn');
+            const signup = document.getElementById('signupFooter');
+            const lbl = document.getElementById('usernameLabel');
+            const usr = document.getElementById('loginUser');
+
+            if (type === 'customer') {
+                if (gBtn) gBtn.style.display = 'flex';
+                if (signup) signup.style.display = 'block';
+                lbl.textContent = 'Username or Email';
+                usr.placeholder = 'Enter username or email';
+            } else {
+                if (gBtn) gBtn.style.display = 'none';
+                if (signup) signup.style.display = 'none';
+                lbl.textContent = 'Username';
+                usr.placeholder = 'Enter staff username';
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/auth/me')
+                .then(r => r.json())
+                .then(me => {
+                    if (me && me.authenticated) {
+                        window.location.href = redirectByRole(me.role);
+                    }
+                })
+                .catch(() => {});
+
             if (window.initGoogleSignIn) {
                 window.initGoogleSignIn('pageGoogleBtn', 'loginErr');
             }
@@ -65,16 +125,17 @@
             e.preventDefault();
             const username = document.getElementById('loginUser').value.trim();
             const password = document.getElementById('loginPass').value;
+            const type = document.getElementById('loginType').value || 'customer';
             const errEl = document.getElementById('loginErr');
             const btn = document.getElementById('loginBtn');
             errEl.style.display = 'none';
             btn.disabled = true;
-            btn.textContent = 'Logging in...';
+            btn.textContent = 'Signing in...';
 
             fetch('/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password, type: 'auto' })
+                body: JSON.stringify({ username, password, type })
             })
                 .then(res => res.json())
                 .then(res => {
@@ -82,19 +143,19 @@
                         if (window.setAuthCookies) {
                             window.setAuthCookies(username, res);
                         }
-                        window.location.href = res.redirect || '/index.html';
+                        window.location.href = res.redirect || '/client.html';
                     } else {
                         errEl.textContent = res.message || 'Invalid username or password';
                         errEl.style.display = 'block';
                         btn.disabled = false;
-                        btn.textContent = 'Login';
+                        btn.innerHTML = 'Sign In <i class="fa-solid fa-arrow-right-to-bracket"></i>';
                     }
                 })
                 .catch(() => {
                     errEl.textContent = 'Connection error. Please try again.';
                     errEl.style.display = 'block';
                     btn.disabled = false;
-                    btn.textContent = 'Login';
+                    btn.innerHTML = 'Sign In <i class="fa-solid fa-arrow-right-to-bracket"></i>';
                 });
         }
     </script>

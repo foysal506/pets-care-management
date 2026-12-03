@@ -20,6 +20,7 @@ public interface EmergencyApplicationRepository extends JpaRepository<EmergencyA
         String getLocation();
         String getArea();
         Integer getAssignedRescueId();
+        Integer getCustomerId();
         LocalDateTime getApplicationDate();
         boolean getHasImage();
     }
@@ -31,7 +32,7 @@ public interface EmergencyApplicationRepository extends JpaRepository<EmergencyA
     @Query("SELECT e.id AS id, e.applicantName AS applicantName, e.phone AS phone, " +
            "e.animalCategory AS animalCategory, e.description AS description, " +
            "e.location AS location, e.area AS area, e.assignedRescueId AS assignedRescueId, " +
-           "e.applicationDate AS applicationDate, " +
+           "e.customerId AS customerId, e.applicationDate AS applicationDate, " +
            "(CASE WHEN e.imageBase64 IS NOT NULL AND LENGTH(e.imageBase64) > 5 THEN true ELSE false END) AS hasImage " +
            "FROM EmergencyApplication e ORDER BY e.id DESC")
     List<EmergencySummary> findAllSummariesOrderByIdDesc();
@@ -39,8 +40,18 @@ public interface EmergencyApplicationRepository extends JpaRepository<EmergencyA
     @Query("SELECT e.id AS id, e.applicantName AS applicantName, e.phone AS phone, " +
            "e.animalCategory AS animalCategory, e.description AS description, " +
            "e.location AS location, e.area AS area, e.assignedRescueId AS assignedRescueId, " +
-           "e.applicationDate AS applicationDate, " +
+           "e.customerId AS customerId, e.applicationDate AS applicationDate, " +
            "(CASE WHEN e.imageBase64 IS NOT NULL AND LENGTH(e.imageBase64) > 5 THEN true ELSE false END) AS hasImage " +
            "FROM EmergencyApplication e WHERE e.id IN :ids")
     List<EmergencySummary> findSummariesByIds(@Param("ids") List<Integer> ids);
+
+    @Query("SELECT e.id AS id, e.applicantName AS applicantName, e.phone AS phone, " +
+           "e.animalCategory AS animalCategory, e.description AS description, " +
+           "e.location AS location, e.area AS area, e.assignedRescueId AS assignedRescueId, " +
+           "e.customerId AS customerId, e.applicationDate AS applicationDate, " +
+           "(CASE WHEN e.imageBase64 IS NOT NULL AND LENGTH(e.imageBase64) > 5 THEN true ELSE false END) AS hasImage " +
+           "FROM EmergencyApplication e WHERE e.customerId = :customerId " +
+           "OR (:phone IS NOT NULL AND :phone <> '' AND e.customerId IS NULL AND e.phone = :phone) " +
+           "ORDER BY e.id DESC")
+    List<EmergencySummary> findCustomerRequests(@Param("customerId") Integer customerId, @Param("phone") String phone);
 }

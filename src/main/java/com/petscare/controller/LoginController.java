@@ -97,36 +97,50 @@ public class LoginController {
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(username, password);
             Authentication authentication = authenticationManager.authenticate(token);
 
-            // 2. Set Security Context
-            saveAuthSession(authentication, request, response);
-
-            // 3. Determine Redirect & User ID based on Role/Type
+            // 2. Verify role matches selected tab (unless 'auto') before persisting session
             String resolvedRole = authentication.getAuthorities().isEmpty() ? ""
                     : authentication.getAuthorities().iterator().next().getAuthority();
-            if (type == null || type.isBlank() || "auto".equalsIgnoreCase(type)) {
-                if ("ROLE_ADMIN".equals(resolvedRole)) type = "admin";
-                else if ("ROLE_RESCUE".equals(resolvedRole)) type = "rescue";
-                else if ("ROLE_CUSTOMER".equals(resolvedRole)) type = "customer";
-                else type = "doctor";
+            String expectedType = switch (resolvedRole) {
+                case "ROLE_ADMIN" -> "admin";
+                case "ROLE_RESCUE" -> "rescue";
+                case "ROLE_CUSTOMER" -> "customer";
+                default -> "doctor";
+            };
+            if (type != null && !type.isBlank() && !"auto".equalsIgnoreCase(type) && !"employee".equalsIgnoreCase(type)) {
+                if (!expectedType.equalsIgnoreCase(type.trim())) {
+                    String roleLabel = switch (expectedType) {
+                        case "admin" -> "Admin";
+                        case "rescue" -> "Rescue";
+                        case "doctor" -> "Doctor";
+                        default -> "Customer";
+                    };
+                    return ResponseEntity.ok(Map.of(
+                            "success", false,
+                            "message", "This account belongs to " + roleLabel + ". Please select the " + roleLabel + " tab."));
+                }
             }
+            type = expectedType;
+
+            // 3. Persist Security Context now that role check succeeded
+            saveAuthSession(authentication, request, response);
 
             String redirect = "/index.html";
             Integer userId = 0;
             String specialty = null;
 
-            if ("admin".equalsIgnoreCase(type)) {
+            if ("ROLE_ADMIN".equals(resolvedRole)) {
                 Optional<Admin> admin = adminRepo.findByUsername(username);
                 if (admin.isPresent()) {
                     redirect = "/admin.html";
                     userId = admin.get().getId();
                 }
-            } else if ("customer".equalsIgnoreCase(type)) {
+            } else if ("ROLE_CUSTOMER".equals(resolvedRole)) {
                 Optional<Customer> customer = customerRepo.findByUsername(username);
                 if (customer.isPresent()) {
                     redirect = "/client.html";
                     userId = customer.get().getId();
                 }
-            } else if ("rescue".equalsIgnoreCase(type)) {
+            } else if ("ROLE_RESCUE".equals(resolvedRole)) {
                 Optional<RescueTeam> rescue = rescueRepo.findByUsername(username);
                 if (rescue.isPresent()) {
                     redirect = "/rescue.html";
@@ -251,7 +265,7 @@ public class LoginController {
                     candidate = base + suffix++;
                 }
                 created.setUsername(candidate);
-                created.setPassword(UUID.randomUUID().toString());
+                created.setPassword("GOOGLE_AUTH_" + UUID.randomUUID());
                 return customerRepo.save(created);
             });
 
@@ -300,8 +314,82 @@ public class LoginController {
             customerRepo.findByUsername(username).ifPresent(c -> {
                 res.put("userId", c.getId());
                 res.put("name", c.getFirstName() + " " + c.getLastName());
+                res.put("phone", c.getPhone() != null ? c.getPhone() : "");
+                res.put("needsPasswordSetup", c.getPassword() != null && c.getPassword().startsWith("GOOGLE_AUTH_"));
             });
         }
         return ResponseEntity.ok(res);
+    }
+
+    @PostMapping("/api/auth/change-password")
+    public ResponseEntity<?> changePassword(@RequestBody Map<String, String> payload, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getName())) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "Please log in first."));
+        }
+
+        String currentPassword = payload.getOrDefault("currentPassword", "");
+        String newPassword = payload.getOrDefault("newPassword", "");
+        String confirmPassword = payload.get("confirmPassword");
+
+        if (newPassword.length() < 4) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "New password must be at least 4 characters."));
+        }
+        if (confirmPassword != null && !newPassword.equals(confirmPassword)) {
+            return ResponseEntity.ok(Map.of("success", false, "message", "New password and confirmation do not match."));
+        }
+
+        String username = authentication.getName();
+        String role = authentication.getAuthorities().isEmpty() ? ""
+                : authentication.getAuthorities().iterator().next().getAuthority();
+
+        if ("ROLE_ADMIN".equals(role)) {
+            var opt = adminRepo.findByUsername(username);
+            if (opt.isPresent()) {
+                Admin a = opt.get();
+                if (!a.getPassword().equals(currentPassword)) {
+                    return ResponseEntity.ok(Map.of("success", false, "message", "Current password is incorrect."));
+                }
+                a.setPassword(newPassword);
+                adminRepo.save(a);
+                return ResponseEntity.ok(Map.of("success", true, "message", "Admin password updated successfully."));
+            }
+        } else if ("ROLE_DOCTOR".equals(role)) {
+            var opt = employeeRepo.findByUsername(username);
+            if (opt.isPresent()) {
+                Employee emp = opt.get();
+                if (!emp.getPassword().equals(currentPassword)) {
+                    return ResponseEntity.ok(Map.of("success", false, "message", "Current password is incorrect."));
+                }
+                emp.setPassword(newPassword);
+                employeeRepo.save(emp);
+                return ResponseEntity.ok(Map.of("success", true, "message", "Password updated successfully."));
+            }
+        } else if ("ROLE_RESCUE".equals(role)) {
+            var opt = rescueRepo.findByUsername(username);
+            if (opt.isPresent()) {
+                RescueTeam r = opt.get();
+                if (!r.getPassword().equals(currentPassword)) {
+                    return ResponseEntity.ok(Map.of("success", false, "message", "Current password is incorrect."));
+                }
+                r.setPassword(newPassword);
+                rescueRepo.save(r);
+                return ResponseEntity.ok(Map.of("success", true, "message", "Rescue password updated successfully."));
+            }
+        } else if ("ROLE_CUSTOMER".equals(role)) {
+            var opt = customerRepo.findByUsername(username);
+            if (opt.isPresent()) {
+                Customer c = opt.get();
+                boolean googleOnly = c.getPassword() != null && c.getPassword().startsWith("GOOGLE_AUTH_");
+                if (!googleOnly && !c.getPassword().equals(currentPassword)) {
+                    return ResponseEntity.ok(Map.of("success", false, "message", "Current password is incorrect."));
+                }
+                c.setPassword(newPassword);
+                customerRepo.save(c);
+                return ResponseEntity.ok(Map.of("success", true, "message", "Password updated successfully."));
+            }
+        }
+
+        return ResponseEntity.ok(Map.of("success", false, "message", "Account not found."));
     }
 }

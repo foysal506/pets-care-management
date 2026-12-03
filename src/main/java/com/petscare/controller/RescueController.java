@@ -98,6 +98,10 @@ public class RescueController {
             Optional<Treatment> tOpt = treatmentRepo.findByEmergencyAppId(emergencyId);
             if (tOpt.isPresent()) {
                 Treatment t = tOpt.get();
+                if ("Cancelled".equalsIgnoreCase(t.getStatus())) {
+                    return ResponseEntity.ok(Map.of("success", false,
+                            "message", "This emergency request was cancelled by the applicant."));
+                }
 
                 // Get Rescue Member Name
                 String rescueName = "Rescue Team";

@@ -90,4 +90,113 @@
       })
       .catch(() => {});
   };
+
+  // Shared Change Password modal for Customer, Doctor, Rescue, and Admin portals
+  window.openChangePasswordModal = function (needsPasswordSetup = false) {
+    let modal = document.getElementById('sharedChangePasswordModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'sharedChangePasswordModal';
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="login-box" style="max-width:420px; width:95%;">
+          <span class="close-modal" onclick="document.getElementById('sharedChangePasswordModal').classList.remove('active')">&times;</span>
+          <div style="text-align:center; color:var(--primary); font-size:2rem; margin-bottom:0.4rem;">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <h2 class="text-center mb-1" style="color:#0f172a;">Change Password</h2>
+          <p class="text-center text-muted mb-3" style="font-size:0.88rem;">Update your account login password</p>
+          <form id="sharedChangePassForm">
+            <div class="form-group" id="sharedCurrentPassWrap">
+              <label>Current Password</label>
+              <input type="password" id="sharedCurrentPass" class="form-control" placeholder="Enter current password">
+            </div>
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" id="sharedNewPass" required minlength="4" class="form-control" placeholder="At least 4 characters">
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password</label>
+              <input type="password" id="sharedConfirmPass" required minlength="4" class="form-control" placeholder="Re-enter new password">
+            </div>
+            <p id="sharedPassMsg" style="display:none; font-size:0.88rem; margin-bottom:0.75rem;"></p>
+            <button type="submit" id="sharedPassBtn" class="btn-submit" style="width:100%; padding:0.85rem;">Update Password</button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.querySelector('#sharedChangePassForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const curEl = document.getElementById('sharedCurrentPass');
+        const newEl = document.getElementById('sharedNewPass');
+        const confEl = document.getElementById('sharedConfirmPass');
+        const msgEl = document.getElementById('sharedPassMsg');
+        const btn = document.getElementById('sharedPassBtn');
+
+        msgEl.style.display = 'none';
+        if (newEl.value.length < 4) {
+          msgEl.style.color = '#dc2626';
+          msgEl.textContent = 'New password must be at least 4 characters.';
+          msgEl.style.display = 'block';
+          return;
+        }
+        if (newEl.value !== confEl.value) {
+          msgEl.style.color = '#dc2626';
+          msgEl.textContent = 'New passwords do not match.';
+          msgEl.style.display = 'block';
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+
+        fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            currentPassword: curEl ? curEl.value : '',
+            newPassword: newEl.value,
+            confirmPassword: confEl.value
+          })
+        })
+          .then((r) => r.json())
+          .then((res) => {
+            btn.disabled = false;
+            btn.textContent = 'Update Password';
+            if (res.success) {
+              msgEl.style.color = '#059669';
+              msgEl.textContent = res.message || 'Password updated successfully!';
+              msgEl.style.display = 'block';
+              e.target.reset();
+              setTimeout(() => modal.classList.remove('active'), 1100);
+            } else {
+              msgEl.style.color = '#dc2626';
+              msgEl.textContent = res.message || 'Failed to update password.';
+              msgEl.style.display = 'block';
+            }
+          })
+          .catch(() => {
+            btn.disabled = false;
+            btn.textContent = 'Update Password';
+            msgEl.style.color = '#dc2626';
+            msgEl.textContent = 'Network error. Please try again.';
+            msgEl.style.display = 'block';
+          });
+      });
+    }
+
+    const curWrap = document.getElementById('sharedCurrentPassWrap');
+    const curInput = document.getElementById('sharedCurrentPass');
+    const msgEl = document.getElementById('sharedPassMsg');
+    if (msgEl) msgEl.style.display = 'none';
+    if (curWrap && curInput) {
+      curWrap.style.display = needsPasswordSetup ? 'none' : 'flex';
+      curInput.required = !needsPasswordSetup;
+      curInput.value = '';
+    }
+    document.getElementById('sharedNewPass').value = '';
+    document.getElementById('sharedConfirmPass').value = '';
+    modal.classList.add('active');
+  };
 })();

@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS Orders (
 CREATE TABLE IF NOT EXISTS EmergencyApplication (
     EmergencyAppID INT AUTO_INCREMENT PRIMARY KEY,
     AssignedRescueID INT,
+    CustomerID INT,
     ApplicantName VARCHAR(150) NOT NULL,
     Phone VARCHAR(20) NOT NULL,
     AnimalCategory VARCHAR(100),

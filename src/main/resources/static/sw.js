@@ -1,12 +1,13 @@
-const CACHE_NAME = 'petscare-v3';
+const CACHE_NAME = 'petscare-v4';
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
+  '/login.html',
+  '/register.html',
   '/style.css',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/js/pwa.js'
+  '/js/pwa.js',
+  '/js/auth.js'
 ];
 
 self.addEventListener('install', (event) => {

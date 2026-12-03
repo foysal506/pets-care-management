@@ -36,7 +36,8 @@
                     <li><button onclick="openDonate()" class="btn-primary"
                             style="background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%); border-radius: 999px; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.4); padding: 0.65rem 1.5rem; margin-right:10px; border:none;"><i class="fa-solid fa-heart fa-beat"></i>
                             Donate</button></li>
-                    <li><button onclick="openLogin()" class="btn-login">Login</button></li>
+                    <li><a href="/client.html" id="navPortalLink" class="btn-login" style="margin-right:8px;">My Dashboard</a></li>
+                    <li><a href="/logout" class="btn-login" style="border-color:#ef4444; color:#ef4444;">Logout</a></li>
                 </ul>
             </nav>
         </div>
@@ -322,9 +323,10 @@
                 <p style="display:none;"><span id="confDoctorSpecialty"></span> <span id="confDoctorPhone"></span></p>
             </div>
 
-            <div style="display:flex; gap:1rem;">
-                <button onclick="window.location.href='/track.html'" class="btn-primary" style="flex:1">Track
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                <button id="confTrackBtn" onclick="window.location.href='/track.html'" class="btn-primary" style="flex:1">Track
                     Status</button>
+                <button id="confCancelBtn" onclick="cancelSubmittedEmergency()" class="btn-primary" style="flex:1; background:#dc2626;">Cancel Request</button>
                 <button onclick="closeConfirmation()" class="btn-login" style="flex:1">Close</button>
             </div>
         </div>
@@ -512,6 +514,7 @@
                     }
 
                     if (res.success) {
+                        window.lastSubmittedEmergencyId = res.id;
                         // Populate applicant info
                         document.getElementById('confAppId').textContent = '#' + res.id;
                         document.getElementById('confName').textContent = data.applicantName;
@@ -526,6 +529,15 @@
                         document.getElementById('confDoctorName').textContent = res.assignedDoctorName || 'Assigned after rescue';
                         document.getElementById('confDoctorSpecialty').textContent = res.assignedDoctorSpecialty || '-';
                         document.getElementById('confDoctorPhone').textContent = res.assignedDoctorPhone || '-';
+
+                        const trackBtn = document.getElementById('confTrackBtn');
+                        if (trackBtn) trackBtn.onclick = () => { window.location.href = `/track.html?id=${res.id}`; };
+                        const cancelBtn = document.getElementById('confCancelBtn');
+                        if (cancelBtn) {
+                            cancelBtn.style.display = 'inline-block';
+                            cancelBtn.disabled = false;
+                            cancelBtn.textContent = 'Cancel Request';
+                        }
 
                         // Force show modal
                         const modal = document.getElementById('confirmationModal');
@@ -560,6 +572,46 @@
         setInterval(updateClock, 1000);
         updateClock(); // Initial call
 
+        function cancelSubmittedEmergency() {
+            const id = window.lastSubmittedEmergencyId;
+            if (!id) return;
+            if (!confirm(`Cancel emergency request #${id}?`)) return;
+            const btn = document.getElementById('confCancelBtn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Cancelling...'; }
+            fetch(`/api/emergency/${id}/cancel`, { method: 'POST' })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success) {
+                        alert(res.message || 'Emergency request cancelled.');
+                        closeConfirmation();
+                    } else {
+                        alert(res.message || 'Could not cancel request.');
+                        if (btn) { btn.disabled = false; btn.textContent = 'Cancel Request'; }
+                    }
+                })
+                .catch(() => {
+                    alert('Network error cancelling request.');
+                    if (btn) { btn.disabled = false; btn.textContent = 'Cancel Request'; }
+                });
+        }
+
+        fetch('/api/auth/me')
+            .then(r => r.json())
+            .then(me => {
+                if (!me || !me.authenticated) return;
+                const portalLink = document.getElementById('navPortalLink');
+                if (portalLink) {
+                    if (me.role === 'ROLE_ADMIN') { portalLink.href = '/admin.html'; portalLink.textContent = 'Admin Panel'; }
+                    else if (me.role === 'ROLE_DOCTOR') { portalLink.href = '/doctor.html'; portalLink.textContent = 'Doctor Portal'; }
+                    else if (me.role === 'ROLE_RESCUE') { portalLink.href = '/rescue.html'; portalLink.textContent = 'Rescue Portal'; }
+                    else { portalLink.href = '/client.html'; portalLink.textContent = 'My Dashboard'; }
+                }
+                const nameInput = document.querySelector('#emergencyForm input[name="applicantName"]');
+                const phoneInput = document.querySelector('#emergencyForm input[name="phone"]');
+                if (nameInput && !nameInput.value && me.name) nameInput.value = me.name;
+                if (phoneInput && !phoneInput.value && me.phone) phoneInput.value = me.phone;
+            })
+            .catch(() => {});
     </script>
 </body>
 

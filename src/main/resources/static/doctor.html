@@ -13,6 +13,7 @@
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
     <script src="/js/pwa.js" defer></script>
+    <script src="/js/auth.js" defer></script>
     <style>
         .filter-bar {
             display: flex;
@@ -62,6 +63,7 @@
                 <button class="nav-item" onclick="showSection('patients')"><i class="fa-solid fa-heart-pulse"></i> My
                     Patients</button>
                 <div style="flex:1"></div>
+                <button class="nav-item" onclick="openChangePasswordModal(false)"><i class="fa-solid fa-key"></i> Change Password</button>
                 <a href="/logout" class="nav-item" style="color: var(--danger);"><i
                         class="fa-solid fa-right-from-bracket"></i> Logout</a>
             </nav>

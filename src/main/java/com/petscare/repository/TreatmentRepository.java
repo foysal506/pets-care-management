@@ -4,6 +4,7 @@ import com.petscare.entity.Treatment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,6 +12,8 @@ public interface TreatmentRepository extends JpaRepository<Treatment, Integer> {
     List<Treatment> findAllByOrderByIdDesc();
 
     Optional<Treatment> findByEmergencyAppId(Integer emergencyAppId);
+
+    List<Treatment> findByEmergencyAppIdIn(Collection<Integer> emergencyAppIds);
 
     List<Treatment> findByRescueId(Integer rescueId);
 

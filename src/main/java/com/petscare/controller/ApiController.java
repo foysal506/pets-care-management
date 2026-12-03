@@ -7,6 +7,7 @@ import com.petscare.repository.*;
 import com.petscare.utils.SMSService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,7 +37,7 @@ public class ApiController {
     }
 
     @PostMapping("/track")
-    public ResponseEntity<?> track(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<?> track(@RequestBody Map<String, String> payload, Authentication auth) {
         try {
             String idStr = payload.get("id");
             String name = payload.get("name");
@@ -78,11 +79,15 @@ public class ApiController {
                 updated = t.getLastUpdated() != null ? t.getLastUpdated().toString() : updated;
             }
 
+            boolean canCancel = EmergencyController.isCancellableStatus(status)
+                    && EmergencyController.isOwnerOrAdmin(app.getCustomerId(), app.getPhone(), auth, customerRepo);
+
             return ResponseEntity.ok(Map.of(
                     "success", true,
                     "id", app.getId(),
                     "status", status,
-                    "updated", updated));
+                    "updated", updated,
+                    "canCancel", canCancel));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.ok(Map.of("success", false, "message", "Error tracking application"));

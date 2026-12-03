@@ -36,6 +36,9 @@ public class EmergencyApplication {
     @Column(name = "AssignedRescueID")
     private Integer assignedRescueId;
 
+    @Column(name = "CustomerID")
+    private Integer customerId;
+
     @Column(name = "ApplicationDate")
     private LocalDateTime applicationDate;
 
@@ -115,6 +118,14 @@ public class EmergencyApplication {
 
     public void setAssignedRescueId(Integer assignedRescueId) {
         this.assignedRescueId = assignedRescueId;
+    }
+
+    public Integer getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(Integer customerId) {
+        this.customerId = customerId;
     }
 
     public LocalDateTime getApplicationDate() {

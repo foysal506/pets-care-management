@@ -13,6 +13,7 @@
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
     <script src="/js/pwa.js" defer></script>
+    <script src="/js/auth.js" defer></script>
 </head>
 
 <body>
@@ -44,6 +45,8 @@
                 <button class="nav-item" onclick="showSection('payment')"><i class="fa-solid fa-credit-card"></i>
                     Payment Settings</button>
                 <div style="flex:1"></div>
+                <button class="nav-item" onclick="openChangePasswordModal(false)"><i class="fa-solid fa-key"></i>
+                    Change Password</button>
                 <a href="/logout" class="nav-item" style="color: var(--danger);"><i
                         class="fa-solid fa-right-from-bracket"></i> Logout</a>
             </nav>
@@ -980,6 +983,9 @@
                     }
                     grid.innerHTML = data.map(d => `
                         <div class="card" style="position: relative;">
+                            <button onclick="modifyUserPassword('doctor', ${d.id})" title="Change Password" style="position: absolute; top: 10px; right: 46px; background: var(--primary); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-key"></i>
+                            </button>
                             <button onclick="deleteDoctor(${d.id})" style="position: absolute; top: 10px; right: 10px; background: var(--danger); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
@@ -1027,6 +1033,9 @@
                     const grid = document.getElementById('rescueGrid');
                     grid.innerHTML = data.map(r => `
                         <div class="card" style="position: relative;">
+                            <button onclick="modifyUserPassword('rescue', ${r.id})" title="Change Password" style="position: absolute; top: 10px; right: 46px; background: var(--primary); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-key"></i>
+                            </button>
                             <button onclick="deleteRescue(${r.id})" style="position: absolute; top: 10px; right: 10px; background: var(--danger); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
@@ -1042,6 +1051,23 @@
                         </div>
                     `).join('');
                 });
+        }
+
+        function modifyUserPassword(role, id) {
+            const newPassword = prompt(`Enter new password for this ${role} (minimum 4 characters):`);
+            if (newPassword === null) return;
+            if (newPassword.length < 4) {
+                alert('Password must be at least 4 characters.');
+                return;
+            }
+            fetch('/api/admin/modify_password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role, id: String(id), newPassword })
+            })
+                .then(res => res.json())
+                .then(res => alert(res.message || (res.success ? 'Password updated!' : 'Failed to update password')))
+                .catch(err => alert('Error: ' + err.message));
         }
 
         function deleteRescue(id) {

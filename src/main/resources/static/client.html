@@ -7,12 +7,13 @@
     <title>My Dashboard - Pets Care</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2026120203">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
     <script src="/js/pwa.js" defer></script>
+    <script src="/js/auth.js" defer></script>
 </head>
 
 <body>
@@ -26,6 +27,7 @@
                     <li><a href="shop.html"><i class="fa-solid fa-bag-shopping"></i> Shop</a></li>
                     <li><a href="adoption.html">Adoption</a></li>
                     <li><a href="cart.html"><i class="fa-solid fa-cart-shopping"></i> Cart (<span id="cartCount">0</span>)</a></li>
+                    <li><button type="button" onclick="openChangePasswordModal(needsPassSetup)" class="btn-login" style="border-color:#64748b; color:#334155;"><i class="fa-solid fa-key"></i> Password</button></li>
                     <li><a href="/logout" class="btn-login">Logout</a></li>
                 </ul>
             </nav>
@@ -36,12 +38,21 @@
         <div class="card mb-4" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
             <div>
                 <h2 style="margin:0 0 0.25rem;" id="welcomeCustomer">Welcome!</h2>
-                <p style="color:var(--text-secondary); margin:0;">Quick access to emergency rescue, pet shop, and adoption.</p>
+                <p style="color:var(--text-secondary); margin:0;">Submit or manage your emergency rescue requests, orders, and password.</p>
             </div>
             <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
                 <a href="/#emergency" class="btn-primary" style="background:var(--danger);"><i class="fa-solid fa-truck-medical"></i> Emergency Rescue</a>
                 <a href="/track.html" class="btn-login"><i class="fa-solid fa-magnifying-glass"></i> Track Status</a>
+                <button type="button" onclick="openChangePasswordModal(needsPassSetup)" class="btn-login" style="border-color:#0f172a; color:#0f172a;"><i class="fa-solid fa-key"></i> Change Password</button>
             </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; gap:0.5rem; flex-wrap:wrap;">
+            <h2 style="margin:0;">My Emergency Requests</h2>
+            <button type="button" onclick="loadMyEmergencyRequests()" class="btn-login" style="padding:0.4rem 0.9rem; font-size:0.85rem;"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+        </div>
+        <div id="myEmergencies" class="services mb-4" style="padding:0;">
+            <div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--text-muted);">Loading your emergency requests...</p></div>
         </div>
 
         <h2 style="margin-bottom: 1.5rem;">Available Hospital Pets</h2>
@@ -69,6 +80,18 @@
     </div>
 
     <script>
+        let needsPassSetup = false;
+
+        function escHtml(val) {
+            if (val == null) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function updateCartCount() {
             const cart = JSON.parse(localStorage.getItem('cart') || '[]');
             const count = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -82,9 +105,81 @@
                 if (me.authenticated) {
                     const label = me.name || me.username || 'Customer';
                     document.getElementById('welcomeCustomer').textContent = `Welcome, ${label}!`;
+                    needsPassSetup = Boolean(me.needsPasswordSetup);
                 }
             })
             .catch(() => {});
+
+        function getEmergencyBadge(status) {
+            const s = (status || '').toLowerCase();
+            if (s === 'cancelled') return 'badge-danger';
+            if (s === 'completed' || s === 'moved to adoption') return 'badge-success';
+            if (s === 'under treatment' || s === 'awaiting doctor' || s === 'rescued') return 'badge-info';
+            return 'badge-warning';
+        }
+
+        function loadMyEmergencyRequests() {
+            fetch('/api/emergency/my-requests')
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(list => {
+                    const wrap = document.getElementById('myEmergencies');
+                    if (!Array.isArray(list) || list.length === 0) {
+                        wrap.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--text-muted);">No emergency requests submitted yet. <a href="/#emergency">Submit an emergency request</a>.</p></div>';
+                        return;
+                    }
+                    wrap.innerHTML = list.map(req => `
+                        <div class="card" style="border-left:4px solid ${req.status === 'Cancelled' ? '#ef4444' : '#2563eb'};">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.6rem;">
+                                <strong style="color:var(--primary);">#${req.id} • ${escHtml(req.animalCategory || 'Pet')}</strong>
+                                <span class="badge ${getEmergencyBadge(req.status)}">${escHtml(req.status)}</span>
+                            </div>
+                            <p style="font-size:0.9rem; margin-bottom:0.35rem;"><i class="fa-solid fa-location-dot"></i> ${escHtml(req.area)} — ${escHtml(req.location)}</p>
+                            <p style="font-size:0.9rem; margin-bottom:0.35rem; color:var(--text-secondary);">${escHtml(req.description)}</p>
+                            <p style="font-size:0.85rem; margin-bottom:0.3rem;"><strong>Rescue Team:</strong> ${escHtml(req.rescueName)} (${escHtml(req.rescuePhone)})</p>
+                            <p style="font-size:0.85rem; margin-bottom:0.85rem;"><strong>Doctor:</strong> ${escHtml(req.doctorName)}</p>
+                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                <a href="/track.html?id=${req.id}" class="btn-login" style="flex:1; text-align:center; padding:0.45rem 0.75rem; font-size:0.85rem;">Track</a>
+                                ${req.canCancel ? `
+                                    <button type="button" onclick="cancelEmergencyRequest(${req.id}, this)" class="btn-primary" style="flex:1; background:#dc2626; padding:0.45rem 0.75rem; font-size:0.85rem;">
+                                        <i class="fa-solid fa-xmark"></i> Cancel Request
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                })
+                .catch(() => {
+                    document.getElementById('myEmergencies').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--text-muted);">Could not load emergency requests.</p></div>';
+                });
+        }
+
+        function cancelEmergencyRequest(id, btn) {
+            if (!confirm(`Cancel emergency request #${id}? Rescue team will stop dispatch.`)) return;
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Cancelling...';
+            }
+            fetch(`/api/emergency/${id}/cancel`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message || 'Emergency request cancelled.');
+                        loadMyEmergencyRequests();
+                    } else {
+                        alert(data.message || 'Could not cancel request.');
+                        loadMyEmergencyRequests();
+                    }
+                })
+                .catch(() => {
+                    alert('Network error cancelling request.');
+                    loadMyEmergencyRequests();
+                });
+        }
+
+        loadMyEmergencyRequests();
 
         fetch('/api/client/pets')
             .then(res => {
@@ -99,12 +194,12 @@
                 }
                 container.innerHTML = pets.map(pet => `
                     <div class="card">
-                        <h3>${pet.petName || pet.name || 'Pet'}</h3>
-                        <p>${pet.species || pet.petType || 'Pet'} - ${pet.age || 'N/A'}</p>
+                        <h3>${escHtml(pet.petName || pet.name || 'Pet')}</h3>
+                        <p>${escHtml(pet.species || pet.petType || 'Pet')} - ${escHtml(pet.age || 'N/A')}</p>
                     </div>
                 `).join('');
             })
-            .catch(err => {
+            .catch(() => {
                 document.getElementById('myPets').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--text-muted);">Could not load pets.</p></div>';
             });
 
@@ -136,13 +231,13 @@
                     <tr>
                         <td>#${order.id}</td>
                         <td>${dateStr}</td>
-                        <td>${formatItems(order.items)}</td>
+                        <td>${escHtml(formatItems(order.items))}</td>
                         <td>৳${amount.toFixed(2)}</td>
-                        <td><span class="badge badge-info">${order.status || 'Pending'}</span></td>
+                        <td><span class="badge badge-info">${escHtml(order.status || 'Pending')}</span></td>
                     </tr>`;
                 }).join('');
             })
-            .catch(err => {
+            .catch(() => {
                 document.getElementById('ordersTable').innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No orders available yet.</td></tr>';
             });
     </script>

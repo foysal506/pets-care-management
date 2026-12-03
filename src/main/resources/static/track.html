@@ -200,6 +200,21 @@
         }
 
         function renderTimeline(app) {
+            const currentStatus = app.status || 'Emergency Submitted';
+            if (currentStatus === 'Cancelled') {
+                document.getElementById('timeline').innerHTML = `
+                    <div class="timeline-item active">
+                        <div class="timeline-dot" style="border-color:#dc2626; background:#dc2626;"></div>
+                        <div class="timeline-content" style="border-left:4px solid #dc2626;">
+                            <h3 style="margin-bottom:0.5rem; color:#dc2626;">Request Cancelled</h3>
+                            <p class="text-muted">Application #${app.id} has been cancelled and removed from active rescue dispatch.</p>
+                            ${app.updated ? `<p class="mt-2 text-muted" style="font-size:0.85rem;">Last updated: ${app.updated}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
             const steps = [
                 { status: 'Emergency Submitted', label: 'Emergency Submitted', desc: 'Your application has been received.' },
                 { status: 'RescueRequested', label: 'Rescue Team Dispatched', desc: 'A rescue team is on the way to your location.' },
@@ -208,25 +223,17 @@
                 { status: 'Completed', label: 'Healthy & Recovered', desc: 'The animal has fully recovered!' }
             ];
 
-            // Determine which step is currently active based on the status
             let activeIndex = 0;
-            const currentStatus = app.status || 'Emergency Submitted';
-
-            // Map status to index
-            if (currentStatus === 'Emergency Submitted' || currentStatus === 'Pending') {
-                activeIndex = 0;
+            if (currentStatus === 'Emergency Submitted' || currentStatus === 'Pending' || currentStatus === 'Rescue Assigned') {
+                activeIndex = currentStatus === 'Rescue Assigned' ? 1 : 0;
             } else if (currentStatus === 'RescueRequested') {
                 activeIndex = 1;
-            } else if (currentStatus === 'Rescued') {
+            } else if (currentStatus === 'Rescued' || currentStatus === 'Awaiting Doctor') {
                 activeIndex = 2;
             } else if (currentStatus === 'Under Treatment') {
                 activeIndex = 3;
-            } else if (currentStatus === 'Completed') {
+            } else if (currentStatus === 'Completed' || currentStatus === 'Moved to Adoption') {
                 activeIndex = 4;
-            } else {
-                // For any other status, default to showing "Emergency Submitted"
-                console.log('Unknown status:', currentStatus, '- defaulting to Emergency Submitted');
-                activeIndex = 0;
             }
 
             const html = steps.map((step, index) => {
@@ -242,6 +249,11 @@
                             <p class="text-muted">${step.desc}</p>
                             ${index === activeIndex && app.updated ? `<p class="mt-2 text-muted" style="font-size:0.85rem;">Last updated: ${app.updated}</p>` : ''}
                             ${index === activeIndex ? `<p class="mt-2" style="font-size:0.85rem; font-weight:600; color:var(--primary);">Current Status: ${currentStatus}</p>` : ''}
+                            ${index === activeIndex && app.canCancel ? `
+                                <button type="button" onclick="cancelTrackedRequest(${app.id})" class="btn-primary mt-2" style="background:#dc2626; padding:0.5rem 1rem; font-size:0.85rem;">
+                                    <i class="fa-solid fa-xmark"></i> Cancel Application
+                                </button>
+                            ` : ''}
                         </div>
                     </div>
                 `;
@@ -249,6 +261,29 @@
 
             document.getElementById('timeline').innerHTML = html;
         }
+
+        function cancelTrackedRequest(id) {
+            if (!confirm(`Cancel emergency application #${id}?`)) return;
+            fetch(`/api/emergency/${id}/cancel`, { method: 'POST' })
+                .then(r => r.json())
+                .then(res => {
+                    alert(res.message || (res.success ? 'Cancelled' : 'Failed'));
+                    if (res.success) {
+                        document.getElementById('trackId').value = String(id);
+                        trackStatus();
+                    }
+                })
+                .catch(() => alert('Network error cancelling request.'));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const idParam = params.get('id');
+            if (idParam) {
+                document.getElementById('trackId').value = idParam;
+                trackStatus();
+            }
+        });
     </script>
 </body>
 

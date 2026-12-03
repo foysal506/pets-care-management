@@ -4,6 +4,7 @@ import com.petscare.entity.*;
 import com.petscare.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,6 +16,8 @@ import java.util.List;
 @Component
 public class DataSeeder implements CommandLineRunner {
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
     @Autowired
     private AdminRepository adminRepo;
     @Autowired
@@ -33,6 +36,7 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         try {
+            ensureEmergencyCustomerColumn();
             Integer adminId = seedAdmin();
             seedEmployees(adminId);
             seedRescueTeam();
@@ -42,6 +46,20 @@ public class DataSeeder implements CommandLineRunner {
             seedAdoptionPets();
         } catch (Exception e) {
             System.err.println("DataSeeder skipped/warn: " + e.getMessage());
+        }
+    }
+
+    private void ensureEmergencyCustomerColumn() {
+        try {
+            Integer count = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND LOWER(TABLE_NAME) = 'emergencyapplication' AND LOWER(COLUMN_NAME) = 'customerid'",
+                    Integer.class);
+            if (count != null && count == 0) {
+                jdbcTemplate.execute("ALTER TABLE EmergencyApplication ADD COLUMN CustomerID INT NULL");
+                System.out.println("Added CustomerID column to EmergencyApplication");
+            }
+        } catch (Exception e) {
+            System.err.println("Schema check warn: " + e.getMessage());
         }
     }
 
