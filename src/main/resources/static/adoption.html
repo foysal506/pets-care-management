@@ -7,97 +7,35 @@
     <title>Adopt a Pet - Pets Care Hospital</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=2026120401">
+    <link rel="stylesheet" href="style.css?v=2026120403">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
     <script src="/js/pwa.js" defer></script>
-    <style>
-        .pet-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
-            gap: 1.5rem;
-            padding: 1.25rem 0;
-        }
-
-        .pet-card {
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 1.15rem;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .pet-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .pet-image {
-            width: 100%;
-            height: 230px;
-            object-fit: cover;
-            background: var(--bg-light);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .pet-content {
-            padding: 1.35rem;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-        }
-
-        .pet-tag {
-            display: inline-block;
-            width: fit-content;
-            padding: 0.24rem 0.72rem;
-            background: var(--primary-soft);
-            color: var(--primary);
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            margin-bottom: 0.55rem;
-        }
-
-        .pet-name {
-            font-size: 1.2rem;
-            font-weight: 700;
-            margin-bottom: 0.45rem;
-            color: var(--text-primary);
-        }
-
-        .pet-desc {
-            color: var(--text-secondary);
-            font-size: 0.92rem;
-            margin-bottom: 1.25rem;
-            line-height: 1.5;
-            flex: 1;
-        }
-    </style>
 </head>
 
 <body>
-    <header class="has-mobile-toggle">
+    <header class="has-mobile-toggle header-minimal">
         <div>
-            <a href="/" class="logo"><i class="fa-solid fa-hospital"></i> Pets Care Hospital</a>
+            <a href="/" class="logo"><i class="fa-solid fa-hospital"></i><span>Pets Care</span></a>
             <nav id="adoptNav">
                 <ul>
                     <li><a href="/">Home</a></li>
                     <li><a href="/shop.html">Shop</a></li>
                     <li><a href="/adoption.html" class="active">Adoption</a></li>
-                    <li><a href="/track.html">Track Status</a></li>
-                    <li><a href="/logout" class="btn-login" style="border-color:var(--danger); color:var(--danger);">Logout</a></li>
+                    <li><a href="/track.html">Track</a></li>
+                    <li><a href="/aboutus.html">About</a></li>
                 </ul>
             </nav>
             <div class="header-actions">
+                <a href="/cart.html" class="cart-pill-btn" aria-label="Shopping Cart">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-count-dot" id="adoptCartCount">0</span>
+                </a>
+                <a href="/logout" class="btn-outline-muted" style="padding:0.42rem 0.78rem; font-size:0.82rem; color:var(--danger); border-color:var(--border-color);" title="Sign Out">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </a>
                 <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"></button>
                 <button type="button" class="mobile-nav-toggle" aria-label="Toggle Menu"
                     onclick="document.getElementById('adoptNav').classList.toggle('open')">
@@ -107,23 +45,27 @@
         </div>
     </header>
 
-    <div class="dashboard-container">
-        <div class="text-center mb-4">
-            <h1 style="font-size: clamp(1.75rem, 3vw, 2.35rem); color: var(--text-primary); margin-bottom: 0.6rem; font-weight: 800;">
-                Find Your New Best Friend
-            </h1>
-            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
-                Give a loving home to a rescued pet recovered at our hospital. Browse available pets below and submit an adoption request today.
-            </p>
+    <main class="storefront-section" style="margin-top:2rem;">
+        <div class="section-head-row">
+            <div>
+                <h2>Find Your New Best Friend</h2>
+                <p>Recovered animals checked by our doctors and ready for loving homes</p>
+            </div>
+            <div class="cat-pills" id="adoptCatPills">
+                <button type="button" class="cat-pill active" onclick="filterPets('all', this)">All Pets</button>
+                <button type="button" class="cat-pill" onclick="filterPets('Dog', this)">Dogs</button>
+                <button type="button" class="cat-pill" onclick="filterPets('Cat', this)">Cats</button>
+                <button type="button" class="cat-pill" onclick="filterPets('Bird', this)">Birds</button>
+            </div>
         </div>
 
-        <div id="petGrid" class="pet-grid">
+        <div id="petGrid" class="store-grid">
             <div class="card text-center" style="grid-column: 1/-1; padding: 3rem;">
-                <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary);"></i>
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.75rem; color: var(--primary);"></i>
                 <p class="mt-2 text-muted">Loading available pets...</p>
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- Adoption Request Modal -->
     <div id="adoptModal" class="modal">
@@ -156,41 +98,21 @@
     </div>
 
     <script>
+        let allPets = [];
+
+        try {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            document.getElementById('adoptCartCount').textContent = cart.reduce((s, i) => s + (Number(i.quantity) || 1), 0);
+        } catch (_) {}
+
         loadPets();
 
         function loadPets() {
             fetch('/api/adoption/list')
                 .then(res => res.json())
                 .then(data => {
-                    const grid = document.getElementById('petGrid');
-                    if (!Array.isArray(data) || data.length === 0) {
-                        grid.innerHTML = `
-                            <div class="card text-center" style="grid-column: 1/-1; padding: 3rem;">
-                                <i class="fa-solid fa-paw" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
-                                <h3>No pets available right now</h3>
-                                <p class="text-muted">Please check back later!</p>
-                            </div>
-                        `;
-                        return;
-                    }
-
-                    grid.innerHTML = data.map(pet => `
-                        <div class="pet-card">
-                            <div class="pet-image">
-                                ${pet.image
-                                    ? `<img src="${pet.image}" alt="${pet.name}" style="width:100%; height:100%; object-fit:cover;">`
-                                    : `<i class="fa-solid fa-paw" style="font-size: 3rem; color: var(--text-muted);"></i>`}
-                            </div>
-                            <div class="pet-content">
-                                <span class="pet-tag">${pet.category}</span>
-                                <h3 class="pet-name">${pet.name}</h3>
-                                <p class="pet-desc">${pet.desc || pet.description || 'Healthy and ready for adoption.'}</p>
-                                <button type="button" onclick="openAdoptModal(${pet.id}, '${String(pet.name || '').replace(/'/g, "\\\\'")}')" class="btn-primary" style="width:100%">
-                                    <i class="fa-solid fa-heart"></i> Adopt Me
-                                </button>
-                            </div>
-                        </div>
-                    `).join('');
+                    allPets = Array.isArray(data) ? data : [];
+                    renderPets(allPets);
                 })
                 .catch(() => {
                     document.getElementById('petGrid').innerHTML = `
@@ -199,6 +121,49 @@
                         </div>
                     `;
                 });
+        }
+
+        function filterPets(cat, btn) {
+            document.querySelectorAll('#adoptCatPills .cat-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            if (cat === 'all') renderPets(allPets);
+            else renderPets(allPets.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase()));
+        }
+
+        function renderPets(list) {
+            const grid = document.getElementById('petGrid');
+            if (!list.length) {
+                grid.innerHTML = `
+                    <div class="card text-center" style="grid-column: 1/-1; padding: 3rem;">
+                        <i class="fa-solid fa-paw" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 0.75rem;"></i>
+                        <h3>No pets available in this category</h3>
+                        <p class="text-muted">Check all categories or check back soon!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(pet => `
+                <article class="store-card">
+                    <div class="store-thumb ${pet.image ? '' : 'store-art-pet'}">
+                        <span class="store-stock-chip" style="color:var(--success);">Available</span>
+                        ${pet.image
+                            ? `<img src="${pet.image}" alt="${pet.name}" loading="lazy">`
+                            : `<div class="store-art-icon"><i class="fa-solid fa-paw"></i></div>`}
+                    </div>
+                    <div class="store-body">
+                        <div class="store-cat-label">${pet.category}</div>
+                        <h3 class="store-title">${pet.name}</h3>
+                        <p class="store-desc">${pet.desc || pet.description || 'Healthy, vaccinated and looking for a caring family.'}</p>
+                        <div class="store-footer">
+                            <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Doctor Cleared</span>
+                            <button type="button" onclick="openAdoptModal(${pet.id}, '${String(pet.name || '').replace(/'/g, "\\\\'")}')" class="btn-add-cart" style="background:var(--secondary);">
+                                <i class="fa-solid fa-heart"></i> Adopt Me
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
         }
 
         function openAdoptModal(id, name) {

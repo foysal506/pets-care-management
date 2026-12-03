@@ -4,112 +4,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shop - Pets Care Hospital</title>
+    <title>Pet Shop &amp; Pharmacy - Pets Care Hospital</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=2026120401">
+    <link rel="stylesheet" href="style.css?v=2026120403">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
     <script src="/js/pwa.js" defer></script>
-    <style>
-        .product-card {
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 1.15rem;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-        }
-
-        .product-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .product-image {
-            height: 210px;
-            width: 100%;
-            object-fit: cover;
-            background: var(--bg-light);
-        }
-
-        .product-content {
-            padding: 1.25rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .product-category {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 0.35rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .product-title {
-            font-size: 1.12rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 0.85rem;
-        }
-
-        .product-footer {
-            margin-top: auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-        }
-
-        .product-price {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .btn-cart {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 0.6rem 1.05rem;
-            border-radius: 0.65rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-family: inherit;
-        }
-
-        .btn-cart:hover {
-            background: var(--primary-dark);
-        }
-    </style>
 </head>
 
 <body>
-    <header class="has-mobile-toggle">
+    <header class="has-mobile-toggle header-minimal">
         <div>
-            <a href="/" class="logo"><i class="fa-solid fa-bag-shopping"></i> Pets Care Shop</a>
+            <a href="/" class="logo"><i class="fa-solid fa-hospital"></i><span>Pets Care</span></a>
             <nav id="shopNav">
                 <ul>
                     <li><a href="/">Home</a></li>
                     <li><a href="/shop.html" class="active">Shop</a></li>
-                    <li><a href="#" onclick="showAdoption()" id="adoptLink">Adoption</a></li>
-                    <li><a href="/track.html">Track Status</a></li>
-                    <li><a href="/cart.html">Cart <span id="cartCount" class="badge badge-info">0</span></a></li>
-                    <li><a href="/logout" class="btn-login" style="border-color:var(--danger); color:var(--danger);">Logout</a></li>
+                    <li><a href="/adoption.html" id="adoptLink">Adoption</a></li>
+                    <li><a href="/track.html">Track</a></li>
+                    <li><a href="/aboutus.html">About</a></li>
                 </ul>
             </nav>
             <div class="header-actions">
+                <a href="/cart.html" class="cart-pill-btn" aria-label="Shopping Cart">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-count-dot" id="cartCount">0</span>
+                </a>
+                <a href="/logout" class="btn-outline-muted" style="padding:0.42rem 0.78rem; font-size:0.82rem; color:var(--danger); border-color:var(--border-color);" title="Sign Out">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </a>
                 <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"></button>
                 <button type="button" class="mobile-nav-toggle" aria-label="Toggle Menu"
                     onclick="document.getElementById('shopNav').classList.toggle('open')">
@@ -119,30 +45,49 @@
         </div>
     </header>
 
-    <div class="dashboard-container">
+    <main class="storefront-section" style="margin-top:2rem;">
         <div id="shopSection">
-            <div class="header-bar">
-                <h1 class="page-title">Premium Pet Products</h1>
-                <div class="form-group" style="margin:0; width:210px;">
-                    <select onchange="filterProducts(this.value)" class="form-control">
-                        <option value="all">All Categories</option>
-                        <option value="Food">Food</option>
-                        <option value="Medicine">Medicine</option>
-                        <option value="Accessories">Accessories</option>
-                    </select>
+            <div class="section-head-row">
+                <div>
+                    <h2>Pet Shop &amp; Clinic Pharmacy</h2>
+                    <p>Vet-selected food, medicine &amp; comfort essentials with quick delivery</p>
+                </div>
+                <a href="/cart.html" class="btn-primary" style="text-decoration:none; padding:0.58rem 1.05rem; font-size:0.86rem;">
+                    <i class="fa-solid fa-bag-shopping"></i> Checkout Cart
+                </a>
+            </div>
+
+            <div class="toolbar-bar" style="margin-bottom:1.5rem;">
+                <div class="search-input-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="shopSearchInput" placeholder="Search food, grooming, bed..." oninput="applyShopFilters()">
+                </div>
+                <div class="cat-pills" id="shopCatPills">
+                    <button type="button" class="cat-pill active" onclick="filterProducts('all', this)">All</button>
+                    <button type="button" class="cat-pill" onclick="filterProducts('Food', this)">Food</button>
+                    <button type="button" class="cat-pill" onclick="filterProducts('Medicine', this)">Medicine</button>
+                    <button type="button" class="cat-pill" onclick="filterProducts('Accessories', this)">Accessories</button>
                 </div>
             </div>
 
-            <div class="services" id="productGrid" style="padding:0;"></div>
+            <div class="store-grid" id="productGrid">
+                <div class="card text-center" style="grid-column:1/-1; padding:3rem;">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size:1.75rem; color:var(--primary);"></i>
+                    <p class="mt-1 text-muted">Loading shop items...</p>
+                </div>
+            </div>
         </div>
 
         <div id="adoptionSection" style="display:none;">
-            <div class="header-bar">
-                <h1 class="page-title">Find Your New Best Friend <i class="fa-solid fa-paw" style="color:var(--primary);"></i></h1>
+            <div class="section-head-row">
+                <div>
+                    <h2>Find Your New Best Friend</h2>
+                    <p>Recovered pets looking for a safe and loving home</p>
+                </div>
             </div>
-            <div class="services" id="adoptionGrid" style="padding:0;"></div>
+            <div class="store-grid" id="adoptionGrid"></div>
         </div>
-    </div>
+    </main>
 
     <!-- Adoption Application Modal -->
     <div id="adoptionModal" class="modal">
@@ -188,48 +133,83 @@
 
     <script>
         let allProducts = [];
+        let activeCategory = 'all';
+
         loadProducts();
         updateCartCount();
+
+        function getCategoryArt(cat, name) {
+            const c = (cat || '').toLowerCase();
+            const n = (name || '').toLowerCase();
+            if (c.includes('med') || n.includes('vitamin') || n.includes('antibiotic')) return { cls: 'store-art-medicine', icon: 'fa-capsules' };
+            if (n.includes('bed') || n.includes('cushion')) return { cls: 'store-art-accessories', icon: 'fa-bed' };
+            if (n.includes('brush') || n.includes('groom') || c.includes('acc')) return { cls: 'store-art-accessories', icon: 'fa-brush' };
+            if (n.includes('bird') || n.includes('seed')) return { cls: 'store-art-food', icon: 'fa-dove' };
+            if (n.includes('cat') || n.includes('kibble')) return { cls: 'store-art-pet', icon: 'fa-cat' };
+            if (n.includes('dog')) return { cls: 'store-art-food', icon: 'fa-dog' };
+            if (n.includes('rabbit')) return { cls: 'store-art-medicine', icon: 'fa-carrot' };
+            return { cls: 'store-art-food', icon: 'fa-bowl-food' };
+        }
 
         function loadProducts() {
             fetch('/api/shop/products')
                 .then(res => res.json())
                 .then(data => {
                     allProducts = Array.isArray(data) ? data : [];
-                    renderProducts(allProducts);
+                    applyShopFilters();
                 });
+        }
+
+        function filterProducts(category, btnEl) {
+            activeCategory = category;
+            document.querySelectorAll('#shopCatPills .cat-pill').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            applyShopFilters();
+        }
+
+        function applyShopFilters() {
+            const q = (document.getElementById('shopSearchInput')?.value || '').trim().toLowerCase();
+            const list = allProducts.filter(p => {
+                const matchCat = activeCategory === 'all' || (p.category || '').toLowerCase() === activeCategory.toLowerCase();
+                const matchQ = !q || `${p.name || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+            renderProducts(list);
         }
 
         function renderProducts(products) {
             const grid = document.getElementById('productGrid');
             if (!products.length) {
-                grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">No products available right now.</p></div>';
+                grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1; padding:2.5rem;"><p class="text-muted">No matching products found.</p></div>';
                 return;
             }
-            grid.innerHTML = products.map(p => `
-                <div class="product-card">
-                    <div style="position:relative; overflow:hidden; height:210px;">
-                        ${p.imageBase64 || p.image
-                            ? `<img src="${p.imageBase64 || p.image}" alt="${p.name}" class="product-image">`
-                            : '<div class="product-image" style="display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-box-open" style="font-size:3rem;color:var(--text-muted);"></i></div>'}
-                    </div>
-                    <div class="product-content">
-                        <div class="product-category">${p.category}</div>
-                        <h3 class="product-title">${p.name}</h3>
-                        <div class="product-footer">
-                            <div class="product-price">৳${p.price}</div>
-                            <button type="button" onclick="addToCart(${p.id}, '${String(p.name || '').replace(/'/g, "\\'")}', ${p.price}, '${p.imageBase64 || p.image || ''}')" class="btn-cart">
-                                <i class="fa-solid fa-cart-plus"></i> Add
-                            </button>
+            grid.innerHTML = products.map(p => {
+                const art = getCategoryArt(p.category, p.name);
+                const imgSrc = p.imageBase64 || p.image || '';
+                const stockText = (p.quantity || 0) > 10 ? 'In Stock' : ((p.quantity || 0) > 0 ? `${p.quantity} left` : 'Out of Stock');
+                const safeName = String(p.name || '').replace(/'/g, "\\'");
+                return `
+                    <article class="store-card">
+                        <div class="store-thumb ${imgSrc ? '' : art.cls}">
+                            <span class="store-stock-chip">${stockText}</span>
+                            ${imgSrc
+                                ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy">`
+                                : `<div class="store-art-icon"><i class="fa-solid ${art.icon}"></i></div>`}
                         </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function filterProducts(category) {
-            if (category === 'all') renderProducts(allProducts);
-            else renderProducts(allProducts.filter(p => p.category === category));
+                        <div class="store-body">
+                            <div class="store-cat-label">${p.category || 'Pet Care'}</div>
+                            <h3 class="store-title">${p.name}</h3>
+                            <p class="store-desc">${p.description || 'Quality veterinary-grade pet supply.'}</p>
+                            <div class="store-footer">
+                                <div class="store-price">৳${Number(p.price || 0).toFixed(0)}</div>
+                                <button type="button" onclick="addToCart(${p.id}, '${safeName}', ${Number(p.price || 0)}, '${imgSrc}')" class="btn-add-cart">
+                                    <i class="fa-solid fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
         }
 
         function addToCart(id, name, price, image) {
@@ -244,16 +224,17 @@
             if (box) {
                 const t = document.createElement('div');
                 t.className = 'toast-item';
-                t.style.background = '#059669';
-                t.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Added to cart</span>';
+                t.style.background = '#0f172a';
+                t.style.pointerEvents = 'auto';
+                t.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i><span>Added ${name}</span> <a href="/cart.html" style="color:#60a5fa; text-decoration:underline; margin-left:6px;">View Cart</a>`;
                 box.appendChild(t);
-                setTimeout(() => t.remove(), 2000);
+                setTimeout(() => t.remove(), 2500);
             }
         }
 
         function updateCartCount() {
             const cart = JSON.parse(localStorage.getItem('cart')) || [];
-            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const count = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
             document.getElementById('cartCount').textContent = count;
         }
 
@@ -264,8 +245,6 @@
         function showAdoption() {
             document.getElementById('shopSection').style.display = 'none';
             document.getElementById('adoptionSection').style.display = 'block';
-            document.querySelector('a[href="/shop.html"]').classList.remove('active');
-            document.getElementById('adoptLink').classList.add('active');
             loadAdoptionPets();
         }
 
@@ -281,18 +260,23 @@
                     grid.innerHTML = data.map(p => {
                         const safeName = String(p.name || '').replace(/'/g, "\\'");
                         return `
-                            <div class="card">
-                                <div style="height:200px; background:var(--bg-light); border-radius:0.75rem; margin-bottom:0.9rem; overflow:hidden; display:flex; align-items:center; justify-content:center;">
-                                    ${p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%; height:100%; object-fit:cover;">` : '<span style="font-size:3rem; color:var(--text-muted);"><i class="fa-solid fa-paw"></i></span>'}
+                            <article class="store-card">
+                                <div class="store-thumb ${p.image ? '' : 'store-art-pet'}">
+                                    <span class="store-stock-chip" style="color:var(--success);">Available</span>
+                                    ${p.image
+                                        ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
+                                        : '<div class="store-art-icon"><i class="fa-solid fa-paw"></i></div>'}
                                 </div>
-                                <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:0.45rem;">
-                                    <h3 style="margin:0; font-size:1.1rem;">${p.name}</h3>
-                                    <span class="badge badge-success">Adopt Me</span>
+                                <div class="store-body">
+                                    <div class="store-cat-label">${p.category}</div>
+                                    <h3 class="store-title">${p.name}</h3>
+                                    <p class="store-desc">${p.desc || 'Recovered pet looking for a caring family.'}</p>
+                                    <div class="store-footer">
+                                        <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Healthy</span>
+                                        <button type="button" onclick="openAdoptionModal(${p.id}, '${safeName}')" class="btn-add-cart">Apply</button>
+                                    </div>
                                 </div>
-                                <p class="text-muted mb-2" style="font-size:0.88rem;">${p.category}</p>
-                                <p class="text-muted mb-3" style="font-size:0.88rem;">${p.desc || ''}</p>
-                                <button type="button" onclick="openAdoptionModal(${p.id}, '${safeName}')" class="btn-primary" style="width:100%">Apply for Adoption</button>
-                            </div>
+                            </article>
                         `;
                     }).join('');
                 });

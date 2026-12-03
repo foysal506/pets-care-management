@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pets Care Hospital - Emergency Rescue &amp; Veterinary Care</title>
+    <title>Pets Care Hospital - Veterinary Care, Rescue &amp; Pet Store</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=2026120401">
+    <link rel="stylesheet" href="style.css?v=2026120403">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,48 +17,65 @@
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
     <script src="/js/pwa.js" defer></script>
     <script src="/js/auth.js" defer></script>
+    <style>
+        @media (max-width: 520px) {
+            .account-name-text {
+                display: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <header class="has-mobile-toggle">
+    <header class="has-mobile-toggle header-minimal">
         <div>
             <a href="/" class="logo">
                 <i class="fa-solid fa-hospital"></i>
-                <span class="logo-meta">
-                    <span>Pets Care Hospital</span>
-                    <span id="liveClock"></span>
-                </span>
+                <span>Pets Care</span>
             </a>
 
             <nav id="mainNav">
                 <ul>
                     <li><a href="/" class="active">Home</a></li>
-                    <li><a href="/aboutus.html">About Us</a></li>
                     <li><a href="/shop.html">Shop</a></li>
                     <li><a href="/adoption.html">Adoption</a></li>
-                    <li><a href="/track.html">Track Status</a></li>
-                    <li>
-                        <button type="button" onclick="openDonate()" class="btn-donate-nav">
-                            <i class="fa-solid fa-heart"></i> Donate
-                        </button>
-                    </li>
-                    <li>
-                        <a href="/admin.html" id="navPortalLink" class="btn-login" style="display:none;">Portal</a>
-                    </li>
-                    <li>
-                        <button type="button" onclick="openChangePasswordModal(window.needsPassSetup || false)" class="btn-outline-muted">
-                            <i class="fa-solid fa-key"></i> Password
-                        </button>
-                    </li>
-                    <li>
-                        <a href="/logout" class="btn-login" style="border-color:var(--danger); color:var(--danger);">
-                            <i class="fa-solid fa-right-from-bracket"></i> Logout
-                        </a>
-                    </li>
+                    <li><a href="/track.html">Track</a></li>
+                    <li><a href="/aboutus.html">About</a></li>
                 </ul>
             </nav>
 
             <div class="header-actions">
+                <a href="/cart.html" class="cart-pill-btn" aria-label="Shopping Cart">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="cart-count-dot" id="headerCartCount">0</span>
+                </a>
+
+                <div class="account-menu" id="accountMenuWrap">
+                    <button type="button" class="account-trigger" onclick="toggleAccountMenu(event)" aria-label="Account menu">
+                        <span class="account-avatar-dot" id="accountInitial">U</span>
+                        <span class="account-name-text" id="accountDisplayName">Account</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size:0.7rem; color:var(--text-muted);"></i>
+                    </button>
+                    <div class="account-dropdown" id="accountDropdown">
+                        <div class="account-dropdown-head">
+                            <div style="font-weight:700; font-size:0.86rem; color:var(--text-primary);" id="dropdownFullName">Signed In</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);" id="dropdownRoleLabel">Customer</div>
+                        </div>
+                        <a href="/admin.html" id="navPortalLink" class="account-dropdown-item" style="display:none; color:var(--primary);">
+                            <i class="fa-solid fa-gauge"></i> Portal
+                        </a>
+                        <button type="button" class="account-dropdown-item" onclick="closeAccountMenu(); openDonate();">
+                            <i class="fa-solid fa-heart" style="color:var(--danger);"></i> Make a Donation
+                        </button>
+                        <button type="button" class="account-dropdown-item" onclick="closeAccountMenu(); openChangePasswordModal(window.needsPassSetup || false);">
+                            <i class="fa-solid fa-key" style="color:var(--primary);"></i> Change Password
+                        </button>
+                        <a href="/logout" class="account-dropdown-item" style="color:var(--danger);">
+                            <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                        </a>
+                    </div>
+                </div>
+
                 <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"></button>
                 <button type="button" class="mobile-nav-toggle" aria-label="Toggle Menu"
                     onclick="document.getElementById('mainNav').classList.toggle('open')">
@@ -68,219 +85,272 @@
         </div>
     </header>
 
-    <section class="hero">
-        <div class="hero-grid">
-            <div class="hero-copy">
-                <div class="hero-badge">
-                    <i class="fa-solid fa-shield-cat"></i> 24/7 Veterinary &amp; Rescue Network
+    <!-- Editorial Split Hero -->
+    <section class="hero-editorial">
+        <div class="hero-editorial-grid">
+            <div class="hero-editorial-copy">
+                <div class="hero-eyebrow">
+                    <i class="fa-solid fa-shield-heart"></i> 24/7 Rescue · Vet Clinic · Pet Store
                 </div>
-                <h1>Compassionate Emergency Rescue &amp; <span>Modern Vet Care</span></h1>
-                <p>Report an injured or distressed animal in seconds. Our nearby Rescue Unit responds first, followed seamlessly by certified veterinary care, pharmacy supplies, and safe pet adoption.</p>
+                <h1>Complete Care &amp; Essentials for <span>Every Pet You Love.</span></h1>
+                <p>Browse vet-recommended nutrition &amp; accessories, dispatch an emergency rescue unit in seconds, or adopt a recovered companion.</p>
 
-                <div class="hero-actions">
-                    <a href="#emergency" class="btn-hero btn-danger">
-                        <i class="fa-solid fa-truck-medical"></i> Request Emergency Rescue
+                <div class="hero-editorial-actions">
+                    <a href="#productsShowcase" class="btn-store-cta">
+                        <i class="fa-solid fa-bag-shopping"></i> Browse Products
                     </a>
-                    <a href="/track.html" class="btn-hero btn-light">
-                        <i class="fa-solid fa-magnifying-glass"></i> Track Application
+                    <a href="#emergency" class="btn-emergency-outline">
+                        <i class="fa-solid fa-truck-medical"></i> Emergency Rescue
                     </a>
                 </div>
 
-                <div class="hero-stats">
-                    <div class="hero-stat-item">
+                <div class="hero-metrics-clean">
+                    <div>
                         <strong>24/7</strong>
-                        <span>Rapid Rescue Units</span>
+                        <span>Rapid Rescue Dispatch</span>
                     </div>
-                    <div class="hero-stat-item">
-                        <strong>5 Districts</strong>
-                        <span>Active Coverage</span>
-                    </div>
-                    <div class="hero-stat-item">
+                    <div>
                         <strong>50+ Vets</strong>
-                        <span>On-Call Specialists</span>
+                        <span>Certified Specialists</span>
+                    </div>
+                    <div>
+                        <strong>100% Curated</strong>
+                        <span>Pet Food &amp; Care</span>
                     </div>
                 </div>
             </div>
 
-            <div class="hero-media">
-                <div class="hero-photo-frame">
-                    <img src="/images/hero-pets.jpg" alt="Healthy rescued pets cared for by our hospital team">
-                    <div class="hero-floating-chip">
-                        <div style="display:flex; align-items:center; gap:0.65rem;">
-                            <span class="dot"></span>
-                            <span><strong>Live Dispatch Ready</strong> · Rescue Team first, then Vet Care</span>
-                        </div>
-                        <span class="badge badge-info">Active</span>
-                    </div>
+            <div class="hero-editorial-media">
+                <div class="hero-clean-frame">
+                    <img src="/images/hero-pets.jpg" alt="Healthy rescued dog and kitten cared for by our hospital team">
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="workflow-strip" aria-label="How rescue works">
-        <div class="workflow-grid">
-            <div class="workflow-step-card">
-                <div class="workflow-step-num" style="background:rgba(225,29,72,0.12); color:var(--danger);">01</div>
-                <div>
-                    <h4>Submit Emergency Alert</h4>
-                    <p>Share location, pet type, and an optional compressed photo in one quick form.</p>
+    <!-- 4 Minimal Service Pillars -->
+    <section class="pillar-section" aria-label="Quick navigation">
+        <div class="pillar-grid">
+            <a href="#productsShowcase" class="pillar-card">
+                <div class="pillar-icon" style="background:rgba(37,99,235,0.12); color:var(--primary);">
+                    <i class="fa-solid fa-bag-shopping"></i>
                 </div>
-            </div>
-            <div class="workflow-step-card">
-                <div class="workflow-step-num" style="background:rgba(245,158,11,0.16); color:var(--warning);">02</div>
-                <div>
-                    <h4>Rescue Unit Dispatched</h4>
-                    <p>Closest area rescue unit receives your case immediately and brings the animal in safely.</p>
+                <div style="min-width:0;">
+                    <h4>Pet Store</h4>
+                    <span>Food, medicine &amp; care</span>
                 </div>
-            </div>
-            <div class="workflow-step-card">
-                <div class="workflow-step-num" style="background:rgba(16,185,129,0.14); color:var(--success);">03</div>
-                <div>
-                    <h4>Doctor Treatment &amp; Rehab</h4>
-                    <p>Once rescued, a veterinary doctor treats the pet until full recovery or adoption.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <main class="dashboard-container">
-        <div id="emergency" class="card emergency-card">
-            <div class="emergency-header">
-                <div class="emergency-icon-pill">
+            </a>
+            <a href="#emergency" class="pillar-card">
+                <div class="pillar-icon" style="background:rgba(225,29,72,0.12); color:var(--danger);">
                     <i class="fa-solid fa-truck-medical"></i>
                 </div>
-                <div>
-                    <h2 style="font-weight:800; color:var(--text-primary); margin-bottom:0.15rem; font-size:1.45rem;">Emergency Rescue Request</h2>
-                    <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">Dispatches immediately to the rescue team assigned to your district</p>
+                <div style="min-width:0;">
+                    <h4>24/7 Rescue</h4>
+                    <span>Instant field dispatch</span>
                 </div>
+            </a>
+            <a href="/adoption.html" class="pillar-card">
+                <div class="pillar-icon" style="background:rgba(16,185,129,0.14); color:var(--success);">
+                    <i class="fa-solid fa-paw"></i>
+                </div>
+                <div style="min-width:0;">
+                    <h4>Adopt a Pet</h4>
+                    <span>Find recovered friends</span>
+                </div>
+            </a>
+            <a href="/track.html" class="pillar-card">
+                <div class="pillar-icon" style="background:rgba(245,158,11,0.16); color:#d97706;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <div style="min-width:0;">
+                    <h4>Track Status</h4>
+                    <span>Live rescue progress</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Live Shop Products Showcase -->
+    <section id="productsShowcase" class="storefront-section">
+        <div class="section-head-row">
+            <div>
+                <h2>Featured Pet Products</h2>
+                <p>Vet-trusted food, wellness formulas &amp; comfort essentials ready to order</p>
             </div>
-
-            <form id="emergencyForm" onsubmit="submitEmergency(event)">
-                <div class="form-row-2">
-                    <div class="form-group">
-                        <label>Applicant Name</label>
-                        <input type="text" name="applicantName" required placeholder="Your full name" class="form-control">
-                    </div>
-                    <div class="form-group">
-                        <label>Phone Number</label>
-                        <input type="tel" name="phone" required placeholder="01XXXXXXXXX" class="form-control">
-                    </div>
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <div class="cat-pills" id="homeCatPills">
+                    <button type="button" class="cat-pill active" onclick="filterHomeProducts('all', this)">All</button>
+                    <button type="button" class="cat-pill" onclick="filterHomeProducts('Food', this)">Food</button>
+                    <button type="button" class="cat-pill" onclick="filterHomeProducts('Medicine', this)">Medicine</button>
+                    <button type="button" class="cat-pill" onclick="filterHomeProducts('Accessories', this)">Accessories</button>
                 </div>
+                <a href="/shop.html" style="font-size:0.88rem; font-weight:700; color:var(--primary); text-decoration:none; white-space:nowrap;">
+                    Full Store <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
 
-                <div class="form-row-2">
-                    <div class="form-group">
-                        <label>Animal Category</label>
-                        <select name="animalCategory" class="form-control">
-                            <option value="Dog">Dog</option>
-                            <option value="Cat">Cat</option>
-                            <option value="Bird">Bird</option>
-                            <option value="Other">Other</option>
-                        </select>
+        <div class="store-grid" id="featuredProductGrid">
+            <div class="card text-center" style="grid-column:1/-1; padding:2.5rem;">
+                <i class="fa-solid fa-spinner fa-spin" style="color:var(--primary); font-size:1.5rem;"></i>
+                <p class="mt-1 text-muted">Loading store essentials...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Streamlined Emergency Rescue Split -->
+    <section id="emergency" class="rescue-band">
+        <div class="rescue-split">
+            <div class="rescue-info-panel">
+                <span class="badge badge-danger mb-2">Emergency Response</span>
+                <h2 style="font-size:clamp(1.55rem, 2.8vw, 2.15rem); font-weight:800; color:var(--text-primary); letter-spacing:-0.025em; margin-bottom:0.65rem;">
+                    Need Urgent Pet Rescue?
+                </h2>
+                <p style="color:var(--text-secondary); font-size:0.96rem; line-height:1.65;">
+                    Every request immediately alerts the assigned Rescue Unit in your district before transitioning safely to a veterinary doctor.
+                </p>
+
+                <div class="rescue-step-list">
+                    <div class="rescue-step-row">
+                        <div class="rescue-step-num" style="background:rgba(225,29,72,0.12); color:var(--danger);">01</div>
+                        <div>
+                            <div style="font-weight:700; font-size:0.92rem; color:var(--text-primary);">Send Location &amp; Photo</div>
+                            <div style="font-size:0.83rem; color:var(--text-muted);">Share district, landmark &amp; optional snapshot.</div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Area (District)</label>
-                        <select name="area" class="form-control">
-                            <option value="Dhaka">Dhaka</option>
-                            <option value="Khulna">Khulna</option>
-                            <option value="Pabna">Pabna</option>
-                            <option value="Satkhira">Satkhira</option>
-                            <option value="Rajshahi">Rajshahi</option>
-                        </select>
+                    <div class="rescue-step-row">
+                        <div class="rescue-step-num" style="background:rgba(245,158,11,0.16); color:#d97706;">02</div>
+                        <div>
+                            <div style="font-weight:700; font-size:0.92rem; color:var(--text-primary);">Rescue Team Responds First</div>
+                            <div style="font-size:0.83rem; color:var(--text-muted);">Nearest officer stabilizes &amp; transports the animal.</div>
+                        </div>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Specific Location</label>
-                    <input type="text" name="location" required placeholder="House, Road, Landmark details" class="form-control">
-                </div>
-
-                <div class="form-group">
-                    <label>Problem Description</label>
-                    <textarea name="description" rows="3" required placeholder="Describe injuries, symptoms, or situation..." class="form-control"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>Upload Photo (Optional)</label>
-                    <input type="file" id="animalCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelected(this)">
-                    <input type="file" id="animalPhoto" accept="image/*" style="display:none;" onchange="handlePhotoSelected(this)">
-                    <div class="photo-upload-actions">
-                        <button type="button" onclick="document.getElementById('animalCamera').click()" class="btn-login" style="flex:1; min-width:140px; border-radius:0.75rem; font-size:0.9rem;">
-                            <i class="fa-solid fa-camera"></i> Take Photo
-                        </button>
-                        <button type="button" onclick="document.getElementById('animalPhoto').click()" class="btn-outline-muted" style="flex:1; min-width:140px; border-radius:0.75rem; font-size:0.9rem;">
-                            <i class="fa-solid fa-images"></i> Choose Photo
-                        </button>
-                    </div>
-                    <div id="photoPreviewBox" style="display:none; margin-top:0.75rem; background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.75rem; padding:0.75rem; align-items:center; gap:0.75rem;">
-                        <img id="photoPreviewImg" src="" alt="Selected photo" style="width:72px; height:72px; object-fit:cover; border-radius:0.5rem; flex-shrink:0;">
-                        <div style="flex:1; min-width:0;">
-                            <div id="photoStatusText" style="font-size:0.85rem; color:var(--text-primary); font-weight:600;">Photo ready</div>
-                            <button type="button" onclick="clearSelectedPhoto()" style="margin-top:0.35rem; background:rgba(225,29,72,0.14); color:var(--danger); border:none; border-radius:0.4rem; padding:0.28rem 0.65rem; font-size:0.8rem; font-weight:600; cursor:pointer;">
-                                <i class="fa-solid fa-trash"></i> Remove
-                            </button>
+                    <div class="rescue-step-row">
+                        <div class="rescue-step-num" style="background:rgba(16,185,129,0.14); color:var(--success);">03</div>
+                        <div>
+                            <div style="font-weight:700; font-size:0.92rem; color:var(--text-primary);">Doctor Care &amp; Tracking</div>
+                            <div style="font-size:0.83rem; color:var(--text-muted);">Track live updates anytime with your Case ID.</div>
                         </div>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-danger-submit">
-                    <i class="fa-solid fa-truck-medical"></i> Submit Emergency Request
-                </button>
-            </form>
+                <a href="/track.html" style="font-size:0.9rem; font-weight:700; color:var(--primary); text-decoration:none;">
+                    Already submitted a request? Track Status <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="rescue-form-panel">
+                <form id="emergencyForm" onsubmit="submitEmergency(event)">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Applicant Name</label>
+                            <input type="text" name="applicantName" required placeholder="Your full name" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" name="phone" required placeholder="01XXXXXXXXX" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Animal Category</label>
+                            <select name="animalCategory" class="form-control">
+                                <option value="Dog">Dog</option>
+                                <option value="Cat">Cat</option>
+                                <option value="Bird">Bird</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>District</label>
+                            <select name="area" class="form-control">
+                                <option value="Dhaka">Dhaka</option>
+                                <option value="Khulna">Khulna</option>
+                                <option value="Pabna">Pabna</option>
+                                <option value="Satkhira">Satkhira</option>
+                                <option value="Rajshahi">Rajshahi</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Specific Location</label>
+                        <input type="text" name="location" required placeholder="House, Road, Landmark details" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Condition / Description</label>
+                        <textarea name="description" rows="2" required placeholder="Briefly describe the emergency..." class="form-control"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Photo (Optional)</label>
+                        <input type="file" id="animalCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelected(this)">
+                        <input type="file" id="animalPhoto" accept="image/*" style="display:none;" onchange="handlePhotoSelected(this)">
+                        <div class="photo-upload-actions">
+                            <button type="button" onclick="document.getElementById('animalCamera').click()" class="btn-outline-muted" style="flex:1; min-width:130px; font-size:0.86rem;">
+                                <i class="fa-solid fa-camera"></i> Take Photo
+                            </button>
+                            <button type="button" onclick="document.getElementById('animalPhoto').click()" class="btn-outline-muted" style="flex:1; min-width:130px; font-size:0.86rem;">
+                                <i class="fa-solid fa-images"></i> Choose Photo
+                            </button>
+                        </div>
+                        <div id="photoPreviewBox" style="display:none; margin-top:0.65rem; background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.75rem; padding:0.65rem; align-items:center; gap:0.75rem;">
+                            <img id="photoPreviewImg" src="" alt="Selected photo" style="width:60px; height:60px; object-fit:cover; border-radius:0.5rem; flex-shrink:0;">
+                            <div style="flex:1; min-width:0;">
+                                <div id="photoStatusText" style="font-size:0.84rem; color:var(--text-primary); font-weight:600;">Photo ready</div>
+                                <button type="button" onclick="clearSelectedPhoto()" style="margin-top:0.3rem; background:rgba(225,29,72,0.12); color:var(--danger); border:none; border-radius:0.4rem; padding:0.22rem 0.55rem; font-size:0.78rem; font-weight:600; cursor:pointer;">
+                                    <i class="fa-solid fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-danger-submit">
+                        <i class="fa-solid fa-truck-medical"></i> Submit Emergency Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Adoptable Friends Preview -->
+    <section id="adoptionShowcase" class="storefront-section">
+        <div class="section-head-row">
+            <div>
+                <h2>Recovered Pets Ready for Adoption</h2>
+                <p>Give a loving home to animals treated and cleared by our veterinary doctors</p>
+            </div>
+            <a href="/adoption.html" style="font-size:0.88rem; font-weight:700; color:var(--primary); text-decoration:none; white-space:nowrap;">
+                See All Pets <i class="fa-solid fa-arrow-right"></i>
+            </a>
         </div>
 
-        <section class="services-band">
-            <h2 class="section-title">Everything Your Pet Needs</h2>
-            <p class="section-subtitle">Unified emergency rescue, specialist clinic care, verified shop essentials, and loving pet adoption.</p>
-            <div class="services">
-                <div class="card service-card">
-                    <div class="icon-wrapper icon-danger">
-                        <i class="fa-solid fa-truck-medical"></i>
-                    </div>
-                    <h3>24/7 Emergency</h3>
-                    <p>Rapid ambulance dispatch and on-the-spot rescue stabilization across supported districts.</p>
-                    <a href="#emergency" class="service-link">Request Rescue <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-                <div class="card service-card">
-                    <div class="icon-wrapper icon-primary">
-                        <i class="fa-solid fa-user-doctor"></i>
-                    </div>
-                    <h3>Expert Vets</h3>
-                    <p>Certified veterinary doctors dedicated to critical treatment, surgery, and recovery tracking.</p>
-                    <a href="/track.html" class="service-link">Track Treatment <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-                <div class="card service-card">
-                    <div class="icon-wrapper icon-success">
-                        <i class="fa-solid fa-bag-shopping"></i>
-                    </div>
-                    <h3>Pet Pharmacy &amp; Shop</h3>
-                    <p>Curated nutrition, medicines, and daily care accessories with online SSLCommerz checkout.</p>
-                    <a href="/shop.html" class="service-link">Browse Shop <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-                <div class="card service-card">
-                    <div class="icon-wrapper" style="background:rgba(236,72,153,0.14); color:#ec4899;">
-                        <i class="fa-solid fa-paw"></i>
-                    </div>
-                    <h3>Adoption Center</h3>
-                    <p>Give a rescued and rehabilitated animal a warm, caring forever home with verified approval.</p>
-                    <a href="/adoption.html" class="service-link">Meet Pets <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
+        <div class="store-grid" id="homeAdoptionGrid">
+            <div class="card text-center" style="grid-column:1/-1; padding:2rem;">
+                <p class="text-muted">Loading adoptable companions...</p>
             </div>
-        </section>
-    </main>
+        </div>
+    </section>
 
+    <!-- Why Trust Us -->
     <section class="why-choose-us">
         <div class="why-inner">
             <div>
                 <img src="/images/why-choose-us.jpg" loading="lazy" alt="Happy Vet with Dog" class="why-img">
             </div>
             <div>
-                <h2 style="font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 800; color: white; margin-bottom: 0.9rem;">Why Trust Pets Care Hospital?</h2>
-                <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.75;">Every rescue case follows a transparent, coordinated medical workflow—ensuring rescued pets get immediate transport before specialist treatment begins.</p>
+                <h2 style="font-size: clamp(1.65rem, 2.8vw, 2.2rem); font-weight: 800; color: white; margin-bottom: 0.75rem;">
+                    Why Families Choose Pets Care
+                </h2>
+                <p style="color: #cbd5e1; font-size: 0.98rem; line-height: 1.7;">
+                    Every rescue, clinic visit, and supply order runs through one connected medical &amp; logistics team.
+                </p>
                 <ul class="why-list">
-                    <li><i class="fa-solid fa-check"></i> Rescue-First Dispatch with Direct Officer Assignment</li>
-                    <li><i class="fa-solid fa-check"></i> Over 50+ Certified Veterinary Doctors &amp; Specialists</li>
-                    <li><i class="fa-solid fa-check"></i> Live Application &amp; Treatment Status Tracking</li>
-                    <li><i class="fa-solid fa-check"></i> Verified Adoption Pipeline for Recovered Pets</li>
+                    <li><i class="fa-solid fa-check"></i> Rescue-First Dispatch Across Major Districts</li>
+                    <li><i class="fa-solid fa-check"></i> 50+ Certified Doctors &amp; Dedicated Pet Wards</li>
+                    <li><i class="fa-solid fa-check"></i> Genuine Pet Nutrition &amp; Clinic Pharmacy</li>
                 </ul>
             </div>
         </div>
@@ -290,30 +360,30 @@
         <div class="footer-grid">
             <div>
                 <h4><i class="fa-solid fa-hospital" style="color:#60a5fa;"></i> Pets Care Hospital</h4>
-                <p style="font-size:0.88rem; color:#94a3b8; line-height:1.65;">Dedicated 24/7 emergency animal rescue, veterinary hospital care, pet supplies, and adoption services across Bangladesh.</p>
+                <p style="font-size:0.88rem; color:#94a3b8; line-height:1.65;">Unified emergency animal rescue, veterinary hospital care, pet store essentials, and adoption portal.</p>
             </div>
             <div>
-                <h4>Quick Links</h4>
+                <h4>Explore</h4>
                 <ul class="footer-links">
-                    <li><a href="/">Home &amp; Emergency Rescue</a></li>
-                    <li><a href="/track.html">Track Application Status</a></li>
-                    <li><a href="/shop.html">Pet Supplies Shop</a></li>
-                    <li><a href="/adoption.html">Adopt a Rescued Pet</a></li>
+                    <li><a href="/">Home &amp; Rescue</a></li>
+                    <li><a href="/shop.html">Pet Shop &amp; Pharmacy</a></li>
+                    <li><a href="/adoption.html">Adopt a Pet</a></li>
+                    <li><a href="/track.html">Track Emergency Status</a></li>
                 </ul>
             </div>
             <div>
-                <h4>Support &amp; Account</h4>
+                <h4>Hospital</h4>
                 <ul class="footer-links">
-                    <li><a href="/aboutus.html">About Our Hospital</a></li>
+                    <li><a href="/aboutus.html">About Us &amp; Team</a></li>
+                    <li><a href="/cart.html">Shopping Cart</a></li>
                     <li><a href="javascript:void(0)" onclick="openDonate()">Make a Donation</a></li>
-                    <li><a href="javascript:void(0)" onclick="openChangePasswordModal(window.needsPassSetup || false)">Change Password</a></li>
                     <li><a href="/logout">Sign Out</a></li>
                 </ul>
             </div>
         </div>
         <div class="footer-bottom">
             <span>&copy; 2026 Pets Care Hospital. All rights reserved.</span>
-            <span>Secured Care &amp; SSLCommerz Payments</span>
+            <span>Secured Payments via SSLCommerz</span>
         </div>
     </footer>
 
@@ -321,7 +391,7 @@
     <div id="donateModal" class="modal">
         <div class="login-box">
             <span class="close-modal" onclick="closeDonate()">&times;</span>
-            <div style="text-align:center; color:var(--danger); font-size:2.3rem; margin-bottom:0.65rem;">
+            <div style="text-align:center; color:var(--danger); font-size:2.1rem; margin-bottom:0.5rem;">
                 <i class="fa-solid fa-hand-holding-heart"></i>
             </div>
             <h2 class="text-center mb-1" style="color:var(--text-primary);">Make a Donation</h2>
@@ -348,29 +418,26 @@
                     <i class="fa-solid fa-heart"></i> Donate Now
                 </button>
             </form>
-            <div style="margin-top:0.9rem; padding:0.55rem; background:rgba(225,29,72,0.1); border-radius:0.5rem; font-size:0.8rem; color:var(--danger); text-align:center; font-weight:600;">
-                <i class="fa-solid fa-shield-halved"></i> Secure payment via SSLCommerz
-            </div>
         </div>
     </div>
 
     <!-- Confirmation Modal -->
     <div id="confirmationModal" class="modal">
-        <div class="login-box" style="text-align:center; max-width:520px; width:95%;">
-            <div style="font-size:3rem; color:var(--success); margin-bottom:0.75rem;">
+        <div class="login-box" style="text-align:center; max-width:500px; width:95%;">
+            <div style="font-size:2.8rem; color:var(--success); margin-bottom:0.6rem;">
                 <i class="fa-solid fa-check-circle"></i>
             </div>
             <h2 class="mb-1" style="color:var(--text-primary);">Application Submitted!</h2>
             <p class="text-muted mb-3" style="font-size:0.9rem;">Your emergency request has been dispatched.</p>
 
-            <div style="background:var(--bg-light); border:1px solid var(--border-color); padding:0.8rem; border-radius:0.75rem; text-align:left; margin-bottom:0.65rem; font-size:0.9rem;">
-                <p><strong>Application ID:</strong> <span id="confAppId" style="color:var(--primary); font-size:1.1rem; font-weight:800;">#</span></p>
+            <div style="background:var(--bg-light); border:1px solid var(--border-color); padding:0.75rem; border-radius:0.75rem; text-align:left; margin-bottom:0.6rem; font-size:0.9rem;">
+                <p><strong>Application ID:</strong> <span id="confAppId" style="color:var(--primary); font-weight:800;">#</span></p>
                 <p><strong>Name:</strong> <span id="confName"></span></p>
                 <p><strong>Phone:</strong> <span id="confPhone"></span></p>
             </div>
 
-            <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); padding:0.8rem; border-radius:0.75rem; text-align:left; margin-bottom:0.65rem; font-size:0.9rem;">
-                <p style="font-size:0.92rem; font-weight:700; color:var(--warning); margin-bottom:0.35rem;">
+            <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); padding:0.75rem; border-radius:0.75rem; text-align:left; margin-bottom:0.6rem; font-size:0.9rem;">
+                <p style="font-size:0.9rem; font-weight:700; color:var(--warning); margin-bottom:0.25rem;">
                     <i class="fa-solid fa-truck-medical"></i> Assigned Rescue Team
                 </p>
                 <p><strong>Name:</strong> <span id="confRescueName"></span></p>
@@ -378,8 +445,8 @@
                 <p><strong>Location:</strong> <span id="confRescueLocation"></span></p>
             </div>
 
-            <div style="background:rgba(14,165,233,0.12); border:1px solid rgba(14,165,233,0.4); padding:0.8rem; border-radius:0.75rem; text-align:left; margin-bottom:1rem; font-size:0.9rem;">
-                <p style="font-size:0.92rem; font-weight:700; color:var(--primary); margin-bottom:0.35rem;">
+            <div style="background:rgba(14,165,233,0.12); border:1px solid rgba(14,165,233,0.35); padding:0.75rem; border-radius:0.75rem; text-align:left; margin-bottom:1rem; font-size:0.9rem;">
+                <p style="font-size:0.9rem; font-weight:700; color:var(--primary); margin-bottom:0.25rem;">
                     <i class="fa-solid fa-stethoscope"></i> Next Step (Doctor)
                 </p>
                 <p><strong>Status:</strong> <span id="confDoctorName"></span></p>
@@ -393,15 +460,164 @@
         </div>
     </div>
 
+    <div id="homeToastContainer" class="toast-container"></div>
+
     <script>
+        let homeProducts = [];
+
+        function toggleAccountMenu(e) {
+            e.stopPropagation();
+            document.getElementById('accountDropdown').classList.toggle('open');
+        }
+
+        function closeAccountMenu() {
+            document.getElementById('accountDropdown').classList.remove('open');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('accountMenuWrap');
+            if (wrap && !wrap.contains(e.target)) closeAccountMenu();
+        });
+
+        function showHomeToast(text) {
+            const box = document.getElementById('homeToastContainer');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = 'toast-item';
+            el.style.background = '#0f172a';
+            el.style.pointerEvents = 'auto';
+            el.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i><span>${text}</span> <a href="/cart.html" style="color:#60a5fa; text-decoration:underline; margin-left:6px;">View Cart</a>`;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        }
+
+        function updateHeaderCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const totalQty = cart.reduce((s, i) => s + (Number(i.quantity) || 1), 0);
+            const badge = document.getElementById('headerCartCount');
+            if (badge) badge.textContent = totalQty;
+        }
+
+        function getCategoryArtClass(cat, name) {
+            const c = (cat || '').toLowerCase();
+            const n = (name || '').toLowerCase();
+            if (c.includes('med') || n.includes('vitamin') || n.includes('antibiotic')) return { cls: 'store-art-medicine', icon: 'fa-capsules' };
+            if (n.includes('bed') || n.includes('cushion')) return { cls: 'store-art-accessories', icon: 'fa-bed' };
+            if (n.includes('brush') || n.includes('groom') || c.includes('acc')) return { cls: 'store-art-accessories', icon: 'fa-brush' };
+            if (n.includes('bird') || n.includes('seed')) return { cls: 'store-art-food', icon: 'fa-dove' };
+            if (n.includes('cat') || n.includes('kibble')) return { cls: 'store-art-pet', icon: 'fa-cat' };
+            if (n.includes('dog')) return { cls: 'store-art-food', icon: 'fa-dog' };
+            if (n.includes('rabbit')) return { cls: 'store-art-medicine', icon: 'fa-carrot' };
+            return { cls: 'store-art-food', icon: 'fa-bowl-food' };
+        }
+
+        function loadHomeProducts() {
+            fetch('/api/shop/products')
+                .then(res => res.json())
+                .then(data => {
+                    homeProducts = Array.isArray(data) ? data : [];
+                    renderHomeProducts(homeProducts);
+                })
+                .catch(() => {
+                    document.getElementById('featuredProductGrid').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">Could not load shop products right now.</p></div>';
+                });
+        }
+
+        function filterHomeProducts(cat, btn) {
+            document.querySelectorAll('#homeCatPills .cat-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            if (cat === 'all') renderHomeProducts(homeProducts);
+            else renderHomeProducts(homeProducts.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase()));
+        }
+
+        function renderHomeProducts(list) {
+            const grid = document.getElementById('featuredProductGrid');
+            if (!list.length) {
+                grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1; padding:2rem;"><p class="text-muted">No products in this category yet.</p></div>';
+                return;
+            }
+            const shown = list.slice(0, 8);
+            grid.innerHTML = shown.map(p => {
+                const art = getCategoryArtClass(p.category, p.name);
+                const imgSrc = p.imageBase64 || p.image || '';
+                const stockLabel = (p.quantity || 0) > 10 ? 'In Stock' : ((p.quantity || 0) > 0 ? `${p.quantity} left` : 'Out of Stock');
+                const safeName = String(p.name || '').replace(/'/g, "\\'");
+                return `
+                    <article class="store-card">
+                        <div class="store-thumb ${imgSrc ? '' : art.cls}">
+                            <span class="store-stock-chip">${stockLabel}</span>
+                            ${imgSrc
+                                ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy">`
+                                : `<div class="store-art-icon"><i class="fa-solid ${art.icon}"></i></div>`}
+                        </div>
+                        <div class="store-body">
+                            <div class="store-cat-label">${p.category || 'Pet Care'}</div>
+                            <h3 class="store-title">${p.name}</h3>
+                            <p class="store-desc">${p.description || 'Quality veterinary-approved pet essential.'}</p>
+                            <div class="store-footer">
+                                <span class="store-price">৳${Number(p.price || 0).toFixed(0)}</span>
+                                <button type="button" class="btn-add-cart"
+                                    onclick="addHomeToCart(${p.id}, '${safeName}', ${Number(p.price || 0)}, '${imgSrc}')">
+                                    <i class="fa-solid fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function addHomeToCart(id, name, price, image) {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.quantity += 1;
+            else cart.push({ id, name, price, image, quantity: 1 });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateHeaderCartCount();
+            showHomeToast(`Added ${name}`);
+        }
+
+        function loadHomeAdoption() {
+            fetch('/api/adoption/list')
+                .then(res => res.json())
+                .then(data => {
+                    const grid = document.getElementById('homeAdoptionGrid');
+                    const list = Array.isArray(data) ? data.slice(0, 4) : [];
+                    if (!list.length) {
+                        grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">All pets have found happy homes! Check back soon.</p></div>';
+                        return;
+                    }
+                    grid.innerHTML = list.map(p => `
+                        <article class="store-card">
+                            <div class="store-thumb ${p.image ? '' : 'store-art-pet'}">
+                                <span class="store-stock-chip" style="color:var(--success);">Available</span>
+                                ${p.image
+                                    ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
+                                    : `<div class="store-art-icon"><i class="fa-solid fa-paw"></i></div>`}
+                            </div>
+                            <div class="store-body">
+                                <div class="store-cat-label">${p.category || 'Pet'}</div>
+                                <h3 class="store-title">${p.name}</h3>
+                                <p class="store-desc">${p.desc || 'Healthy, vaccinated and looking for a caring family.'}</p>
+                                <div class="store-footer">
+                                    <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Ready to adopt</span>
+                                    <a href="/adoption.html" class="btn-add-cart" style="text-decoration:none; background:var(--secondary);">
+                                        Adopt <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    `).join('');
+                })
+                .catch(() => {});
+        }
+
         function openDonate() { document.getElementById('donateModal').classList.add('active'); }
         function closeDonate() { document.getElementById('donateModal').classList.remove('active'); }
 
         function handleDonate(e) {
             e.preventDefault();
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData.entries());
-
+            const data = Object.fromEntries(new FormData(e.target).entries());
             fetch('/api/donation/init', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -409,11 +625,8 @@
             })
                 .then(res => res.json())
                 .then(res => {
-                    if (res.success) {
-                        window.location.href = res.url;
-                    } else {
-                        alert('Error: ' + res.message);
-                    }
+                    if (res.success) window.location.href = res.url;
+                    else alert('Error: ' + res.message);
                 })
                 .catch(err => alert('Failed to initiate donation: ' + err.message));
         }
@@ -439,19 +652,13 @@
                         let w = img.width;
                         let h = img.height;
                         if (w > maxDim || h > maxDim) {
-                            if (w >= h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
+                            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
                         }
                         const canvas = document.createElement('canvas');
                         canvas.width = w;
                         canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                         resolve(canvas.toDataURL('image/jpeg', 0.72));
                     };
                     img.src = rawUrl;
@@ -477,7 +684,7 @@
                 statusEl.textContent = `Photo ready (${kb} KB)`;
             } else {
                 clearSelectedPhoto();
-                alert('Could not read the selected image. Please try another photo.');
+                alert('Could not read the selected image.');
             }
         }
 
@@ -493,23 +700,15 @@
 
         function submitEmergency(e) {
             e.preventDefault();
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData.entries());
-            if (compressedImageDataUrl) {
-                data.image = compressedImageDataUrl;
-            }
+            const data = Object.fromEntries(new FormData(e.target).entries());
+            if (compressedImageDataUrl) data.image = compressedImageDataUrl;
             sendEmergency(data);
         }
 
         function sendEmergency(data) {
             const btn = document.querySelector('#emergencyForm button[type="submit"]');
-            let originalHtml = '<i class="fa-solid fa-truck-medical"></i> Submit Emergency Request';
-
-            if (btn) {
-                originalHtml = btn.innerHTML;
-                btn.textContent = 'Submitting...';
-                btn.disabled = true;
-            }
+            const originalHtml = btn ? btn.innerHTML : 'Submit Emergency Request';
+            if (btn) { btn.textContent = 'Submitting...'; btn.disabled = true; }
 
             fetch('/api/emergency/submit', {
                 method: 'POST',
@@ -517,27 +716,19 @@
                 body: JSON.stringify(data)
             })
                 .then(res => {
-                    if (!res.ok) {
-                        throw new Error('Server returned ' + res.status);
-                    }
+                    if (!res.ok) throw new Error('Server returned ' + res.status);
                     return res.json();
                 })
                 .then(res => {
-                    if (btn) {
-                        btn.innerHTML = originalHtml;
-                        btn.disabled = false;
-                    }
-
+                    if (btn) { btn.innerHTML = originalHtml; btn.disabled = false; }
                     if (res.success) {
                         window.lastSubmittedEmergencyId = res.id;
                         document.getElementById('confAppId').textContent = '#' + res.id;
                         document.getElementById('confName').textContent = data.applicantName;
                         document.getElementById('confPhone').textContent = data.phone;
-
                         document.getElementById('confRescueName').textContent = res.assignedRescueName || 'No rescue available';
                         document.getElementById('confRescuePhone').textContent = res.assignedRescuePhone || '-';
                         document.getElementById('confRescueLocation').textContent = res.assignedRescueLocation || '-';
-
                         document.getElementById('confDoctorName').textContent = res.assignedDoctorName || 'Assigned after rescue';
                         document.getElementById('confDoctorSpecialty').textContent = res.assignedDoctorSpecialty || '-';
                         document.getElementById('confDoctorPhone').textContent = res.assignedDoctorPhone || '-';
@@ -550,47 +741,49 @@
                         modal.style.zIndex = '9999';
                         modal.classList.add('active');
 
-                        const form = document.getElementById('emergencyForm');
-                        if (form) form.reset();
+                        document.getElementById('emergencyForm')?.reset();
                         clearSelectedPhoto();
                     } else {
                         alert('Error submitting application: ' + (res.message || 'Unknown error'));
                     }
                 })
                 .catch(err => {
-                    console.error('Submission error:', err);
-                    if (btn) {
-                        btn.innerHTML = originalHtml;
-                        btn.disabled = false;
-                    }
-                    alert('Network error: ' + err.message + '. Please check your connection or server logs.');
+                    if (btn) { btn.innerHTML = originalHtml; btn.disabled = false; }
+                    alert('Network error: ' + err.message);
                 });
         }
 
-        function updateClock() {
-            const clock = document.getElementById('liveClock');
-            if (clock) {
-                const now = new Date();
-                const options = { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-                clock.textContent = now.toLocaleDateString('en-US', options);
-            }
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
-
         window.needsPassSetup = false;
+        updateHeaderCartCount();
+        loadHomeProducts();
+        loadHomeAdoption();
+
         fetch('/api/auth/me')
             .then(r => r.json())
             .then(me => {
                 if (!me || !me.authenticated) return;
                 window.needsPassSetup = Boolean(me.needsPasswordSetup);
+                const fullName = me.name || me.username || 'Account';
+                const firstWord = fullName.trim().split(/\s+/)[0] || 'Account';
+                document.getElementById('accountInitial').textContent = firstWord[0].toUpperCase();
+                document.getElementById('accountDisplayName').textContent = firstWord;
+                document.getElementById('dropdownFullName').textContent = fullName;
+                const roleMap = {
+                    ROLE_ADMIN: 'Administrator',
+                    ROLE_DOCTOR: 'Veterinary Doctor',
+                    ROLE_RESCUE: 'Rescue Team',
+                    ROLE_CUSTOMER: 'Customer Account'
+                };
+                document.getElementById('dropdownRoleLabel').textContent = roleMap[me.role] || 'Account';
+
                 const portalLink = document.getElementById('navPortalLink');
                 if (portalLink) {
-                    if (me.role === 'ROLE_ADMIN') { portalLink.href = '/admin.html'; portalLink.textContent = 'Admin Panel'; portalLink.style.display = 'inline-flex'; }
-                    else if (me.role === 'ROLE_DOCTOR') { portalLink.href = '/doctor.html'; portalLink.textContent = 'Doctor Portal'; portalLink.style.display = 'inline-flex'; }
-                    else if (me.role === 'ROLE_RESCUE') { portalLink.href = '/rescue.html'; portalLink.textContent = 'Rescue Portal'; portalLink.style.display = 'inline-flex'; }
+                    if (me.role === 'ROLE_ADMIN') { portalLink.href = '/admin.html'; portalLink.innerHTML = '<i class="fa-solid fa-gauge"></i> Admin Panel'; portalLink.style.display = 'flex'; }
+                    else if (me.role === 'ROLE_DOCTOR') { portalLink.href = '/doctor.html'; portalLink.innerHTML = '<i class="fa-solid fa-gauge"></i> Doctor Portal'; portalLink.style.display = 'flex'; }
+                    else if (me.role === 'ROLE_RESCUE') { portalLink.href = '/rescue.html'; portalLink.innerHTML = '<i class="fa-solid fa-gauge"></i> Rescue Portal'; portalLink.style.display = 'flex'; }
                     else { portalLink.style.display = 'none'; }
                 }
+
                 const nameInput = document.querySelector('#emergencyForm input[name="applicantName"]');
                 const phoneInput = document.querySelector('#emergencyForm input[name="phone"]');
                 if (nameInput && !nameInput.value && me.name) nameInput.value = me.name;

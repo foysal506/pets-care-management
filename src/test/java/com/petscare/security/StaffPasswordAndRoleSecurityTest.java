@@ -57,6 +57,18 @@ public class StaffPasswordAndRoleSecurityTest {
                         .with(SecurityMockMvcRequestPostProcessors.user("customer1").roles("CUSTOMER")))
                 .andExpect(status().isForbidden());
 
+        mockMvc.perform(get("/index.html")
+                        .with(SecurityMockMvcRequestPostProcessors.user("customer1").roles("CUSTOMER")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/shop/products")
+                        .with(SecurityMockMvcRequestPostProcessors.user("customer1").roles("CUSTOMER")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/adoption/list")
+                        .with(SecurityMockMvcRequestPostProcessors.user("customer1").roles("CUSTOMER")))
+                .andExpect(status().isOk());
+
         mockMvc.perform(get("/api/payment/settings")
                         .with(SecurityMockMvcRequestPostProcessors.user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
