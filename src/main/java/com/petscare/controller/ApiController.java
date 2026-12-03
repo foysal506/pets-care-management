@@ -79,8 +79,7 @@ public class ApiController {
                 updated = t.getLastUpdated() != null ? t.getLastUpdated().toString() : updated;
             }
 
-            boolean canCancel = EmergencyController.isCancellableStatus(status)
-                    && EmergencyController.isOwnerOrAdmin(app.getCustomerId(), app.getPhone(), auth, customerRepo);
+            boolean canCancel = false; // Cancellation is handled by Rescue Team / Admin only
 
             return ResponseEntity.ok(Map.of(
                     "success", true,
@@ -126,7 +125,27 @@ public class ApiController {
     }
 
     @GetMapping("/client/orders")
-    public List<Order> getClientOrders() {
-        return orderRepo.findTop5ByOrderByIdDesc();
+    public List<Order> getClientOrders(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
+            return List.of();
+        }
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        if (isAdmin) {
+            return orderRepo.findTop5ByOrderByIdDesc();
+        }
+        var custOpt = customerRepo.findByUsername(auth.getName());
+        if (custOpt.isEmpty()) {
+            return List.of();
+        }
+        var c = custOpt.get();
+        String phone = c.getPhone() != null ? c.getPhone().trim() : "";
+        String fullName = ((c.getFirstName() != null ? c.getFirstName() : "") + " "
+                + (c.getLastName() != null ? c.getLastName() : "")).trim();
+        return orderRepo.findAllByOrderByIdDesc().stream()
+                .filter(o -> (!phone.isEmpty() && phone.equals(o.getPhone() != null ? o.getPhone().trim() : ""))
+                        || (!fullName.isEmpty() && fullName.equalsIgnoreCase(o.getCustomerName() != null ? o.getCustomerName().trim() : "")))
+                .limit(10)
+                .toList();
     }
 }

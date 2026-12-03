@@ -135,7 +135,7 @@
                 .then(res => {
                     if (res.success) {
                         window.setAuthCookies(payload.username, res);
-                        window.location.href = res.redirect || '/client.html';
+                        window.location.href = res.redirect || '/index.html';
                     } else {
                         errEl.textContent = res.message || 'Could not register.';
                         errEl.style.display = 'block';

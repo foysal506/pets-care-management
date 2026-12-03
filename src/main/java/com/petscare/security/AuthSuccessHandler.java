@@ -59,7 +59,7 @@ public class AuthSuccessHandler implements AuthenticationSuccessHandler {
             rescueRepository.findByUsername(username).ifPresent(r ->
                     response.addCookie(new Cookie("rescueId", String.valueOf(r.getId()))));
         } else {
-            redirectUrl = "/client.html";
+            redirectUrl = "/index.html";
             response.addCookie(new Cookie("type", "customer"));
         }
 

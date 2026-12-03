@@ -229,15 +229,18 @@ public class EmergencyController {
     @PostMapping("/{id}/cancel")
     public ResponseEntity<?> cancelEmergency(@PathVariable("id") Integer id, Authentication auth) {
         try {
+            boolean canCancel = auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_RESCUE".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
+            if (!canCancel) {
+                return ResponseEntity.ok(Map.of("success", false,
+                        "message", "Only Rescue Team or Admin can cancel an emergency request."));
+            }
+
             Optional<EmergencyApplication> appOpt = emergencyRepo.findById(id);
             if (appOpt.isEmpty()) {
                 return ResponseEntity.ok(Map.of("success", false, "message", "Emergency request not found."));
             }
             EmergencyApplication app = appOpt.get();
-
-            if (!isOwnerOrAdmin(app.getCustomerId(), app.getPhone(), auth, customerRepo)) {
-                return ResponseEntity.ok(Map.of("success", false, "message", "You can only cancel your own emergency request."));
-            }
 
             Treatment t = treatmentRepo.findByEmergencyAppId(id).orElseGet(() -> {
                 Treatment created = new Treatment();
@@ -255,23 +258,8 @@ public class EmergencyController {
 
             t.setStatus("Cancelled");
             String existingNotes = t.getNotes() != null ? t.getNotes().trim() : "";
-            t.setNotes(existingNotes.isEmpty() ? "Cancelled by applicant" : existingNotes + " | Cancelled by applicant");
+            t.setNotes(existingNotes.isEmpty() ? "Cancelled by Rescue Team" : existingNotes + " | Cancelled by Rescue Team");
             treatmentRepo.save(t);
-
-            Integer rescueId = t.getRescueId() != null ? t.getRescueId() : app.getAssignedRescueId();
-            if (rescueId != null) {
-                rescueRepo.findById(rescueId).ifPresent(r -> {
-                    if (r.getPhone() != null && !r.getPhone().isBlank()) {
-                        try {
-                            SMSService.sendSMS(r.getPhone(),
-                                    "PetsCare Notice: Emergency request #" + id + " (" + app.getAnimalCategory()
-                                            + ") was cancelled by the applicant.");
-                        } catch (Exception smsEx) {
-                            System.err.println("Cancel SMS skip: " + smsEx.getMessage());
-                        }
-                    }
-                });
-            }
 
             return ResponseEntity.ok(Map.of(
                     "success", true,

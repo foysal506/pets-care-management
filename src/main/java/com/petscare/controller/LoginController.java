@@ -137,7 +137,7 @@ public class LoginController {
             } else if ("ROLE_CUSTOMER".equals(resolvedRole)) {
                 Optional<Customer> customer = customerRepo.findByUsername(username);
                 if (customer.isPresent()) {
-                    redirect = "/client.html";
+                    redirect = "/index.html";
                     userId = customer.get().getId();
                 }
             } else if ("ROLE_RESCUE".equals(resolvedRole)) {
@@ -209,7 +209,7 @@ public class LoginController {
                     new UsernamePasswordAuthenticationToken(saved.getUsername(), password));
             saveAuthSession(auth, request, response);
 
-            return ResponseEntity.ok(buildAuthResponse(saved.getUsername(), "customer", saved.getId(), "/client.html", null));
+            return ResponseEntity.ok(buildAuthResponse(saved.getUsername(), "customer", saved.getId(), "/index.html", null));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.ok(Map.of("success", false, "message", "Registration failed: " + e.getMessage()));
@@ -275,7 +275,7 @@ public class LoginController {
                     List.of(new SimpleGrantedAuthority("ROLE_CUSTOMER")));
             saveAuthSession(auth, request, response);
 
-            return ResponseEntity.ok(buildAuthResponse(customer.getUsername(), "customer", customer.getId(), "/client.html", null));
+            return ResponseEntity.ok(buildAuthResponse(customer.getUsername(), "customer", customer.getId(), "/index.html", null));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.ok(Map.of("success", false, "message", "Google Sign-In failed: " + e.getMessage()));

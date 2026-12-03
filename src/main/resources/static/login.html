@@ -79,7 +79,7 @@
             if (role === 'ROLE_ADMIN') return '/admin.html';
             if (role === 'ROLE_DOCTOR') return '/doctor.html';
             if (role === 'ROLE_RESCUE') return '/rescue.html';
-            return '/client.html';
+            return '/index.html';
         }
 
         function selectRole(type, tabEl) {
@@ -143,7 +143,7 @@
                         if (window.setAuthCookies) {
                             window.setAuthCookies(username, res);
                         }
-                        window.location.href = res.redirect || '/client.html';
+                        window.location.href = res.redirect || '/index.html';
                     } else {
                         errEl.textContent = res.message || 'Invalid username or password';
                         errEl.style.display = 'block';

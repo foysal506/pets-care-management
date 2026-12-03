@@ -1,4 +1,4 @@
-const CACHE_NAME = 'petscare-v4';
+const CACHE_NAME = 'petscare-v5';
 const STATIC_ASSETS = [
   '/login.html',
   '/register.html',

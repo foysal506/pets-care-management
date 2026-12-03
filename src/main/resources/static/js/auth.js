@@ -35,7 +35,7 @@
       .then((res) => {
         if (res.success) {
           window.setAuthCookies(res.username, res);
-          window.location.href = res.redirect || '/client.html';
+          window.location.href = res.redirect || '/index.html';
         } else {
           showAuthError(errorElId, res.message || 'Google Sign-In failed.');
         }
