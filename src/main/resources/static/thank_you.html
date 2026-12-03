@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thank You - Pets Care</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2026120401">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -19,69 +19,53 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 80vh;
+            min-height: 78vh;
             text-align: center;
-            padding: 2rem;
+            padding: 1.5rem;
         }
 
         .success-icon {
-            font-size: 5rem;
+            font-size: 4.5rem;
             color: var(--success);
-            margin-bottom: 1.5rem;
-            animation: bounceIn 0.5s;
-        }
-
-        @keyframes bounceIn {
-            0% {
-                transform: scale(0);
-                opacity: 0;
-            }
-
-            60% {
-                transform: scale(1.1);
-            }
-
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
+            margin-bottom: 1.15rem;
         }
     </style>
 </head>
 
 <body>
-    <header>
-        <div class="logo"><i class="fa-solid fa-paw"></i> Pets Care</div>
-        <nav>
-            <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="/shop.html">Shop</a></li>
-            </ul>
-        </nav>
+    <header class="has-mobile-toggle">
+        <div>
+            <a href="/" class="logo"><i class="fa-solid fa-paw"></i> Pets Care Hospital</a>
+            <nav id="thanksNav">
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/shop.html">Shop</a></li>
+                    <li><a href="/adoption.html">Adoption</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"></button>
+                <button type="button" class="mobile-nav-toggle" aria-label="Toggle Menu"
+                    onclick="document.getElementById('thanksNav').classList.toggle('open')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
     </header>
 
     <div class="thank-you-container">
-        <div
-            style="background: white; padding: 3rem; border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.05); max-width: 600px; width: 90%;">
-            <i class="fa-solid fa-circle-check success-icon" style="color: #10b981;"></i>
-
-            <!-- Dynamic Content Container -->
+        <div class="card" style="padding: 2.5rem 2rem; max-width: 560px; width: 100%;">
+            <i class="fa-solid fa-circle-check success-icon"></i>
             <div id="messageContent">
-                <h1 style="margin-bottom: 1rem; color: #1f2937; font-size: 2rem; font-weight: 700;">Success!</h1>
-                <p style="color: #6b7280; margin-bottom: 2rem; line-height: 1.6;">Process completed successfully.</p>
+                <h1 style="margin-bottom: 0.75rem; color: var(--text-primary); font-size: 1.85rem; font-weight: 800;">Success!</h1>
+                <p class="text-muted mb-3">Process completed successfully.</p>
             </div>
-
-            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;" id="actionButtons">
-                <!-- Buttons will be injected here -->
-            </div>
+            <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;" id="actionButtons"></div>
         </div>
     </div>
 
     <script>
-        // Clear cart on successful payment return
         localStorage.removeItem('cart');
-
-        // Dynamic Content Logic
         const params = new URLSearchParams(window.location.search);
         const type = params.get('type');
         const contentDiv = document.getElementById('messageContent');
@@ -89,39 +73,21 @@
 
         if (type === 'donation') {
             contentDiv.innerHTML = `
-                <h1 style="margin-bottom: 1rem; color: #e11d48; font-size: 2rem; font-weight: 700;">Thank You for Your Kindness!</h1>
-                <p style="color: #6b7280; margin-bottom: 2rem; line-height: 1.6;">
-                    Your generous donation has been received. <br>Your support helps us save lives and provide better care for our animals.
-                </p>
+                <h1 style="margin-bottom: 0.75rem; color: var(--danger); font-size: 1.85rem; font-weight: 800;">Thank You for Your Kindness!</h1>
+                <p class="text-muted mb-3">Your generous donation has been received. Your support helps fund emergency animal rescues and medical care.</p>
             `;
             btnDiv.innerHTML = `
-                <a href="/adoption.html" class="btn-primary"
-                    style="background: #e11d48; border: none; padding: 0.8rem 1.5rem; border-radius: 0.5rem; font-weight: 600; transition: all 0.3s ease;">
-                    <i class="fa-solid fa-paw"></i> Adopt a Friend
-                </a>
-                <a href="/" class="btn-secondary"
-                    style="background: #f3f4f6; color: #374151; padding: 0.8rem 1.5rem; border-radius: 0.5rem; font-weight: 600; text-decoration: none; transition: all 0.3s ease;">
-                    <i class="fa-solid fa-house"></i> Home
-                </a>
+                <a href="/adoption.html" class="btn-primary" style="background: var(--danger); text-decoration:none;"><i class="fa-solid fa-paw"></i> Adopt a Friend</a>
+                <a href="/" class="btn-outline-muted" style="text-decoration:none;"><i class="fa-solid fa-house"></i> Home</a>
             `;
         } else {
-            // Default to Order Success
             contentDiv.innerHTML = `
-                <h1 style="margin-bottom: 1rem; color: #1f2937; font-size: 2rem; font-weight: 700;">Order Placed Successfully!</h1>
-                <p style="color: #6b7280; margin-bottom: 2rem; line-height: 1.6;">
-                    Thank you for shopping with Pets Care. Your payment has been processed securely.
-                    We have sent a confirmation email and will notify you via SMS when your order is out for delivery.
-                </p>
+                <h1 style="margin-bottom: 0.75rem; color: var(--text-primary); font-size: 1.85rem; font-weight: 800;">Order Placed Successfully!</h1>
+                <p class="text-muted mb-3">Thank you for shopping with Pets Care. Your payment has been processed securely and we will notify you once your order ships.</p>
             `;
             btnDiv.innerHTML = `
-                <a href="/shop.html" class="btn-primary"
-                    style="background: #3b82f6; border: none; padding: 0.8rem 1.5rem; border-radius: 0.5rem; font-weight: 600; transition: all 0.3s ease;">
-                    <i class="fa-solid fa-bag-shopping"></i> Continue Shopping
-                </a>
-                <a href="/" class="btn-secondary"
-                    style="background: #f3f4f6; color: #374151; padding: 0.8rem 1.5rem; border-radius: 0.5rem; font-weight: 600; text-decoration: none; transition: all 0.3s ease;">
-                    <i class="fa-solid fa-house"></i> Back to Home
-                </a>
+                <a href="/shop.html" class="btn-primary" style="text-decoration:none;"><i class="fa-solid fa-bag-shopping"></i> Continue Shopping</a>
+                <a href="/" class="btn-outline-muted" style="text-decoration:none;"><i class="fa-solid fa-house"></i> Back to Home</a>
             `;
         }
     </script>

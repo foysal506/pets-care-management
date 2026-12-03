@@ -1,4 +1,45 @@
 (function () {
+  const THEME_KEY = 'petscare_theme';
+
+  function getStoredTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+    } catch (_) {
+      return 'light';
+    }
+  }
+
+  function applyTheme(theme) {
+    const resolved = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', resolved);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#2563eb');
+    }
+    document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+      const icon = resolved === 'dark' ? 'fa-sun' : 'fa-moon';
+      const label = resolved === 'dark' ? 'Light' : 'Dark';
+      btn.setAttribute('aria-label', `Switch to ${label} mode`);
+      btn.setAttribute('title', `Switch to ${label} mode`);
+      if (btn.dataset.compact === 'true') {
+        btn.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+      } else {
+        btn.innerHTML = `<i class="fa-solid ${icon}"></i><span>${label}</span>`;
+      }
+    });
+  }
+
+  // Apply saved theme immediately before paint
+  applyTheme(getStoredTheme());
+
+  window.toggleTheme = function () {
+    const next = getStoredTheme() === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (_) {}
+    applyTheme(next);
+  };
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').catch((err) => {
@@ -16,10 +57,26 @@
     );
   }
 
+  function ensureThemeControls() {
+    applyTheme(getStoredTheme());
+    // If page has neither a theme-toggle-btn nor a mobile-topbar button, inject a neat corner pill
+    if (!document.querySelector('.theme-toggle-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-toggle-btn floating-theme-toggle';
+      btn.addEventListener('click', window.toggleTheme);
+      document.body.appendChild(btn);
+      applyTheme(getStoredTheme());
+    }
+  }
+
   function initMobileSidebar() {
     const layout = document.querySelector('.admin-layout');
     const sidebar = layout ? layout.querySelector('.sidebar') : null;
-    if (!layout || !sidebar || document.querySelector('.mobile-topbar')) return;
+    if (!layout || !sidebar || document.querySelector('.mobile-topbar')) {
+      ensureThemeControls();
+      return;
+    }
 
     const logoEl = sidebar.querySelector('.sidebar-header .logo');
     const titleHtml = logoEl ? logoEl.innerHTML : 'Pets Care';
@@ -28,7 +85,8 @@
     topbar.className = 'mobile-topbar';
     topbar.innerHTML =
       `<button type="button" class="mobile-menu-btn" aria-label="Open menu"><i class="fa-solid fa-bars"></i> Menu</button>` +
-      `<div style="font-weight:700; font-size:1rem; display:flex; align-items:center; gap:0.45rem;">${titleHtml}</div>`;
+      `<div style="font-weight:700; font-size:0.98rem; display:flex; align-items:center; gap:0.45rem; white-space:nowrap;">${titleHtml}</div>` +
+      `<button type="button" class="theme-toggle-btn mobile-theme-btn" data-compact="true" onclick="window.toggleTheme()"></button>`;
 
     const backdrop = document.createElement('div');
     backdrop.className = 'sidebar-backdrop';
@@ -52,6 +110,8 @@
         if (window.innerWidth <= 768) toggleDrawer(false);
       });
     });
+
+    ensureThemeControls();
   }
 
   function showInstallButton() {

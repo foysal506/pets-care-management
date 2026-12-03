@@ -1,58 +1,23 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Status - Pets Care</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Track Status - Pets Care Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2026120401">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
     <script src="/js/pwa.js" defer></script>
     <style>
-        body {
-            background: linear-gradient(-45deg, #022c22, #0f766e, #0369a1, #0f172a);
-            background-size: 400% 400%;
-            animation: radarBG 15s ease infinite;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        @keyframes radarBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .paw-track {
-            position: absolute;
-            color: rgba(255, 255, 255, 0.15);
-            font-size: 3.5rem;
-            z-index: 0;
-            opacity: 0;
-            animation: walkTrack 7s linear infinite;
-            pointer-events: none;
-        }
-
-        @keyframes walkTrack {
-            0% { opacity: 0; transform: scale(0.5) rotate(45deg); }
-            10% { opacity: 1; transform: scale(1) rotate(45deg); }
-            30% { opacity: 0; transform: scale(1.1) rotate(45deg); }
-            100% { opacity: 0; transform: scale(1.1) rotate(45deg); }
-        }
-
-        .logo, nav a {
-            color: #0f172a !important;
-        }
-
         .track-grid {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr auto;
-            gap: 1rem;
+            gap: 0.9rem;
             align-items: end;
         }
 
@@ -62,34 +27,28 @@
             }
         }
 
-        .card {
-            background: rgba(255, 255, 255, 0.95) !important;
-            backdrop-filter: blur(20px) !important;
-            border: 2px solid rgba(255, 255, 255, 0.8) !important;
-            box-shadow: 0 0 50px rgba(67, 56, 202, 0.25), 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
-        }
-
         .timeline {
             position: relative;
             padding-left: 2rem;
             border-left: 2px solid var(--border-color);
-            margin: 2rem 0;
+            margin: 1.5rem 0;
         }
 
         .timeline-item {
             position: relative;
-            margin-bottom: 2rem;
+            margin-bottom: 1.4rem;
         }
 
         .timeline-dot {
             position: absolute;
-            left: -2.6rem;
-            width: 1.2rem;
-            height: 1.2rem;
+            left: -2.62rem;
+            top: 0.35rem;
+            width: 1.15rem;
+            height: 1.15rem;
             background: var(--bg-white);
             border: 3px solid var(--text-muted);
             border-radius: 50%;
-            transition: all 0.3s;
+            transition: all 0.25s ease;
         }
 
         .timeline-item.active .timeline-dot {
@@ -105,8 +64,8 @@
 
         .timeline-content {
             background: var(--bg-white);
-            padding: 1.5rem;
-            border-radius: 0.75rem;
+            padding: 1.25rem;
+            border-radius: 0.95rem;
             box-shadow: var(--shadow);
             border: 1px solid var(--border-color);
         }
@@ -114,59 +73,59 @@
 </head>
 
 <body>
-    <!-- Theme Effects for Background: Walking Paw Tracks -->
-    <div class="paw-track" style="bottom: 10%; left: 5%; animation-delay: 0s; margin-left: 0;"><i class="fa-solid fa-paw"></i></div>
-    <div class="paw-track" style="bottom: 25%; left: 20%; animation-delay: 1s; margin-left: 4rem;"><i class="fa-solid fa-paw"></i></div>
-    <div class="paw-track" style="bottom: 40%; left: 35%; animation-delay: 2s; margin-left: 0;"><i class="fa-solid fa-paw"></i></div>
-    <div class="paw-track" style="bottom: 55%; left: 50%; animation-delay: 3s; margin-left: 4rem;"><i class="fa-solid fa-paw"></i></div>
-    <div class="paw-track" style="bottom: 70%; left: 65%; animation-delay: 4s; margin-left: 0;"><i class="fa-solid fa-paw"></i></div>
-    <div class="paw-track" style="bottom: 85%; left: 80%; animation-delay: 5s; margin-left: 4rem;"><i class="fa-solid fa-paw"></i></div>
-
-
-    <header>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div class="logo"><i class="fa-solid fa-magnifying-glass"></i> Track Application</div>
-            <nav>
+    <header class="has-mobile-toggle">
+        <div>
+            <a href="/" class="logo"><i class="fa-solid fa-magnifying-glass"></i> Track Application</a>
+            <nav id="trackNav">
                 <ul>
                     <li><a href="/">Home</a></li>
                     <li><a href="/shop.html">Shop</a></li>
+                    <li><a href="/adoption.html">Adoption</a></li>
+                    <li><a href="/track.html" class="active">Track Status</a></li>
+                    <li><a href="/logout" class="btn-login" style="border-color:var(--danger); color:var(--danger);">Logout</a></li>
                 </ul>
             </nav>
+            <div class="header-actions">
+                <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"></button>
+                <button type="button" class="mobile-nav-toggle" aria-label="Toggle Menu"
+                    onclick="document.getElementById('trackNav').classList.toggle('open')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
         </div>
     </header>
 
-    <div class="dashboard-container" style="max-width:800px;">
+    <div class="dashboard-container" style="max-width:860px;">
         <div class="card mb-4">
-            <h2 class="mb-3">Track Your Emergency Status</h2>
+            <h1 class="mb-1" style="font-size:1.55rem; font-weight:800; color:var(--text-primary);">Track Your Emergency Status</h1>
+            <p class="text-muted mb-3">Enter your Application ID, or combine Name + Phone Number for live updates.</p>
             <div class="track-grid">
                 <div class="form-group" style="margin:0;">
                     <label>Application ID</label>
-                    <input type="text" id="trackId" placeholder="e.g. 15">
+                    <input type="text" id="trackId" placeholder="e.g. 15" class="form-control">
                 </div>
                 <div class="form-group" style="margin:0;">
                     <label>Applicant Name</label>
-                    <input type="text" id="trackName" placeholder="Enter name">
+                    <input type="text" id="trackName" placeholder="Enter name" class="form-control">
                 </div>
                 <div class="form-group" style="margin:0;">
                     <label>Phone Number</label>
-                    <input type="text" id="trackPhone" placeholder="Enter phone">
+                    <input type="text" id="trackPhone" placeholder="Enter phone" class="form-control">
                 </div>
-                <button onclick="trackStatus()" class="btn-primary">Track</button>
+                <button type="button" onclick="trackStatus()" class="btn-primary">Track</button>
             </div>
         </div>
 
         <div id="resultArea" style="display:none;">
-            <div class="timeline" id="timeline">
-                <!-- Timeline items will be injected here -->
-            </div>
+            <div class="timeline" id="timeline"></div>
         </div>
     </div>
 
     <script>
         function trackStatus() {
-            const id = document.getElementById('trackId').value;
-            const name = document.getElementById('trackName').value;
-            const phone = document.getElementById('trackPhone').value;
+            const id = document.getElementById('trackId').value.trim();
+            const name = document.getElementById('trackName').value.trim();
+            const phone = document.getElementById('trackPhone').value.trim();
 
             if (!id && (!name || !phone)) {
                 alert('Please enter Application ID OR (Name + Phone Number)');
@@ -176,7 +135,7 @@
             fetch('/api/track', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: id, name: name, phone: phone })
+                body: JSON.stringify({ id, name, phone })
             })
                 .then(res => res.json())
                 .then(data => {
@@ -185,18 +144,13 @@
                         return;
                     }
 
-                    // Success - show timeline
                     renderTimeline(data);
                     document.getElementById('resultArea').style.display = 'block';
 
-                    // Start polling
                     if (window.pollInterval) clearInterval(window.pollInterval);
                     window.pollInterval = setInterval(() => trackStatus(), 10000);
                 })
-                .catch(err => {
-                    alert('Error fetching tracking data');
-                    console.error(err);
-                });
+                .catch(() => alert('Error fetching tracking data'));
         }
 
         function renderTimeline(app) {
@@ -204,9 +158,9 @@
             if (currentStatus === 'Cancelled') {
                 document.getElementById('timeline').innerHTML = `
                     <div class="timeline-item active">
-                        <div class="timeline-dot" style="border-color:#dc2626; background:#dc2626;"></div>
-                        <div class="timeline-content" style="border-left:4px solid #dc2626;">
-                            <h3 style="margin-bottom:0.5rem; color:#dc2626;">Request Cancelled</h3>
+                        <div class="timeline-dot" style="border-color:var(--danger); background:var(--danger);"></div>
+                        <div class="timeline-content" style="border-left:4px solid var(--danger);">
+                            <h3 style="margin-bottom:0.45rem; color:var(--danger);">Request Cancelled</h3>
                             <p class="text-muted">Application #${app.id} was cancelled by the rescue team.</p>
                             ${app.updated ? `<p class="mt-2 text-muted" style="font-size:0.85rem;">Last updated: ${app.updated}</p>` : ''}
                         </div>
@@ -236,7 +190,7 @@
                 activeIndex = 4;
             }
 
-            const html = steps.map((step, index) => {
+            document.getElementById('timeline').innerHTML = steps.map((step, index) => {
                 let className = 'timeline-item';
                 if (index < activeIndex) className += ' completed';
                 if (index === activeIndex) className += ' active';
@@ -245,16 +199,14 @@
                     <div class="${className}">
                         <div class="timeline-dot"></div>
                         <div class="timeline-content">
-                            <h3 style="margin-bottom:0.5rem; color:${index === activeIndex ? 'var(--primary)' : 'inherit'}">${step.label}</h3>
+                            <h3 style="margin-bottom:0.4rem; color:${index === activeIndex ? 'var(--primary)' : 'var(--text-primary)'}">${step.label}</h3>
                             <p class="text-muted">${step.desc}</p>
                             ${index === activeIndex && app.updated ? `<p class="mt-2 text-muted" style="font-size:0.85rem;">Last updated: ${app.updated}</p>` : ''}
-                            ${index === activeIndex ? `<p class="mt-2" style="font-size:0.85rem; font-weight:600; color:var(--primary);">Current Status: ${currentStatus}</p>` : ''}
+                            ${index === activeIndex ? `<p class="mt-1" style="font-size:0.86rem; font-weight:700; color:var(--primary);">Current Status: ${currentStatus}</p>` : ''}
                         </div>
                     </div>
                 `;
             }).join('');
-
-            document.getElementById('timeline').innerHTML = html;
         }
 
         window.addEventListener('DOMContentLoaded', () => {

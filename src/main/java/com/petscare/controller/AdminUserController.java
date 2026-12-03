@@ -79,6 +79,7 @@ public class AdminUserController {
             doc.setWorkingHours(8); // Default
             doc.setAdminId(1); // Default
             doc.setRole("Doctor");
+            doc.setPasswordChanged(false);
 
             employeeRepo.save(doc);
             return ResponseEntity.ok(Map.of("success", true));
@@ -152,6 +153,7 @@ public class AdminUserController {
             rescue.setUsername(payload.get("username"));
             rescue.setPassword(payload.get("password"));
             rescue.setStatus("Available");
+            rescue.setPasswordChanged(false);
 
             rescueRepo.save(rescue);
             return ResponseEntity.ok(Map.of("success", true));
@@ -407,39 +409,5 @@ public class AdminUserController {
         return emergencyRepo.findById(id)
                 .map(app -> ResponseEntity.ok(Map.of("image", app.getImageBase64() != null ? app.getImageBase64() : "")))
                 .orElseGet(() -> ResponseEntity.ok(Map.of("image", "")));
-    }
-
-    @PostMapping("/modify_password")
-    public ResponseEntity<?> modifyUserPassword(@RequestBody Map<String, String> payload) {
-        try {
-            String role = payload.getOrDefault("role", "").trim().toLowerCase();
-            Integer id = Integer.parseInt(payload.get("id"));
-            String newPassword = payload.getOrDefault("newPassword", "");
-
-            if (newPassword.length() < 4) {
-                return ResponseEntity.ok(Map.of("success", false, "message", "Password must be at least 4 characters."));
-            }
-
-            if ("doctor".equals(role) || "employee".equals(role)) {
-                var docOpt = employeeRepo.findById(id);
-                if (docOpt.isPresent()) {
-                    Employee doc = docOpt.get();
-                    doc.setPassword(newPassword);
-                    employeeRepo.save(doc);
-                    return ResponseEntity.ok(Map.of("success", true, "message", "Doctor password updated."));
-                }
-            } else if ("rescue".equals(role)) {
-                var rOpt = rescueRepo.findById(id);
-                if (rOpt.isPresent()) {
-                    RescueTeam r = rOpt.get();
-                    r.setPassword(newPassword);
-                    rescueRepo.save(r);
-                    return ResponseEntity.ok(Map.of("success", true, "message", "Rescue member password updated."));
-                }
-            }
-            return ResponseEntity.ok(Map.of("success", false, "message", "User not found."));
-        } catch (Exception e) {
-            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
-        }
     }
 }

@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rescue Dashboard - Pets Care</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2026120401">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -22,16 +22,15 @@
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="logo"><i class="fa-solid fa-truck-medical"></i> Rescue Team</div>
+                <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"
+                    style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); color:#fff; padding:0.4rem 0.6rem;"></button>
             </div>
             <nav class="sidebar-nav">
-                <button class="nav-item active" onclick="showSection('active')"><i
-                        class="fa-solid fa-house-medical-circle-exclamation"></i> Active Missions</button>
-                <button class="nav-item" onclick="showSection('history')"><i class="fa-solid fa-clock-rotate-left"></i>
-                    Mission History</button>
+                <button class="nav-item active" onclick="showSection('active')"><i class="fa-solid fa-house-medical-circle-exclamation"></i> Active Missions</button>
+                <button class="nav-item" onclick="showSection('history')"><i class="fa-solid fa-clock-rotate-left"></i> Mission History</button>
                 <div style="flex:1"></div>
-                <button class="nav-item" onclick="openChangePasswordModal(false)"><i class="fa-solid fa-key"></i> Change Password</button>
-                <a href="/logout" class="nav-item" style="color: var(--danger);"><i
-                        class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                <button id="sidebarChangePassBtn" class="nav-item" onclick="openChangePasswordModal(false)"><i class="fa-solid fa-key"></i> Change Password</button>
+                <a href="/logout" class="nav-item" style="color: #fda4af;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
             </nav>
         </aside>
 
@@ -41,22 +40,18 @@
             <div id="active" class="section active">
                 <div class="header-bar">
                     <h1 class="page-title">Active Rescue Missions</h1>
-                    <button onclick="loadMissions()" class="btn-login"><i class="fa-solid fa-rotate-right"></i>
-                        Refresh</button>
+                    <button type="button" onclick="loadMissions()" class="btn-outline-muted"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
                 </div>
-                <div class="services" id="activeGrid" style="padding:0;">
-                    <!-- Missions go here -->
-                </div>
+                <div class="services" id="activeGrid" style="padding:0;"></div>
             </div>
 
             <!-- History -->
             <div id="history" class="section" style="display:none;">
                 <div class="header-bar">
                     <h1 class="page-title">Mission History</h1>
+                    <button type="button" onclick="loadMissions()" class="btn-outline-muted"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
                 </div>
-                <div class="services" id="historyGrid" style="padding:0;">
-                    <!-- History goes here -->
-                </div>
+                <div class="services" id="historyGrid" style="padding:0;"></div>
             </div>
         </main>
     </div>
@@ -71,20 +66,33 @@
             return null;
         }
 
+        function lockPasswordButton() {
+            const btn = document.getElementById('sidebarChangePassBtn');
+            if (!btn) return;
+            btn.disabled = true;
+            btn.title = 'Password change already used once';
+            btn.innerHTML = '<i class="fa-solid fa-lock"></i> Password Changed';
+        }
+
+        window.addEventListener('petscare:passwordChanged', lockPasswordButton);
+
         async function initRescue() {
             currentRescueId = getCookie('rescueId');
-            if (!currentRescueId) {
-                try {
-                    const meRes = await fetch('/api/auth/me');
-                    const me = await meRes.json();
-                    if (me.authenticated && me.userId) {
+            try {
+                const meRes = await fetch('/api/auth/me');
+                const me = await meRes.json();
+                if (me.authenticated) {
+                    if (me.userId) {
                         currentRescueId = String(me.userId);
                         document.cookie = `rescueId=${currentRescueId}; path=/`;
-                        if (me.username) document.cookie = `user=${me.username}; path=/`;
                     }
-                } catch (err) {
-                    console.warn('Could not sync session:', err);
+                    if (me.username) document.cookie = `user=${me.username}; path=/`;
+                    if (me.passwordChanged) {
+                        lockPasswordButton();
+                    }
                 }
+            } catch (err) {
+                console.warn('Could not sync session:', err);
             }
             loadMissions();
             setInterval(loadMissions, 30000);
@@ -120,18 +128,18 @@
                         activeGrid.innerHTML = active.map(m => `
                             <div class="card">
                                 ${m.image ? `<img src="${m.image}" alt="Emergency pet photo" style="width:100%; height:190px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.85rem;">` : ''}
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
                                     <span class="badge badge-danger">URGENT #${m.id}</span>
                                     <span class="badge badge-warning">${m.status}</span>
                                 </div>
                                 <h3>${m.category} Emergency</h3>
-                                ${m.applicant ? `<p class="mb-1"><i class="fa-solid fa-user"></i> ${m.applicant}</p>` : ''}
-                                <p class="mb-1"><i class="fa-solid fa-location-dot"></i> ${m.area} - ${m.location}</p>
-                                <p class="mb-1"><i class="fa-solid fa-phone"></i> <a href="tel:${m.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${m.phone}</a></p>
-                                <p class="mb-2 p-2" style="background:var(--bg-light); border-radius:0.5rem;">${m.desc}</p>
+                                ${m.applicant ? `<p class="mb-1"><i class="fa-solid fa-user" style="color:var(--primary);"></i> ${m.applicant}</p>` : ''}
+                                <p class="mb-1"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${m.area} - ${m.location}</p>
+                                <p class="mb-1"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> <a href="tel:${m.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${m.phone}</a></p>
+                                <p class="mb-2 p-2" style="background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.6rem;">${m.desc}</p>
                                 <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                                    <button onclick="completeRescue(${m.id}, this)" class="btn-primary" style="flex:1; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark as Rescued</button>
-                                    <button onclick="cancelRescue(${m.id}, this)" class="btn-primary" style="background:#dc2626;"><i class="fa-solid fa-xmark"></i> Cancel Request</button>
+                                    <button type="button" onclick="completeRescue(${m.id}, this)" class="btn-primary" style="flex:1; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark as Rescued</button>
+                                    <button type="button" onclick="cancelRescue(${m.id}, this)" class="btn-primary" style="background:var(--danger);"><i class="fa-solid fa-xmark"></i> Cancel Request</button>
                                 </div>
                             </div>
                         `).join('');
@@ -141,22 +149,22 @@
                         historyGrid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">No mission history.</p></div>';
                     } else {
                         historyGrid.innerHTML = history.map(m => `
-                            <div class="card" style="opacity:0.9;">
+                            <div class="card" style="opacity:0.95;">
                                 ${m.image ? `<img src="${m.image}" alt="Emergency pet photo" style="width:100%; height:160px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.75rem;">` : ''}
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
                                     <h3 style="margin:0;">${m.category} #${m.id}</h3>
                                     <span class="badge ${m.status === 'Cancelled' ? 'badge-danger' : 'badge-success'}">${m.status}</span>
                                 </div>
-                                <p class="mb-1"><i class="fa-solid fa-location-dot"></i> ${m.area} - ${m.location}</p>
+                                <p class="mb-1"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${m.area} - ${m.location}</p>
                                 <p class="text-muted" style="font-size:0.9rem;">${m.desc}</p>
-                                ${m.doctorName ? `<p style="font-size:0.85rem; margin-top:6px; color:#0c5460;"><strong>Doctor:</strong> ${m.doctorName}</p>` : ''}
+                                ${m.doctorName ? `<p style="font-size:0.86rem; margin-top:0.5rem; color:var(--primary); font-weight:600;">Doctor: ${m.doctorName}</p>` : ''}
                             </div>
                         `).join('');
                     }
                 })
                 .catch(err => {
                     console.error('Failed to load missions:', err);
-                    document.getElementById('activeGrid').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--danger);">Could not load missions. Please refresh or log in again.</p></div>';
+                    document.getElementById('activeGrid').innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p style="color:var(--danger);">Could not load missions. Please refresh.</p></div>';
                 });
         }
 

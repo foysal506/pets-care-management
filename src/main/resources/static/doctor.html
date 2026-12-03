@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Doctor Portal - Pets Care</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2026120401">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -15,38 +15,15 @@
     <script src="/js/pwa.js" defer></script>
     <script src="/js/auth.js" defer></script>
     <style>
-        .filter-bar {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            background: white;
-            padding: 1rem;
-            border-radius: 0.5rem;
-            box-shadow: var(--shadow);
-            align-items: center;
-        }
-
         .status-badge {
-            padding: 0.25rem 0.75rem;
+            padding: 0.25rem 0.72rem;
             border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
+            font-size: 0.78rem;
+            font-weight: 700;
         }
-
-        .status-pending {
-            background: #fef3c7;
-            color: #d97706;
-        }
-
-        .status-rescue {
-            background: #fee2e2;
-            color: #dc2626;
-        }
-
-        .status-rescued {
-            background: #dbeafe;
-            color: #1e40af;
-        }
+        .status-pending { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+        .status-rescue { background: rgba(225, 29, 72, 0.16); color: var(--danger); }
+        .status-rescued { background: rgba(37, 99, 235, 0.14); color: var(--primary); }
     </style>
 </head>
 
@@ -56,16 +33,15 @@
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="logo"><i class="fa-solid fa-user-doctor"></i> Doctor Portal</div>
+                <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"
+                    style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.2); color:#fff; padding:0.4rem 0.6rem;"></button>
             </div>
             <nav class="sidebar-nav">
-                <button class="nav-item active" onclick="showSection('available')"><i
-                        class="fa-solid fa-house-medical-circle-exclamation"></i> Available Cases</button>
-                <button class="nav-item" onclick="showSection('patients')"><i class="fa-solid fa-heart-pulse"></i> My
-                    Patients</button>
+                <button class="nav-item active" onclick="showSection('available')"><i class="fa-solid fa-house-medical-circle-exclamation"></i> Available Cases</button>
+                <button class="nav-item" onclick="showSection('patients')"><i class="fa-solid fa-heart-pulse"></i> My Patients</button>
                 <div style="flex:1"></div>
-                <button class="nav-item" onclick="openChangePasswordModal(false)"><i class="fa-solid fa-key"></i> Change Password</button>
-                <a href="/logout" class="nav-item" style="color: var(--danger);"><i
-                        class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                <button id="sidebarChangePassBtn" class="nav-item" onclick="openChangePasswordModal(false)"><i class="fa-solid fa-key"></i> Change Password</button>
+                <a href="/logout" class="nav-item" style="color: #fda4af;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
             </nav>
         </aside>
 
@@ -75,16 +51,15 @@
             <div id="available" class="section active">
                 <div class="header-bar">
                     <h1 class="page-title">Emergency Cases</h1>
-                    <div class="user-info">
-                        <span id="docName">Doctor</span> | <span id="docSpecialty"
-                            class="badge badge-info">General</span>
+                    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                        <span id="docName" style="font-weight:700; color:var(--text-primary);">Doctor</span>
+                        <span id="docSpecialty" class="badge badge-info">General</span>
                     </div>
                 </div>
 
                 <div class="filter-bar">
-                    <label><strong>Filter Cases:</strong></label>
-                    <select id="caseFilter" onchange="filterCases()"
-                        style="padding:0.5rem; border-radius:0.25rem; border:1px solid #ddd;">
+                    <label style="font-weight:700; color:var(--text-secondary);">Filter Cases:</label>
+                    <select id="caseFilter" onchange="filterCases()" class="form-control" style="max-width:250px;">
                         <option value="all" selected>Show All Cases</option>
                         <option value="Awaiting Doctor">Awaiting Doctor (Rescued)</option>
                         <option value="Under Treatment">Under Treatment</option>
@@ -93,13 +68,11 @@
                         <option value="Bird">Birds Only</option>
                         <option value="Other">Other Animals</option>
                     </select>
-                    <button onclick="loadCases()" class="btn-login"><i class="fa-solid fa-rotate-right"></i> Refresh
-                        List</button>
+                    <button type="button" onclick="loadCases()" class="btn-outline-muted"><i class="fa-solid fa-rotate-right"></i> Refresh List</button>
                 </div>
 
                 <div class="services" id="casesGrid" style="padding:0;">
-                    <!-- Cases go here -->
-                    <div class="text-center p-5">Loading cases...</div>
+                    <div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">Loading cases...</p></div>
                 </div>
             </div>
 
@@ -107,12 +80,9 @@
             <div id="patients" class="section" style="display:none;">
                 <div class="header-bar">
                     <h1 class="page-title">My Patients</h1>
-                    <button onclick="loadPatients()" class="btn-login"><i class="fa-solid fa-rotate-right"></i>
-                        Refresh</button>
+                    <button type="button" onclick="loadPatients()" class="btn-outline-muted"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
                 </div>
-                <div class="services" id="patientsGrid" style="padding:0;">
-                    <!-- Patients go here -->
-                </div>
+                <div class="services" id="patientsGrid" style="padding:0;"></div>
             </div>
         </main>
     </div>
@@ -125,7 +95,7 @@
             <input type="hidden" id="modalTreatmentId">
             <div class="form-group">
                 <label>Select Medicine</label>
-                <select id="medicineSelect">
+                <select id="medicineSelect" class="form-control">
                     <option value="Painkiller">Painkiller</option>
                     <option value="Antibiotics">Antibiotics</option>
                     <option value="Bandage">Bandage</option>
@@ -135,9 +105,9 @@
             </div>
             <div class="form-group">
                 <label>Dosage / Instructions</label>
-                <textarea id="medicineNotes" rows="3" placeholder="e.g. Twice daily after food"></textarea>
+                <textarea id="medicineNotes" rows="3" placeholder="e.g. Twice daily after food" class="form-control"></textarea>
             </div>
-            <button onclick="submitMedicine()" class="btn-submit" style="width:100%">Confirm Prescription</button>
+            <button type="button" onclick="submitMedicine()" class="btn-submit" style="width:100%">Confirm Prescription</button>
         </div>
     </div>
 
@@ -153,27 +123,44 @@
         let username = getCookie('user');
         let allCases = [];
 
+        function lockPasswordButton() {
+            const btn = document.getElementById('sidebarChangePassBtn');
+            if (!btn) return;
+            btn.disabled = true;
+            btn.title = 'Password change already used once';
+            btn.innerHTML = '<i class="fa-solid fa-lock"></i> Password Changed';
+        }
+
+        window.addEventListener('petscare:passwordChanged', lockPasswordButton);
+
         function updateDoctorHeader() {
             document.getElementById('docName').textContent = username || 'Doctor';
             document.getElementById('docSpecialty').textContent = specialty || 'General';
         }
 
         async function initDoctor() {
-            if (!doctorId || doctorId === 'undefined') {
-                try {
-                    const meRes = await fetch('/api/auth/me');
-                    const me = await meRes.json();
-                    if (me.authenticated && me.userId) {
+            try {
+                const meRes = await fetch('/api/auth/me');
+                const me = await meRes.json();
+                if (me.authenticated) {
+                    if (me.userId) {
                         doctorId = String(me.userId);
-                        specialty = me.specialty || 'General';
-                        username = me.username || username;
                         document.cookie = `doctorId=${doctorId}; path=/`;
-                        document.cookie = `specialty=${specialty}; path=/`;
-                        if (username) document.cookie = `user=${username}; path=/`;
                     }
-                } catch (err) {
-                    console.warn('Session sync warning:', err);
+                    if (me.specialty) {
+                        specialty = me.specialty;
+                        document.cookie = `specialty=${specialty}; path=/`;
+                    }
+                    if (me.username) {
+                        username = me.username;
+                        document.cookie = `user=${username}; path=/`;
+                    }
+                    if (me.passwordChanged) {
+                        lockPasswordButton();
+                    }
                 }
+            } catch (err) {
+                console.warn('Session sync warning:', err);
             }
             updateDoctorHeader();
             loadCases();
@@ -220,13 +207,11 @@
         function filterCases() {
             const filter = document.getElementById('caseFilter').value;
             let filtered = allCases;
-
             if (filter === 'Awaiting Doctor' || filter === 'Under Treatment') {
                 filtered = allCases.filter(c => c.status === filter);
             } else if (filter !== 'all') {
                 filtered = allCases.filter(c => c.category === filter);
             }
-
             renderCases(filtered);
         }
 
@@ -244,17 +229,17 @@
 
                 return `
                 <div class="card">
-                    ${c.image ? `<img src="${c.image}" alt="Animal photo" style="width:100%; height:200px; object-fit:cover; border-radius:0.5rem; margin-bottom:1rem;">` : ''}
-                    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; align-items:center; gap:0.5rem;">
+                    ${c.image ? `<img src="${c.image}" alt="Animal photo" style="width:100%; height:190px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.9rem;">` : ''}
+                    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                         <span class="status-badge ${statusClass}">${c.status}</span>
                         <span class="badge badge-info">${c.category} #${c.id}</span>
                     </div>
                     <h3>${c.applicant}</h3>
-                    <p class="mb-1"><i class="fa-solid fa-phone"></i> <a href="tel:${c.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${c.phone}</a></p>
-                    <p class="mb-1"><i class="fa-solid fa-location-dot"></i> ${c.area} - ${c.location}</p>
-                    <p class="mb-2 p-2" style="background:var(--bg-light); border-radius:0.5rem;">${c.desc}</p>
+                    <p class="mb-1"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> <a href="tel:${c.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${c.phone}</a></p>
+                    <p class="mb-1"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${c.area} - ${c.location}</p>
+                    <p class="mb-2 p-2" style="background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.6rem;">${c.desc}</p>
                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                        <button onclick="assignToMe(${c.id})" class="btn-primary" style="flex:1"><i class="fa-solid fa-stethoscope"></i> Start Treatment</button>
+                        <button type="button" onclick="assignToMe(${c.id})" class="btn-primary" style="flex:1"><i class="fa-solid fa-stethoscope"></i> Start Treatment</button>
                     </div>
                 </div>
             `}).join('');
@@ -277,27 +262,27 @@
                         const isDone = p.status === 'Completed' || p.status === 'Rejected';
                         return `
                         <div class="card">
-                            ${p.image ? `<img src="${p.image}" alt="Patient photo" style="width:100%; height:200px; object-fit:cover; border-radius:0.5rem; margin-bottom:1rem;">` : ''}
+                            ${p.image ? `<img src="${p.image}" alt="Patient photo" style="width:100%; height:190px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.9rem;">` : ''}
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
                                 <h3 style="margin:0;">${p.applicant}'s ${p.category}</h3>
                                 <span class="badge ${isDone ? 'badge-success' : 'badge-info'}">${p.status}</span>
                             </div>
-                            <p class="mb-1"><i class="fa-solid fa-phone"></i> <a href="tel:${p.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${p.phone}</a></p>
-                            <p class="mb-2"><i class="fa-solid fa-location-dot"></i> ${p.area} - ${p.location}</p>
-                            
+                            <p class="mb-1"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> <a href="tel:${p.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${p.phone}</a></p>
+                            <p class="mb-2"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${p.area} - ${p.location}</p>
+
                             <div class="form-group">
                                 <label>Treatment Notes</label>
-                                <textarea id="notes-${p.treatmentId}" rows="3" placeholder="Add clinical notes..." ${isDone ? 'readonly' : ''}>${p.notes || ''}</textarea>
-                                ${!isDone ? `<button onclick="saveNotes(${p.treatmentId})" class="btn-login" style="margin-top:0.5rem; font-size:0.85rem; padding:0.45rem 0.85rem;">Save Notes</button>` : ''}
+                                <textarea id="notes-${p.treatmentId}" rows="3" placeholder="Add clinical notes..." class="form-control" ${isDone ? 'readonly' : ''}>${p.notes || ''}</textarea>
+                                ${!isDone ? `<button type="button" onclick="saveNotes(${p.treatmentId})" class="btn-outline-muted" style="margin-top:0.5rem; font-size:0.84rem; padding:0.4rem 0.85rem;">Save Notes</button>` : ''}
                             </div>
 
-                            ${p.medicine ? `<p class="mb-2 p-2" style="background:#dbeafe; color:#1e40af; border-radius:0.5rem;"><strong><i class="fa-solid fa-pills"></i> Prescribed:</strong> ${p.medicine}</p>` : ''}
+                            ${p.medicine ? `<p class="mb-2 p-2" style="background:rgba(37,99,235,0.12); color:var(--primary); border:1px solid rgba(37,99,235,0.25); border-radius:0.6rem;"><strong><i class="fa-solid fa-pills"></i> Prescribed:</strong> ${p.medicine}</p>` : ''}
 
                             ${isDone
-                                ? `<div class="badge badge-success" style="width:100%; text-align:center; padding:0.65rem;">Recovered & Completed ✅</div>`
+                                ? `<div class="badge badge-success" style="width:100%; text-align:center; padding:0.65rem;">Recovered &amp; Completed</div>`
                                 : `<div style="display:flex; gap:0.5rem; margin-top:1rem; flex-wrap:wrap;">
-                                    <button onclick="openMedicineModal(${p.treatmentId})" class="btn-login" style="flex:1"><i class="fa-solid fa-prescription-bottle-medical"></i> Prescribe</button>
-                                    <button onclick="markHealthy(${p.treatmentId})" class="btn-primary" style="flex:1; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark Healthy</button>
+                                    <button type="button" onclick="openMedicineModal(${p.treatmentId})" class="btn-outline-muted" style="flex:1"><i class="fa-solid fa-prescription-bottle-medical"></i> Prescribe</button>
+                                    <button type="button" onclick="markHealthy(${p.treatmentId})" class="btn-primary" style="flex:1; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark Healthy</button>
                                    </div>`
                             }
                         </div>
@@ -323,10 +308,7 @@
                         alert('Error: ' + (data.message || 'Failed to assign case'));
                     }
                 })
-                .catch(err => {
-                    console.error('Error assigning case:', err);
-                    alert('Error assigning case: ' + err.message);
-                });
+                .catch(err => alert('Error assigning case: ' + err.message));
         }
 
         function saveNotes(treatmentId) {
@@ -334,19 +316,16 @@
             fetch('/api/doctor/save_notes', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ treatmentId: treatmentId.toString(), notes: notes })
+                body: JSON.stringify({ treatmentId: treatmentId.toString(), notes })
             })
                 .then(res => res.json())
-                .then(data => {
-                    if (data.success) alert('Notes saved!');
-                });
+                .then(data => { if (data.success) alert('Notes saved!'); });
         }
 
         function submitMedicine() {
             const treatmentId = document.getElementById('modalTreatmentId').value;
             const medicine = document.getElementById('medicineSelect').value;
             const notes = document.getElementById('medicineNotes').value;
-
             fetch('/api/treatment/assign_medicine', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

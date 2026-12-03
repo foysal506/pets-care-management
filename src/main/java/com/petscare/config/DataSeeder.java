@@ -36,7 +36,7 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         try {
-            ensureEmergencyCustomerColumn();
+            ensureSchemaColumns();
             Integer adminId = seedAdmin();
             seedEmployees(adminId);
             seedRescueTeam();
@@ -49,17 +49,41 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 
-    private void ensureEmergencyCustomerColumn() {
+    private void ensureSchemaColumns() {
+        ensureColumn("EmergencyApplication", "CustomerID", "INT NULL");
+        ensureColumn("Employee", "PasswordChanged", "TINYINT(1) DEFAULT 0");
+        ensureColumn("RescueTeam", "PasswordChanged", "TINYINT(1) DEFAULT 0");
+        renameColumnIfPresent("PaymentConfig", "ConfigID", "id", "INT AUTO_INCREMENT");
+    }
+
+    private boolean hasColumn(String table, String column) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND LOWER(TABLE_NAME) = ? AND LOWER(COLUMN_NAME) = ?",
+                Integer.class,
+                table.toLowerCase(),
+                column.toLowerCase());
+        return count != null && count > 0;
+    }
+
+    private void renameColumnIfPresent(String table, String oldCol, String newCol, String colType) {
         try {
-            Integer count = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND LOWER(TABLE_NAME) = 'emergencyapplication' AND LOWER(COLUMN_NAME) = 'customerid'",
-                    Integer.class);
-            if (count != null && count == 0) {
-                jdbcTemplate.execute("ALTER TABLE EmergencyApplication ADD COLUMN CustomerID INT NULL");
-                System.out.println("Added CustomerID column to EmergencyApplication");
+            if (hasColumn(table, oldCol) && !hasColumn(table, newCol)) {
+                jdbcTemplate.execute("ALTER TABLE " + table + " CHANGE COLUMN " + oldCol + " " + newCol + " " + colType);
+                System.out.println("Renamed " + table + "." + oldCol + " to " + newCol);
             }
         } catch (Exception e) {
-            System.err.println("Schema check warn: " + e.getMessage());
+            System.err.println("Schema rename warn (" + table + "." + oldCol + "): " + e.getMessage());
+        }
+    }
+
+    private void ensureColumn(String table, String column, String columnDef) {
+        try {
+            if (!hasColumn(table, column)) {
+                jdbcTemplate.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + columnDef);
+                System.out.println("Added " + column + " column to " + table);
+            }
+        } catch (Exception e) {
+            System.err.println("Schema check warn (" + table + "." + column + "): " + e.getMessage());
         }
     }
 

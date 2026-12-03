@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pets Care Hospital - Professional Care</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Pets Care Hospital - Emergency Rescue &amp; Veterinary Care</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=2026120203">
+    <link rel="stylesheet" href="style.css?v=2026120401">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,65 +20,146 @@
 </head>
 
 <body>
-    <header>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div class="logo">
-                <i class="fa-solid fa-hospital"></i> Pets Care Hospital
-                <div id="liveClock" style="font-size: 0.8rem; font-weight: 500; color: #cbd5e1; margin-top: 2px;"></div>
-            </div>
-            <nav>
+    <header class="has-mobile-toggle">
+        <div>
+            <a href="/" class="logo">
+                <i class="fa-solid fa-hospital"></i>
+                <span class="logo-meta">
+                    <span>Pets Care Hospital</span>
+                    <span id="liveClock"></span>
+                </span>
+            </a>
+
+            <nav id="mainNav">
                 <ul>
-                    <li><a href="/">Home</a></li>
+                    <li><a href="/" class="active">Home</a></li>
                     <li><a href="/aboutus.html">About Us</a></li>
                     <li><a href="/shop.html">Shop</a></li>
                     <li><a href="/adoption.html">Adoption</a></li>
                     <li><a href="/track.html">Track Status</a></li>
-                    <li><button onclick="openDonate()" class="btn-primary"
-                            style="background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%); border-radius: 999px; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.4); padding: 0.65rem 1.5rem; margin-right:10px; border:none;"><i class="fa-solid fa-heart fa-beat"></i>
-                            Donate</button></li>
-                    <li><a href="/client.html" id="navPortalLink" class="btn-login" style="display:none; margin-right:8px;">Portal</a></li>
-                    <li><button type="button" onclick="openChangePasswordModal(window.needsPassSetup || false)" class="btn-login" style="border-color:#64748b; color:#334155; margin-right:8px;"><i class="fa-solid fa-key"></i> Change Password</button></li>
-                    <li><a href="/logout" class="btn-login" style="border-color:#ef4444; color:#ef4444;">Logout</a></li>
+                    <li>
+                        <button type="button" onclick="openDonate()" class="btn-donate-nav">
+                            <i class="fa-solid fa-heart"></i> Donate
+                        </button>
+                    </li>
+                    <li>
+                        <a href="/admin.html" id="navPortalLink" class="btn-login" style="display:none;">Portal</a>
+                    </li>
+                    <li>
+                        <button type="button" onclick="openChangePasswordModal(window.needsPassSetup || false)" class="btn-outline-muted">
+                            <i class="fa-solid fa-key"></i> Password
+                        </button>
+                    </li>
+                    <li>
+                        <a href="/logout" class="btn-login" style="border-color:var(--danger); color:var(--danger);">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </a>
+                    </li>
                 </ul>
             </nav>
+
+            <div class="header-actions">
+                <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"></button>
+                <button type="button" class="mobile-nav-toggle" aria-label="Toggle Menu"
+                    onclick="document.getElementById('mainNav').classList.toggle('open')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
         </div>
     </header>
 
     <section class="hero">
-        <!-- Theme Effects -->
-        <div class="floating-pet" style="top: 15%; left: 10%; animation-delay: 0s;"><i class="fa-solid fa-paw"></i></div>
-        <div class="floating-pet" style="top: 65%; left: 85%; animation-delay: 2.5s;"><i class="fa-solid fa-bone"></i></div>
-        <div class="floating-pet" style="top: 70%; left: 15%; animation-delay: 4s; font-size: 3rem;"><i class="fa-solid fa-heart"></i></div>
-        <div class="floating-pet" style="top: 25%; left: 80%; animation-delay: 1.5s; font-size: 4rem;"><i class="fa-solid fa-cat"></i></div>
-        <div class="floating-pet" style="top: 50%; left: 5%; animation-delay: 3s; font-size: 2.5rem;"><i class="fa-solid fa-dog"></i></div>
+        <div class="hero-grid">
+            <div class="hero-copy">
+                <div class="hero-badge">
+                    <i class="fa-solid fa-shield-cat"></i> 24/7 Veterinary &amp; Rescue Network
+                </div>
+                <h1>Compassionate Emergency Rescue &amp; <span>Modern Vet Care</span></h1>
+                <p>Report an injured or distressed animal in seconds. Our nearby Rescue Unit responds first, followed seamlessly by certified veterinary care, pharmacy supplies, and safe pet adoption.</p>
 
-        <div class="hero-badge">
-            <i class="fa-solid fa-shield-cat"></i> Trusted Veterinary Excellence
-        </div>
-        <h1>Professional Care for Your Pets</h1>
-        <p>Providing 24/7 emergency rescue, expert medical treatment, and a premium selection of pet supplies.</p>
-        <div class="hero-actions">
-            <a href="#emergency" class="btn-hero btn-danger">
-                <i class="fa-solid fa-truck-medical"></i> Emergency Rescue
-            </a>
-            <a href="/track.html" class="btn-hero btn-light">
-                <i class="fa-solid fa-magnifying-glass"></i> Track Application
-            </a>
+                <div class="hero-actions">
+                    <a href="#emergency" class="btn-hero btn-danger">
+                        <i class="fa-solid fa-truck-medical"></i> Request Emergency Rescue
+                    </a>
+                    <a href="/track.html" class="btn-hero btn-light">
+                        <i class="fa-solid fa-magnifying-glass"></i> Track Application
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat-item">
+                        <strong>24/7</strong>
+                        <span>Rapid Rescue Units</span>
+                    </div>
+                    <div class="hero-stat-item">
+                        <strong>5 Districts</strong>
+                        <span>Active Coverage</span>
+                    </div>
+                    <div class="hero-stat-item">
+                        <strong>50+ Vets</strong>
+                        <span>On-Call Specialists</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-media">
+                <div class="hero-photo-frame">
+                    <img src="/images/hero-pets.jpg" alt="Healthy rescued pets cared for by our hospital team">
+                    <div class="hero-floating-chip">
+                        <div style="display:flex; align-items:center; gap:0.65rem;">
+                            <span class="dot"></span>
+                            <span><strong>Live Dispatch Ready</strong> · Rescue Team first, then Vet Care</span>
+                        </div>
+                        <span class="badge badge-info">Active</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <div class="dashboard-container">
-        <!-- Emergency Form -->
-        <div id="emergency" class="card emergency-card">
-            <div style="text-align:center; color:var(--danger); font-size:2.5rem; margin-bottom:0.5rem;">
-                <i class="fa-solid fa-truck-medical fa-bounce"></i>
+    <section class="workflow-strip" aria-label="How rescue works">
+        <div class="workflow-grid">
+            <div class="workflow-step-card">
+                <div class="workflow-step-num" style="background:rgba(225,29,72,0.12); color:var(--danger);">01</div>
+                <div>
+                    <h4>Submit Emergency Alert</h4>
+                    <p>Share location, pet type, and an optional compressed photo in one quick form.</p>
+                </div>
             </div>
-            <h2 class="text-center mb-4" style="font-weight: 800; color: #1e293b;">Emergency Rescue Request</h2>
+            <div class="workflow-step-card">
+                <div class="workflow-step-num" style="background:rgba(245,158,11,0.16); color:var(--warning);">02</div>
+                <div>
+                    <h4>Rescue Unit Dispatched</h4>
+                    <p>Closest area rescue unit receives your case immediately and brings the animal in safely.</p>
+                </div>
+            </div>
+            <div class="workflow-step-card">
+                <div class="workflow-step-num" style="background:rgba(16,185,129,0.14); color:var(--success);">03</div>
+                <div>
+                    <h4>Doctor Treatment &amp; Rehab</h4>
+                    <p>Once rescued, a veterinary doctor treats the pet until full recovery or adoption.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="dashboard-container">
+        <div id="emergency" class="card emergency-card">
+            <div class="emergency-header">
+                <div class="emergency-icon-pill">
+                    <i class="fa-solid fa-truck-medical"></i>
+                </div>
+                <div>
+                    <h2 style="font-weight:800; color:var(--text-primary); margin-bottom:0.15rem; font-size:1.45rem;">Emergency Rescue Request</h2>
+                    <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">Dispatches immediately to the rescue team assigned to your district</p>
+                </div>
+            </div>
+
             <form id="emergencyForm" onsubmit="submitEmergency(event)">
                 <div class="form-row-2">
                     <div class="form-group">
                         <label>Applicant Name</label>
-                        <input type="text" name="applicantName" required placeholder="Your Name" class="form-control">
+                        <input type="text" name="applicantName" required placeholder="Your full name" class="form-control">
                     </div>
                     <div class="form-group">
                         <label>Phone Number</label>
@@ -110,179 +191,164 @@
 
                 <div class="form-group">
                     <label>Specific Location</label>
-                    <input type="text" name="location" required placeholder="House, Road, Area details" class="form-control">
+                    <input type="text" name="location" required placeholder="House, Road, Landmark details" class="form-control">
                 </div>
 
                 <div class="form-group">
                     <label>Problem Description</label>
-                    <textarea name="description" rows="3" required placeholder="Describe the emergency..." class="form-control"></textarea>
+                    <textarea name="description" rows="3" required placeholder="Describe injuries, symptoms, or situation..." class="form-control"></textarea>
                 </div>
 
                 <div class="form-group">
                     <label>Upload Photo (Optional)</label>
                     <input type="file" id="animalCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelected(this)">
                     <input type="file" id="animalPhoto" accept="image/*" style="display:none;" onchange="handlePhotoSelected(this)">
-                    <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
-                        <button type="button" onclick="document.getElementById('animalCamera').click()" class="btn-login" style="flex:1; min-width:140px; padding:0.65rem 1rem; border-radius:0.75rem; font-size:0.95rem;">
+                    <div class="photo-upload-actions">
+                        <button type="button" onclick="document.getElementById('animalCamera').click()" class="btn-login" style="flex:1; min-width:140px; border-radius:0.75rem; font-size:0.9rem;">
                             <i class="fa-solid fa-camera"></i> Take Photo
                         </button>
-                        <button type="button" onclick="document.getElementById('animalPhoto').click()" class="btn-login" style="flex:1; min-width:140px; padding:0.65rem 1rem; border-radius:0.75rem; font-size:0.95rem; border-color:#64748b; color:#334155;">
+                        <button type="button" onclick="document.getElementById('animalPhoto').click()" class="btn-outline-muted" style="flex:1; min-width:140px; border-radius:0.75rem; font-size:0.9rem;">
                             <i class="fa-solid fa-images"></i> Choose Photo
                         </button>
                     </div>
-                    <div id="photoPreviewBox" style="display:none; margin-top:0.75rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:0.75rem; padding:0.75rem; align-items:center; gap:0.75rem;">
+                    <div id="photoPreviewBox" style="display:none; margin-top:0.75rem; background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.75rem; padding:0.75rem; align-items:center; gap:0.75rem;">
                         <img id="photoPreviewImg" src="" alt="Selected photo" style="width:72px; height:72px; object-fit:cover; border-radius:0.5rem; flex-shrink:0;">
                         <div style="flex:1; min-width:0;">
-                            <div id="photoStatusText" style="font-size:0.85rem; color:#0f172a; font-weight:600;">Photo ready</div>
-                            <button type="button" onclick="clearSelectedPhoto()" style="margin-top:0.35rem; background:#fee2e2; color:#b91c1c; border:none; border-radius:0.4rem; padding:0.25rem 0.6rem; font-size:0.8rem; font-weight:600; cursor:pointer;">
+                            <div id="photoStatusText" style="font-size:0.85rem; color:var(--text-primary); font-weight:600;">Photo ready</div>
+                            <button type="button" onclick="clearSelectedPhoto()" style="margin-top:0.35rem; background:rgba(225,29,72,0.14); color:var(--danger); border:none; border-radius:0.4rem; padding:0.28rem 0.65rem; font-size:0.8rem; font-weight:600; cursor:pointer;">
                                 <i class="fa-solid fa-trash"></i> Remove
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-danger-submit"><i class="fa-solid fa-truck-medical"></i> Submit Emergency
-                    Request</button>
+                <button type="submit" class="btn-danger-submit">
+                    <i class="fa-solid fa-truck-medical"></i> Submit Emergency Request
+                </button>
             </form>
         </div>
 
-        <!-- Services -->
-        <div class="services-band">
-            <h2 class="section-title" style="color: #1e293b; text-shadow: 0 2px 4px rgba(255,255,255,0.5);">Our Core Services</h2>
+        <section class="services-band">
+            <h2 class="section-title">Everything Your Pet Needs</h2>
+            <p class="section-subtitle">Unified emergency rescue, specialist clinic care, verified shop essentials, and loving pet adoption.</p>
             <div class="services">
-                <div class="card text-center service-card">
+                <div class="card service-card">
                     <div class="icon-wrapper icon-danger">
                         <i class="fa-solid fa-truck-medical"></i>
                     </div>
                     <h3>24/7 Emergency</h3>
-                    <p style="color:var(--text-secondary);">Lightning-fast ambulance service and on-the-spot first aid for critical pet emergencies.</p>
+                    <p>Rapid ambulance dispatch and on-the-spot rescue stabilization across supported districts.</p>
+                    <a href="#emergency" class="service-link">Request Rescue <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
-                <div class="card text-center service-card">
+                <div class="card service-card">
                     <div class="icon-wrapper icon-primary">
                         <i class="fa-solid fa-user-doctor"></i>
                     </div>
                     <h3>Expert Vets</h3>
-                    <p style="color:var(--text-secondary);">Highly specialized and certified doctors dedicated to dogs, cats, birds, and exotic pets.</p>
+                    <p>Certified veterinary doctors dedicated to critical treatment, surgery, and recovery tracking.</p>
+                    <a href="/track.html" class="service-link">Track Treatment <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
-                <div class="card text-center service-card">
+                <div class="card service-card">
                     <div class="icon-wrapper icon-success">
                         <i class="fa-solid fa-bag-shopping"></i>
                     </div>
-                    <h3>Premium Shop</h3>
-                    <p style="color:var(--text-secondary);">Curated selection of high-quality nutritious food, essential medicines, and fun accessories.</p>
+                    <h3>Pet Pharmacy &amp; Shop</h3>
+                    <p>Curated nutrition, medicines, and daily care accessories with online SSLCommerz checkout.</p>
+                    <a href="/shop.html" class="service-link">Browse Shop <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
-                <div class="card text-center service-card">
-                    <div class="icon-wrapper" style="background:#fce7f3; color:#ec4899;">
+                <div class="card service-card">
+                    <div class="icon-wrapper" style="background:rgba(236,72,153,0.14); color:#ec4899;">
                         <i class="fa-solid fa-paw"></i>
                     </div>
                     <h3>Adoption Center</h3>
-                    <p style="color:var(--text-secondary);">Find your new best friend! We rescue and rehabilitate lovely pets looking for a forever home.</p>
+                    <p>Give a rescued and rehabilitated animal a warm, caring forever home with verified approval.</p>
+                    <a href="/adoption.html" class="service-link">Meet Pets <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
-    <!-- Why Choose Us -->
     <section class="why-choose-us">
-        <div>
-            <img src="/images/why-choose-us.jpg" loading="lazy" alt="Happy Vet with Dog" class="why-img">
-        </div>
-        <div>
-            <h2 style="font-size: 2.5rem; font-weight: 800; color: white; margin-bottom: 1rem;">Why Choose Pets Care Hospital?</h2>
-            <p style="color: #cbd5e1; font-size: 1.1rem; line-height: 1.8;">We believe every pet deserves the highest standard of medical care and boundless love. Our state-of-the-art facility ensures your furry friends are in the safest hands.</p>
-            <ul class="why-list">
-                <li><i class="fa-solid fa-check"></i> Over 50+ Certified Professional Veterinarians</li>
-                <li><i class="fa-solid fa-check"></i> Advanced Medical Equipment & Surgery Center</li>
-                <li><i class="fa-solid fa-check"></i> 24/7 Support and Emergency Rescue Team</li>
-                <li><i class="fa-solid fa-check"></i> Comfortable & Stress-Free Pet Wards</li>
-            </ul>
+        <div class="why-inner">
+            <div>
+                <img src="/images/why-choose-us.jpg" loading="lazy" alt="Happy Vet with Dog" class="why-img">
+            </div>
+            <div>
+                <h2 style="font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 800; color: white; margin-bottom: 0.9rem;">Why Trust Pets Care Hospital?</h2>
+                <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.75;">Every rescue case follows a transparent, coordinated medical workflow—ensuring rescued pets get immediate transport before specialist treatment begins.</p>
+                <ul class="why-list">
+                    <li><i class="fa-solid fa-check"></i> Rescue-First Dispatch with Direct Officer Assignment</li>
+                    <li><i class="fa-solid fa-check"></i> Over 50+ Certified Veterinary Doctors &amp; Specialists</li>
+                    <li><i class="fa-solid fa-check"></i> Live Application &amp; Treatment Status Tracking</li>
+                    <li><i class="fa-solid fa-check"></i> Verified Adoption Pipeline for Recovered Pets</li>
+                </ul>
+            </div>
         </div>
     </section>
 
-    <!-- Login Modal -->
-    <div id="loginModal" class="modal">
-        <!-- Theme Effects for Modal -->
-        <div class="floating-pet" style="top: 20%; left: 15%; animation-delay: 1s;"><i class="fa-solid fa-bone"></i></div>
-        <div class="floating-pet" style="top: 75%; left: 80%; animation-delay: 3s; font-size: 3rem;"><i class="fa-solid fa-heart"></i></div>
-        <div class="floating-pet" style="top: 35%; left: 85%; animation-delay: 0.5s; font-size: 4rem;"><i class="fa-solid fa-cat"></i></div>
-        <div class="floating-pet" style="top: 65%; left: 10%; animation-delay: 2s; font-size: 2.5rem;"><i class="fa-solid fa-dog"></i></div>
-        <div class="login-box">
-            <span class="close-modal" onclick="closeLogin()">&times;</span>
-            <div style="text-align:center; color:var(--primary); font-size:2.5rem; margin-bottom:0.5rem;">
-                <i class="fa-solid fa-circle-user"></i>
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div>
+                <h4><i class="fa-solid fa-hospital" style="color:#60a5fa;"></i> Pets Care Hospital</h4>
+                <p style="font-size:0.88rem; color:#94a3b8; line-height:1.65;">Dedicated 24/7 emergency animal rescue, veterinary hospital care, pet supplies, and adoption services across Bangladesh.</p>
             </div>
-            <h2 class="text-center mb-3" style="color:#1e293b; font-weight:700;">Welcome Back</h2>
-
-            <div class="login-tabs">
-                <div class="tab active" onclick="switchTab('customer', this)">Customer</div>
-                <div class="tab" onclick="switchTab('doctor', this)">Doctor</div>
-                <div class="tab" onclick="switchTab('rescue', this)">Rescue</div>
-                <div class="tab" onclick="switchTab('admin', this)">Admin</div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="/">Home &amp; Emergency Rescue</a></li>
+                    <li><a href="/track.html">Track Application Status</a></li>
+                    <li><a href="/shop.html">Pet Supplies Shop</a></li>
+                    <li><a href="/adoption.html">Adopt a Rescued Pet</a></li>
+                </ul>
             </div>
-
-            <div id="modalGoogleBtn" style="margin-bottom:0.85rem; display:flex; justify-content:center;"></div>
-
-            <form onsubmit="handleLogin(event)">
-                <input type="hidden" id="loginType" name="type" value="customer">
-                <div class="form-group" style="position:relative;">
-                    <label style="color:#475569; font-size:0.9rem;">Username or Email</label>
-                    <div style="position:relative;">
-                        <i class="fa-solid fa-user" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8;"></i>
-                        <input type="text" name="username" required style="padding-left:2.5rem; background:#f8fafc; border:1px solid #cbd5e1;">
-                    </div>
-                </div>
-                <div class="form-group" style="position:relative;">
-                    <label style="color:#475569; font-size:0.9rem;">Password</label>
-                    <div style="position:relative;">
-                        <i class="fa-solid fa-lock" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8;"></i>
-                        <input type="password" name="password" required style="padding-left:2.5rem; background:#f8fafc; border:1px solid #cbd5e1;">
-                    </div>
-                </div>
-                <p id="modalLoginError" style="display:none; color:#dc2626; font-size:0.88rem; margin-bottom:0.65rem;"></p>
-                <button type="submit" class="btn-submit" style="width:100%; margin-top:0.5rem; padding:0.95rem; font-size:1.05rem; border-radius:0.75rem; background:linear-gradient(135deg, var(--primary), var(--primary-light)); border:none; box-shadow:0 10px 15px -3px rgba(37, 99, 235, 0.4);">
-                    Login Securely <i class="fa-solid fa-arrow-right-to-bracket ml-2"></i>
-                </button>
-            </form>
-
-            <p class="text-center mt-3" style="font-size:0.95rem; color:#64748b;">
-                New customer? <a href="/register.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Register here</a>
-            </p>
+            <div>
+                <h4>Support &amp; Account</h4>
+                <ul class="footer-links">
+                    <li><a href="/aboutus.html">About Our Hospital</a></li>
+                    <li><a href="javascript:void(0)" onclick="openDonate()">Make a Donation</a></li>
+                    <li><a href="javascript:void(0)" onclick="openChangePasswordModal(window.needsPassSetup || false)">Change Password</a></li>
+                    <li><a href="/logout">Sign Out</a></li>
+                </ul>
+            </div>
         </div>
-    </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Pets Care Hospital. All rights reserved.</span>
+            <span>Secured Care &amp; SSLCommerz Payments</span>
+        </div>
+    </footer>
 
     <!-- Donation Modal -->
     <div id="donateModal" class="modal">
         <div class="login-box">
             <span class="close-modal" onclick="closeDonate()">&times;</span>
-            <div style="text-align:center; color:#e11d48; font-size:2.5rem; margin-bottom:1rem;">
+            <div style="text-align:center; color:var(--danger); font-size:2.3rem; margin-bottom:0.65rem;">
                 <i class="fa-solid fa-hand-holding-heart"></i>
             </div>
-            <h2 class="text-center mb-2">Make a Donation</h2>
-            <p class="text-center text-muted mb-3">Your support saves lives!</p>
+            <h2 class="text-center mb-1" style="color:var(--text-primary);">Make a Donation</h2>
+            <p class="text-center text-muted mb-3" style="font-size:0.9rem;">Your support helps fund emergency rescues and medicine.</p>
 
             <form onsubmit="handleDonate(event)">
                 <div class="form-group">
                     <label>Your Name</label>
-                    <input type="text" name="name" required placeholder="Enter your name">
+                    <input type="text" name="name" required placeholder="Enter your name" class="form-control">
                 </div>
                 <div class="form-group">
                     <label>Phone Number</label>
-                    <input type="tel" name="phone" required placeholder="01XXXXXXXXX">
+                    <input type="tel" name="phone" required placeholder="01XXXXXXXXX" class="form-control">
                 </div>
                 <div class="form-group">
                     <label>Donation Amount (BDT)</label>
-                    <input type="number" name="amount" required min="10" placeholder="e.g. 500">
+                    <input type="number" name="amount" required min="10" placeholder="e.g. 500" class="form-control">
                 </div>
                 <div class="form-group">
                     <label>Purpose (Optional)</label>
-                    <textarea name="purpose" rows="2" placeholder="Why you want to donate?"></textarea>
+                    <textarea name="purpose" rows="2" placeholder="Why do you want to donate?" class="form-control"></textarea>
                 </div>
-                <button type="submit" class="btn-primary" style="width:100%; background:#e11d48;">
+                <button type="submit" class="btn-danger-submit" style="padding:0.85rem;">
                     <i class="fa-solid fa-heart"></i> Donate Now
                 </button>
             </form>
-            <div
-                style="margin-top:1rem; padding:0.5rem; background:#fff1f2; border-radius:4px; font-size:0.8rem; color:#881337; text-align:center;">
+            <div style="margin-top:0.9rem; padding:0.55rem; background:rgba(225,29,72,0.1); border-radius:0.5rem; font-size:0.8rem; color:var(--danger); text-align:center; font-weight:600;">
                 <i class="fa-solid fa-shield-halved"></i> Secure payment via SSLCommerz
             </div>
         </div>
@@ -291,57 +357,43 @@
     <!-- Confirmation Modal -->
     <div id="confirmationModal" class="modal">
         <div class="login-box" style="text-align:center; max-width:520px; width:95%;">
-            <div style="font-size:3rem; color:var(--success); margin-bottom:1rem;">
+            <div style="font-size:3rem; color:var(--success); margin-bottom:0.75rem;">
                 <i class="fa-solid fa-check-circle"></i>
             </div>
-            <h2 class="mb-2">Application Submitted!</h2>
-            <p class="text-muted mb-3">Your emergency request has been received.</p>
+            <h2 class="mb-1" style="color:var(--text-primary);">Application Submitted!</h2>
+            <p class="text-muted mb-3" style="font-size:0.9rem;">Your emergency request has been dispatched.</p>
 
-            <!-- Applicant Info -->
-            <div style="background:var(--bg-light); padding:0.75rem; border-radius:0.5rem; text-align:left; margin-bottom:0.65rem;">
-                <p><strong>Application ID:</strong> <span id="confAppId"
-                        style="color:var(--primary); font-size:1.15rem; font-weight:700;">#</span></p>
+            <div style="background:var(--bg-light); border:1px solid var(--border-color); padding:0.8rem; border-radius:0.75rem; text-align:left; margin-bottom:0.65rem; font-size:0.9rem;">
+                <p><strong>Application ID:</strong> <span id="confAppId" style="color:var(--primary); font-size:1.1rem; font-weight:800;">#</span></p>
                 <p><strong>Name:</strong> <span id="confName"></span></p>
                 <p><strong>Phone:</strong> <span id="confPhone"></span></p>
             </div>
 
-            <!-- Rescue Team Assignment -->
-            <div style="background:#fff3cd; border:1.5px solid #ffc107; padding:0.75rem; border-radius:0.5rem; text-align:left; margin-bottom:0.65rem;">
-                <p style="font-size:0.95rem; font-weight:700; color:#856404; margin-bottom:0.35rem;">
-                    ðŸš‘ Assigned Rescue Team
+            <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); padding:0.8rem; border-radius:0.75rem; text-align:left; margin-bottom:0.65rem; font-size:0.9rem;">
+                <p style="font-size:0.92rem; font-weight:700; color:var(--warning); margin-bottom:0.35rem;">
+                    <i class="fa-solid fa-truck-medical"></i> Assigned Rescue Team
                 </p>
-                <p><strong>Name:</strong> <span id="confRescueName" style="color:#333;"></span></p>
-                <p><strong>Phone:</strong> <span id="confRescuePhone" style="color:#333;"></span></p>
-                <p><strong>Location:</strong> <span id="confRescueLocation" style="color:#333;"></span></p>
+                <p><strong>Name:</strong> <span id="confRescueName"></span></p>
+                <p><strong>Phone:</strong> <span id="confRescuePhone"></span></p>
+                <p><strong>Location:</strong> <span id="confRescueLocation"></span></p>
             </div>
 
-            <!-- Doctor Assignment -->
-            <div style="background:#d1ecf1; border:1.5px solid #17a2b8; padding:0.75rem; border-radius:0.5rem; text-align:left; margin-bottom:1rem;">
-                <p style="font-size:0.95rem; font-weight:700; color:#0c5460; margin-bottom:0.35rem;">
-                    ðŸ©º Next Step (Doctor)
+            <div style="background:rgba(14,165,233,0.12); border:1px solid rgba(14,165,233,0.4); padding:0.8rem; border-radius:0.75rem; text-align:left; margin-bottom:1rem; font-size:0.9rem;">
+                <p style="font-size:0.92rem; font-weight:700; color:var(--primary); margin-bottom:0.35rem;">
+                    <i class="fa-solid fa-stethoscope"></i> Next Step (Doctor)
                 </p>
-                <p><strong>Status:</strong> <span id="confDoctorName" style="color:#333;"></span></p>
+                <p><strong>Status:</strong> <span id="confDoctorName"></span></p>
                 <p style="display:none;"><span id="confDoctorSpecialty"></span> <span id="confDoctorPhone"></span></p>
             </div>
 
-            <div style="display:flex; gap:1rem;">
-                <button id="confTrackBtn" onclick="window.location.href='/track.html'" class="btn-primary" style="flex:1">Track
-                    Status</button>
-                <button onclick="closeConfirmation()" class="btn-login" style="flex:1">Close</button>
+            <div style="display:flex; gap:0.75rem;">
+                <button id="confTrackBtn" onclick="window.location.href='/track.html'" class="btn-primary" style="flex:1">Track Status</button>
+                <button onclick="closeConfirmation()" class="btn-outline-muted" style="flex:1">Close</button>
             </div>
         </div>
     </div>
 
     <script>
-        function openLogin() {
-            document.getElementById('loginModal').classList.add('active');
-            const err = document.getElementById('modalLoginError');
-            if (err) err.style.display = 'none';
-            if (window.initGoogleSignIn) {
-                window.initGoogleSignIn('modalGoogleBtn', 'modalLoginError');
-            }
-        }
-        function closeLogin() { document.getElementById('loginModal').classList.remove('active'); }
         function openDonate() { document.getElementById('donateModal').classList.add('active'); }
         function closeDonate() { document.getElementById('donateModal').classList.remove('active'); }
 
@@ -370,43 +422,6 @@
             const modal = document.getElementById('confirmationModal');
             modal.style.display = 'none';
             modal.classList.remove('active');
-        }
-
-        function switchTab(type, tabEl) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            const target = tabEl || (typeof event !== 'undefined' ? event.target : null);
-            if (target) target.classList.add('active');
-            document.getElementById('loginType').value = type;
-            const gWrap = document.getElementById('modalGoogleBtn');
-            if (gWrap) gWrap.style.display = type === 'customer' ? 'flex' : 'none';
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData.entries());
-            const errEl = document.getElementById('modalLoginError');
-            if (errEl) errEl.style.display = 'none';
-
-            fetch('/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            })
-                .then(res => res.json())
-                .then(res => {
-                    if (res.success) {
-                        if (window.setAuthCookies) {
-                            window.setAuthCookies(data.username, res);
-                        }
-                        window.location.href = res.redirect;
-                    } else if (errEl) {
-                        errEl.textContent = res.message || 'Invalid username or password';
-                        errEl.style.display = 'block';
-                    } else {
-                        alert(res.message);
-                    }
-                });
         }
 
         let compressedImageDataUrl = null;
@@ -515,17 +530,14 @@
 
                     if (res.success) {
                         window.lastSubmittedEmergencyId = res.id;
-                        // Populate applicant info
                         document.getElementById('confAppId').textContent = '#' + res.id;
                         document.getElementById('confName').textContent = data.applicantName;
                         document.getElementById('confPhone').textContent = data.phone;
 
-                        // Populate rescue assignment info
                         document.getElementById('confRescueName').textContent = res.assignedRescueName || 'No rescue available';
                         document.getElementById('confRescuePhone').textContent = res.assignedRescuePhone || '-';
                         document.getElementById('confRescueLocation').textContent = res.assignedRescueLocation || '-';
 
-                        // Populate doctor assignment info
                         document.getElementById('confDoctorName').textContent = res.assignedDoctorName || 'Assigned after rescue';
                         document.getElementById('confDoctorSpecialty').textContent = res.assignedDoctorSpecialty || '-';
                         document.getElementById('confDoctorPhone').textContent = res.assignedDoctorPhone || '-';
@@ -533,7 +545,6 @@
                         const trackBtn = document.getElementById('confTrackBtn');
                         if (trackBtn) trackBtn.onclick = () => { window.location.href = `/track.html?id=${res.id}`; };
 
-                        // Force show modal
                         const modal = document.getElementById('confirmationModal');
                         modal.style.display = 'flex';
                         modal.style.zIndex = '9999';
@@ -555,16 +566,17 @@
                     alert('Network error: ' + err.message + '. Please check your connection or server logs.');
                 });
         }
+
         function updateClock() {
             const clock = document.getElementById('liveClock');
             if (clock) {
                 const now = new Date();
-                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                const options = { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
                 clock.textContent = now.toLocaleDateString('en-US', options);
             }
         }
         setInterval(updateClock, 1000);
-        updateClock(); // Initial call
+        updateClock();
 
         window.needsPassSetup = false;
         fetch('/api/auth/me')
@@ -574,9 +586,9 @@
                 window.needsPassSetup = Boolean(me.needsPasswordSetup);
                 const portalLink = document.getElementById('navPortalLink');
                 if (portalLink) {
-                    if (me.role === 'ROLE_ADMIN') { portalLink.href = '/admin.html'; portalLink.textContent = 'Admin Panel'; portalLink.style.display = 'inline-block'; }
-                    else if (me.role === 'ROLE_DOCTOR') { portalLink.href = '/doctor.html'; portalLink.textContent = 'Doctor Portal'; portalLink.style.display = 'inline-block'; }
-                    else if (me.role === 'ROLE_RESCUE') { portalLink.href = '/rescue.html'; portalLink.textContent = 'Rescue Portal'; portalLink.style.display = 'inline-block'; }
+                    if (me.role === 'ROLE_ADMIN') { portalLink.href = '/admin.html'; portalLink.textContent = 'Admin Panel'; portalLink.style.display = 'inline-flex'; }
+                    else if (me.role === 'ROLE_DOCTOR') { portalLink.href = '/doctor.html'; portalLink.textContent = 'Doctor Portal'; portalLink.style.display = 'inline-flex'; }
+                    else if (me.role === 'ROLE_RESCUE') { portalLink.href = '/rescue.html'; portalLink.textContent = 'Rescue Portal'; portalLink.style.display = 'inline-flex'; }
                     else { portalLink.style.display = 'none'; }
                 }
                 const nameInput = document.querySelector('#emergencyForm input[name="applicantName"]');

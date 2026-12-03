@@ -52,6 +52,9 @@ public class Employee {
     @Column(name = "Photo", columnDefinition = "LONGTEXT")
     private String photo;
 
+    @Column(name = "PasswordChanged")
+    private Boolean passwordChanged;
+
     // Getters and Setters
     public Integer getId() {
         return id;
@@ -171,5 +174,13 @@ public class Employee {
 
     public void setPhoto(String photo) {
         this.photo = photo;
+    }
+
+    public Boolean getPasswordChanged() {
+        return passwordChanged;
+    }
+
+    public void setPasswordChanged(Boolean passwordChanged) {
+        this.passwordChanged = passwordChanged;
     }
 }

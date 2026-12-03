@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shopping Cart - Pets Care</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2026120401">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -16,106 +16,103 @@
 </head>
 
 <body>
-    <header>
-        <div class="logo"><i class="fa-solid fa-cart-shopping"></i> Shopping Cart</div>
-        <nav>
-            <ul>
-                <li><a href="/shop.html">Continue Shopping</a></li>
-                <li><a href="/">Home</a></li>
-            </ul>
-        </nav>
+    <header class="has-mobile-toggle">
+        <div>
+            <a href="/cart.html" class="logo"><i class="fa-solid fa-cart-shopping"></i> Shopping Cart</a>
+            <nav id="cartNav">
+                <ul>
+                    <li><a href="/shop.html">Continue Shopping</a></li>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/logout" class="btn-login" style="border-color:var(--danger); color:var(--danger);">Logout</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <button type="button" class="theme-toggle-btn" data-compact="true" onclick="window.toggleTheme()"></button>
+                <button type="button" class="mobile-nav-toggle" aria-label="Toggle Menu"
+                    onclick="document.getElementById('cartNav').classList.toggle('open')">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
     </header>
 
     <div class="dashboard-container">
-        <h2 style="margin-bottom: 1.5rem;">Your Cart</h2>
+        <div class="header-bar">
+            <h1 class="page-title">Your Cart</h1>
+            <a href="/shop.html" class="btn-outline-muted"><i class="fa-solid fa-bag-shopping"></i> Add More Items</a>
+        </div>
 
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th>Total</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="cartTable">
-                <!-- Items will be loaded here -->
-            </tbody>
-        </table>
+        <div class="table-card">
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartTable"></tbody>
+                </table>
+            </div>
+        </div>
 
-        <div style="margin-top: 2rem; text-align: right;">
-            <h3>Grand Total: <span id="cartTotal">৳0.00</span></h3>
-            <button onclick="openCheckoutModal()" class="btn-submit" style="margin-top: 1rem;">Proceed to
-                Checkout</button>
+        <div class="card mt-3" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+                <div class="text-muted" style="font-size:0.88rem;">Grand Total</div>
+                <h3 style="margin:0; font-size:1.6rem; color:var(--primary);" id="cartTotal">৳0.00</h3>
+            </div>
+            <button type="button" onclick="openCheckoutModal()" class="btn-submit">
+                Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+            </button>
         </div>
     </div>
 
     <!-- Checkout Modal -->
     <div id="checkoutModal" class="modal">
-        <div class="login-box" style="max-width: 500px; width: 90%; padding: 2.5rem; border-radius: 1rem;">
-            <span class="close-modal" onclick="closeCheckoutModal()" style="top: 1.5rem; right: 1.5rem;">&times;</span>
-            <div style="text-align: center; margin-bottom: 2rem;">
-                <h2 class="mb-2" style="font-size: 1.8rem; color: var(--text-primary);">Checkout</h2>
-                <p class="text-muted">Complete your order details below.</p>
+        <div class="login-box" style="max-width: 500px; width: 95%;">
+            <span class="close-modal" onclick="closeCheckoutModal()">&times;</span>
+            <div style="text-align: center; margin-bottom: 1.25rem;">
+                <h2 class="mb-1">Checkout</h2>
+                <p class="text-muted">Complete your delivery details below.</p>
             </div>
 
             <form onsubmit="submitCheckout(event)">
                 <div class="form-group">
-                    <label style="font-weight: 500; margin-bottom: 0.5rem; display: block;">Full Name</label>
-                    <div style="position: relative;">
-                        <i class="fa-solid fa-user"
-                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
-                        <input type="text" name="name" required placeholder="Receiver's Name"
-                            style="padding-left: 2.5rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; width: 100%; padding-top: 0.75rem; padding-bottom: 0.75rem;">
-                    </div>
+                    <label>Full Name</label>
+                    <input type="text" name="name" required placeholder="Receiver's Name" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label style="font-weight: 500; margin-bottom: 0.5rem; display: block;">Phone Number</label>
-                    <div style="position: relative;">
-                        <i class="fa-solid fa-phone"
-                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
-                        <input type="tel" name="phone" required placeholder="01XXXXXXXXX"
-                            style="padding-left: 2.5rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; width: 100%; padding-top: 0.75rem; padding-bottom: 0.75rem;">
-                    </div>
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" required placeholder="01XXXXXXXXX" class="form-control">
                 </div>
                 <div class="form-group">
-                    <label style="font-weight: 500; margin-bottom: 0.5rem; display: block;">Delivery Address</label>
-                    <div style="position: relative;">
-                        <i class="fa-solid fa-location-dot"
-                            style="position: absolute; left: 1rem; top: 1rem; color: var(--text-muted);"></i>
-                        <textarea name="location" rows="3" required placeholder="Full Address..."
-                            style="padding-left: 2.5rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; width: 100%; padding-top: 0.75rem;"></textarea>
-                    </div>
+                    <label>Delivery Address</label>
+                    <textarea name="location" rows="3" required placeholder="Full Address..." class="form-control"></textarea>
                 </div>
                 <div class="form-group">
-                    <label style="font-weight: 500; margin-bottom: 0.5rem; display: block;">Payment Method</label>
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-top:0.5rem;">
-                        <label
-                            style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; border: 1px solid #e5e7eb; padding: 1rem; border-radius: 0.5rem; transition: all 0.2s;"
-                            class="payment-option">
-                            <input type="radio" name="paymentMethod" value="COD" checked
-                                style="accent-color: var(--primary);">
+                    <label>Payment Method</label>
+                    <div class="form-row-2" style="margin-top:0.35rem;">
+                        <label style="display:flex; align-items:center; gap:0.55rem; cursor:pointer; background:var(--bg-light); border:1px solid var(--border-color); padding:0.85rem; border-radius:0.75rem;">
+                            <input type="radio" name="paymentMethod" value="COD" checked style="accent-color: var(--primary); width:auto;">
                             <div>
-                                <div style="font-weight: 600; font-size: 0.9rem;">Cash on Delivery</div>
+                                <div style="font-weight: 700; font-size: 0.9rem;">Cash on Delivery</div>
                                 <div style="font-size: 0.75rem; color: var(--text-muted);">Pay when received</div>
                             </div>
                         </label>
-                        <label
-                            style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; border: 1px solid #e5e7eb; padding: 1rem; border-radius: 0.5rem; transition: all 0.2s;"
-                            class="payment-option">
-                            <input type="radio" name="paymentMethod" value="SSLCommerz"
-                                style="accent-color: var(--primary);">
+                        <label style="display:flex; align-items:center; gap:0.55rem; cursor:pointer; background:var(--bg-light); border:1px solid var(--border-color); padding:0.85rem; border-radius:0.75rem;">
+                            <input type="radio" name="paymentMethod" value="SSLCommerz" style="accent-color: var(--primary); width:auto;">
                             <div>
-                                <div style="font-weight: 600; font-size: 0.9rem;">Online Payment</div>
+                                <div style="font-weight: 700; font-size: 0.9rem;">Online Payment</div>
                                 <div style="font-size: 0.75rem; color: var(--text-muted);">Cards, bKash, etc.</div>
                             </div>
                         </label>
                     </div>
                 </div>
-                <button type="submit" class="btn-primary"
-                    style="width:100%; padding: 1rem; font-size: 1rem; margin-top: 1rem;">
-                    Place Order <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                <button type="submit" class="btn-primary" style="width:100%; padding: 0.9rem;">
+                    Place Order <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </form>
         </div>
@@ -123,7 +120,6 @@
 
     <script>
         let total = 0;
-
         loadCart();
 
         function loadCart() {
@@ -132,7 +128,7 @@
             total = 0;
 
             if (cart.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 2rem;">Your cart is empty. <a href="shop.html" style="color:var(--secondary);">Go Shopping</a></td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 2rem;" class="text-muted">Your cart is empty. <a href="shop.html" style="color:var(--primary); font-weight:700;">Go Shopping</a></td></tr>';
                 document.getElementById('cartTotal').textContent = '৳0.00';
                 return;
             }
@@ -143,22 +139,24 @@
                 return `
                     <tr>
                         <td>
-                            <div style="display:flex; align-items:center; gap:1rem;">
-                                ${item.image ? `<img src="${item.image}" style="width:50px; height:50px; object-fit:cover; border-radius:4px;">` : '<div style="width:50px; height:50px; background:#eee; border-radius:4px; display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-box"></i></div>'}
-                                <span>${item.name}</span>
+                            <div style="display:flex; align-items:center; gap:0.8rem;">
+                                ${item.image
+                                    ? `<img src="${item.image}" alt="${item.name}" style="width:46px; height:46px; object-fit:cover; border-radius:0.5rem;">`
+                                    : '<div style="width:46px; height:46px; background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.5rem; display:flex; align-items:center; justify-content:center; color:var(--text-muted);"><i class="fa-solid fa-box"></i></div>'}
+                                <span style="font-weight:600;">${item.name}</span>
                             </div>
                         </td>
-                        <td>৳${item.price.toFixed(2)}</td>
+                        <td>৳${Number(item.price).toFixed(2)}</td>
                         <td>
-                            <div style="display:flex; align-items:center; gap:0.5rem;">
-                                <button onclick="changeQty(${index}, -1)" class="action-btn" style="width:24px; height:24px; padding:0; display:flex; align-items:center; justify-content:center;">-</button>
-                                <span>${item.quantity}</span>
-                                <button onclick="changeQty(${index}, 1)" class="action-btn" style="width:24px; height:24px; padding:0; display:flex; align-items:center; justify-content:center;">+</button>
+                            <div style="display:flex; align-items:center; gap:0.45rem;">
+                                <button type="button" onclick="changeQty(${index}, -1)" class="btn-outline-muted" style="width:28px; height:28px; padding:0;">-</button>
+                                <span style="min-width:20px; text-align:center; font-weight:700;">${item.quantity}</span>
+                                <button type="button" onclick="changeQty(${index}, 1)" class="btn-outline-muted" style="width:28px; height:28px; padding:0;">+</button>
                             </div>
                         </td>
-                        <td>৳${itemTotal.toFixed(2)}</td>
+                        <td style="font-weight:700;">৳${itemTotal.toFixed(2)}</td>
                         <td>
-                            <button onclick="removeItem(${index})" class="action-btn btn-delete" style="padding:0.3rem 0.6rem;"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" onclick="removeItem(${index})" class="btn-outline-muted" style="padding:0.3rem 0.6rem; border-color:var(--danger); color:var(--danger);"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 `;
@@ -185,7 +183,7 @@
         function openCheckoutModal() {
             const cart = JSON.parse(localStorage.getItem('cart') || '[]');
             if (cart.length === 0) {
-                alert("Cart is empty!");
+                alert('Cart is empty!');
                 return;
             }
             document.getElementById('checkoutModal').classList.add('active');
@@ -197,9 +195,7 @@
 
         function submitCheckout(e) {
             e.preventDefault();
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData.entries());
-
+            const data = Object.fromEntries(new FormData(e.target).entries());
             const cart = JSON.parse(localStorage.getItem('cart') || '[]');
             data.items = JSON.stringify(cart);
             data.total = total;
@@ -213,15 +209,14 @@
                 .then(res => {
                     if (res.success) {
                         if (res.redirectUrl) {
-                            // Redirect to SSLCommerz
                             window.location.href = res.redirectUrl;
                         } else {
-                            alert("Order placed successfully! You will receive an SMS confirmation.");
+                            alert('Order placed successfully! You will receive an SMS confirmation.');
                             localStorage.removeItem('cart');
                             window.location.href = '/shop.html';
                         }
                     } else {
-                        alert("Checkout failed: " + res.message);
+                        alert('Checkout failed: ' + res.message);
                     }
                 });
         }

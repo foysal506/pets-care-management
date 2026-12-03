@@ -35,6 +35,9 @@ public class RescueTeam {
     @Column(name = "Status")
     private String status;
 
+    @Column(name = "PasswordChanged")
+    private Boolean passwordChanged;
+
     // Getters and Setters
     public Integer getId() {
         return id;
@@ -106,5 +109,13 @@ public class RescueTeam {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Boolean getPasswordChanged() {
+        return passwordChanged;
+    }
+
+    public void setPasswordChanged(Boolean passwordChanged) {
+        this.passwordChanged = passwordChanged;
     }
 }

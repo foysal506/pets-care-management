@@ -78,7 +78,7 @@
           }
         } else {
           container.innerHTML =
-            '<button type="button" class="google-fallback-btn" style="width:100%; padding:0.75rem 1rem; border-radius:0.75rem; border:1px solid #cbd5e1; background:#ffffff; color:#1e293b; font-weight:600; font-size:0.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.6rem;">' +
+            '<button type="button" class="google-fallback-btn" style="width:100%; padding:0.75rem 1rem; border-radius:0.75rem; border:1px solid var(--border-color, #cbd5e1); background:var(--bg-white, #ffffff); color:var(--text-primary, #1e293b); font-weight:600; font-size:0.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.6rem;">' +
             '<i class="fa-brands fa-google" style="color:#ea4335;"></i> Continue with Google</button>';
           container.querySelector('button').addEventListener('click', () => {
             showAuthError(
@@ -104,7 +104,7 @@
           <div style="text-align:center; color:var(--primary); font-size:2rem; margin-bottom:0.4rem;">
             <i class="fa-solid fa-key"></i>
           </div>
-          <h2 class="text-center mb-1" style="color:#0f172a;">Change Password</h2>
+          <h2 class="text-center mb-1" style="color:var(--text-primary);">Change Password</h2>
           <p class="text-center text-muted mb-3" style="font-size:0.88rem;">Update your account login password</p>
           <form id="sharedChangePassForm">
             <div class="form-group" id="sharedCurrentPassWrap">
@@ -136,13 +136,13 @@
 
         msgEl.style.display = 'none';
         if (newEl.value.length < 4) {
-          msgEl.style.color = '#dc2626';
+          msgEl.style.color = 'var(--danger, #dc2626)';
           msgEl.textContent = 'New password must be at least 4 characters.';
           msgEl.style.display = 'block';
           return;
         }
         if (newEl.value !== confEl.value) {
-          msgEl.style.color = '#dc2626';
+          msgEl.style.color = 'var(--danger, #dc2626)';
           msgEl.textContent = 'New passwords do not match.';
           msgEl.style.display = 'block';
           return;
@@ -165,21 +165,25 @@
             btn.disabled = false;
             btn.textContent = 'Update Password';
             if (res.success) {
-              msgEl.style.color = '#059669';
+              msgEl.style.color = 'var(--success, #059669)';
               msgEl.textContent = res.message || 'Password updated successfully!';
               msgEl.style.display = 'block';
               e.target.reset();
+              window.dispatchEvent(new CustomEvent('petscare:passwordChanged', { detail: res }));
               setTimeout(() => modal.classList.remove('active'), 1100);
             } else {
-              msgEl.style.color = '#dc2626';
+              msgEl.style.color = 'var(--danger, #dc2626)';
               msgEl.textContent = res.message || 'Failed to update password.';
               msgEl.style.display = 'block';
+              if (res.passwordChanged) {
+                window.dispatchEvent(new CustomEvent('petscare:passwordChanged', { detail: res }));
+              }
             }
           })
           .catch(() => {
             btn.disabled = false;
             btn.textContent = 'Update Password';
-            msgEl.style.color = '#dc2626';
+            msgEl.style.color = 'var(--danger, #dc2626)';
             msgEl.textContent = 'Network error. Please try again.';
             msgEl.style.display = 'block';
           });

@@ -302,11 +302,13 @@ public class LoginController {
                 res.put("userId", emp.getId());
                 res.put("specialty", emp.getSpecialty() != null ? emp.getSpecialty() : "General");
                 res.put("name", emp.getFirstName() + " " + emp.getLastName());
+                res.put("passwordChanged", Boolean.TRUE.equals(emp.getPasswordChanged()));
             });
         } else if ("ROLE_RESCUE".equals(role)) {
             rescueRepo.findByUsername(username).ifPresent(r -> {
                 res.put("userId", r.getId());
                 res.put("name", r.getFirstName() + " " + r.getLastName());
+                res.put("passwordChanged", Boolean.TRUE.equals(r.getPasswordChanged()));
             });
         } else if ("ROLE_ADMIN".equals(role)) {
             adminRepo.findByUsername(username).ifPresent(a -> res.put("userId", a.getId()));
@@ -358,23 +360,43 @@ public class LoginController {
             var opt = employeeRepo.findByUsername(username);
             if (opt.isPresent()) {
                 Employee emp = opt.get();
+                if (Boolean.TRUE.equals(emp.getPasswordChanged())) {
+                    return ResponseEntity.ok(Map.of(
+                            "success", false,
+                            "passwordChanged", true,
+                            "message", "Password has already been changed once and cannot be changed again."));
+                }
                 if (!emp.getPassword().equals(currentPassword)) {
                     return ResponseEntity.ok(Map.of("success", false, "message", "Current password is incorrect."));
                 }
                 emp.setPassword(newPassword);
+                emp.setPasswordChanged(true);
                 employeeRepo.save(emp);
-                return ResponseEntity.ok(Map.of("success", true, "message", "Password updated successfully."));
+                return ResponseEntity.ok(Map.of(
+                        "success", true,
+                        "passwordChanged", true,
+                        "message", "Password updated! One-time password change is now complete."));
             }
         } else if ("ROLE_RESCUE".equals(role)) {
             var opt = rescueRepo.findByUsername(username);
             if (opt.isPresent()) {
                 RescueTeam r = opt.get();
+                if (Boolean.TRUE.equals(r.getPasswordChanged())) {
+                    return ResponseEntity.ok(Map.of(
+                            "success", false,
+                            "passwordChanged", true,
+                            "message", "Password has already been changed once and cannot be changed again."));
+                }
                 if (!r.getPassword().equals(currentPassword)) {
                     return ResponseEntity.ok(Map.of("success", false, "message", "Current password is incorrect."));
                 }
                 r.setPassword(newPassword);
+                r.setPasswordChanged(true);
                 rescueRepo.save(r);
-                return ResponseEntity.ok(Map.of("success", true, "message", "Rescue password updated successfully."));
+                return ResponseEntity.ok(Map.of(
+                        "success", true,
+                        "passwordChanged", true,
+                        "message", "Password updated! One-time password change is now complete."));
             }
         } else if ("ROLE_CUSTOMER".equals(role)) {
             var opt = customerRepo.findByUsername(username);

@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer Register - Pets Care Hospital</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2026120401">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -15,40 +15,68 @@
     <script src="/js/pwa.js" defer></script>
     <script src="/js/auth.js" defer></script>
     <style>
-        body {
+        body.register-page {
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-            padding: 1rem;
+            background: radial-gradient(circle at 18% 20%, rgba(37, 99, 235, 0.16), transparent 45%),
+                        radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.12), transparent 45%),
+                        var(--bg-gray);
+            padding: 1.25rem;
         }
 
         .register-card {
-            background: white;
-            padding: 2rem 1.5rem;
-            border-radius: 1.25rem;
-            box-shadow: 0 20px 40px -15px rgba(30, 58, 138, 0.2);
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            padding: 1.85rem 1.65rem;
+            border-radius: 1.4rem;
+            box-shadow: var(--shadow-lg);
             width: 100%;
-            max-width: 460px;
+            max-width: 490px;
+        }
+
+        .register-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .register-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .register-brand i {
+            color: var(--primary);
         }
     </style>
 </head>
 
-<body>
+<body class="register-page">
     <div class="register-card">
-        <div style="text-align:center; color:var(--primary); font-size:2.25rem; margin-bottom:0.5rem;">
-            <i class="fa-solid fa-paw"></i>
+        <div class="register-topbar">
+            <div class="register-brand">
+                <i class="fa-solid fa-paw"></i>
+                <span>Pets Care Hospital</span>
+            </div>
+            <button type="button" class="theme-toggle-btn" onclick="window.toggleTheme()"></button>
         </div>
-        <h2 class="text-center mb-1" style="color:#0f172a;">Create Customer Account</h2>
-        <p class="text-center text-muted mb-3" style="font-size:0.9rem;">Track pets, orders, and hospital care</p>
+
+        <h2 style="color:var(--text-primary); font-weight:800; font-size:1.45rem; margin-bottom:0.2rem;">Create Customer Account</h2>
+        <p class="text-muted mb-3" style="font-size:0.9rem;">Request emergency rescue, shop pet supplies, and track cases</p>
 
         <div id="regGoogleBtn" style="margin-bottom:0.9rem; display:flex; justify-content:center;"></div>
 
-        <div style="display:flex; align-items:center; gap:0.75rem; margin:0.9rem 0; color:#94a3b8; font-size:0.85rem;">
-            <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+        <div style="display:flex; align-items:center; gap:0.75rem; margin:0.95rem 0; color:var(--text-muted); font-size:0.84rem;">
+            <div style="flex:1; height:1px; background:var(--border-color);"></div>
             <span>or register with form</span>
-            <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+            <div style="flex:1; height:1px; background:var(--border-color);"></div>
         </div>
 
         <form onsubmit="handleRegister(event)">
@@ -90,14 +118,14 @@
                     <input type="password" id="regPassword" required minlength="4" placeholder="Min 4 characters" class="form-control">
                 </div>
             </div>
-            <p id="regError" style="display:none; color:#dc2626; font-size:0.88rem; margin-bottom:0.75rem;"></p>
-            <button type="submit" id="regBtn" class="btn-submit" style="width:100%; padding:0.9rem; border-radius:0.75rem;">
+            <p id="regError" style="display:none; color:var(--danger); font-size:0.88rem; margin-bottom:0.75rem; font-weight:600;"></p>
+            <button type="submit" id="regBtn" class="btn-submit" style="width:100%; padding:0.9rem; border-radius:0.85rem;">
                 Create Account
             </button>
         </form>
 
-        <p class="text-center mt-3" style="font-size:0.9rem; color:#64748b;">
-            Already have an account? <a href="/login.html" style="color:var(--primary); font-weight:600;">Sign In</a>
+        <p class="text-center mt-3" style="font-size:0.9rem; color:var(--text-muted);">
+            Already have an account? <a href="/login.html" style="color:var(--primary); font-weight:700; text-decoration:none;">Sign In</a>
         </p>
     </div>
 

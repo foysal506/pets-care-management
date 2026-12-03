@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS Employee (
     WorkingHours INT,
     Location VARCHAR(255),
     Photo LONGTEXT,
+    PasswordChanged TINYINT(1) DEFAULT 0,
     FOREIGN KEY (AdminID) REFERENCES Admins(AdminID) ON DELETE SET NULL
 );
 
@@ -61,7 +62,8 @@ CREATE TABLE IF NOT EXISTS RescueTeam (
     Phone VARCHAR(20),
     Location VARCHAR(255),
     Status VARCHAR(50) DEFAULT 'Active',
-    Photo LONGTEXT
+    Photo LONGTEXT,
+    PasswordChanged TINYINT(1) DEFAULT 0
 );
 
 -- 5. Pet Table (Pets available for purchase)
@@ -183,7 +185,7 @@ CREATE TABLE IF NOT EXISTS Medicines (
 
 -- 14. Payment Config Table
 CREATE TABLE IF NOT EXISTS PaymentConfig (
-    ConfigID INT AUTO_INCREMENT PRIMARY KEY,
+    id INT AUTO_INCREMENT PRIMARY KEY,
     StoreID VARCHAR(100) NOT NULL,
     StorePassword VARCHAR(100) NOT NULL,
     IsLive BOOLEAN DEFAULT FALSE
