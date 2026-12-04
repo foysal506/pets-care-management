@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
 </head>
 
@@ -45,30 +46,39 @@
                         grid.innerHTML = '<p style="color:var(--text-muted)">No orders found.</p>';
                         return;
                     }
-                    grid.innerHTML = data.map(o => `
+                    grid.innerHTML = data.map(o => {
+                        const oid = Number(o.id);
+                        const custName = escapeHtml(o.customerName || o.customer || '');
+                        const phone = escapeHtml(o.phone || '');
+                        const loc = escapeHtml(o.location || o.address || 'N/A');
+                        const totalAmt = Number(o.totalAmount ?? o.total ?? 0).toFixed(2);
+                        const statusText = escapeHtml(o.status || 'Pending');
+                        const tracking = escapeHtml(o.tracking || '');
+                        return `
                         <div class="card" style="border-left: 4px solid ${getStatusColor(o.status)};">
                             <div style="display:flex; justify-content:space-between;">
-                                <h3>Order #${o.id}</h3>
-                                <span style="font-weight:bold; color:${getStatusColor(o.status)}">${o.status}</span>
+                                <h3>Order #${oid}</h3>
+                                <span style="font-weight:bold; color:${getStatusColor(o.status)}">${statusText}</span>
                             </div>
-                            <p><strong>Customer:</strong> ${o.customer}</p>
-                            <p><strong>Phone:</strong> ${o.phone}</p>
-                            <p><strong>Address:</strong> ${o.address || 'N/A'}</p>
-                            <p><strong>Total:</strong> ৳${o.total.toFixed(2)}</p>
-                            ${o.tracking ? `<p><strong>Tracking:</strong> ${o.tracking}</p>` : ''}
+                            <p><strong>Customer:</strong> ${custName}</p>
+                            <p><strong>Phone:</strong> ${phone}</p>
+                            <p><strong>Address:</strong> ${loc}</p>
+                            <p><strong>Total:</strong> ৳${totalAmt}</p>
+                            ${o.tracking ? `<p><strong>Tracking:</strong> ${tracking}</p>` : ''}
                             
                             <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
-                                <select id="status-${o.id}" style="padding: 0.5rem; border-radius: 0.5rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid var(--glass-border);">
+                                <select id="status-${oid}" style="padding: 0.5rem; border-radius: 0.5rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid var(--glass-border);">
                                     <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
                                     <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
                                     <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
                                     <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
                                 </select>
-                                <input type="text" id="tracking-${o.id}" placeholder="Tracking #" value="${o.tracking || ''}" style="padding: 0.5rem; width: 120px; margin-left: 0.5rem; border-radius: 0.5rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid var(--glass-border);">
-                                <button onclick="updateStatus(${o.id})" class="btn-login" style="padding: 0.5rem 1rem; font-size: 0.9rem; margin-left: 0.5rem;">Update</button>
+                                <input type="text" id="tracking-${oid}" placeholder="Tracking #" value="${tracking}" style="padding: 0.5rem; width: 120px; margin-left: 0.5rem; border-radius: 0.5rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid var(--glass-border);">
+                                <button onclick="updateStatus(${oid})" class="btn-login" style="padding: 0.5rem 1rem; font-size: 0.9rem; margin-left: 0.5rem;">Update</button>
                             </div>
                         </div>
-                    `).join('');
+                    `;
+                    }).join('');
                 });
         }
 

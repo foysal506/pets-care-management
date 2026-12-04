@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
     <script src="/js/auth.js" defer></script>
     <style>
@@ -115,7 +116,7 @@
                 </div>
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" id="regPassword" required minlength="4" placeholder="Min 4 characters" class="form-control">
+                    <input type="password" id="regPassword" required minlength="8" maxlength="72" placeholder="8+ chars (letters & numbers)" class="form-control">
                 </div>
             </div>
             <p id="regError" style="display:none; color:var(--danger); font-size:0.88rem; margin-bottom:0.75rem; font-weight:600;"></p>

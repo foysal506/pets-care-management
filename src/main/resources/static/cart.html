@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
 </head>
 
@@ -134,23 +135,26 @@
             }
 
             tbody.innerHTML = cart.map((item, index) => {
-                const itemTotal = item.price * item.quantity;
+                const qty = Math.max(1, Number(item.quantity) || 1);
+                const price = Number(item.price) || 0;
+                const itemTotal = price * qty;
                 total += itemTotal;
+                const imgSrc = safeImageSrc(item.image);
                 return `
                     <tr>
                         <td>
                             <div style="display:flex; align-items:center; gap:0.8rem;">
-                                ${item.image
-                                    ? `<img src="${item.image}" alt="${item.name}" style="width:46px; height:46px; object-fit:cover; border-radius:0.5rem;">`
+                                ${imgSrc
+                                    ? `<img src="${imgSrc}" alt="${escapeHtml(item.name)}" style="width:46px; height:46px; object-fit:cover; border-radius:0.5rem;">`
                                     : '<div style="width:46px; height:46px; background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.5rem; display:flex; align-items:center; justify-content:center; color:var(--text-muted);"><i class="fa-solid fa-box"></i></div>'}
-                                <span style="font-weight:600;">${item.name}</span>
+                                <span style="font-weight:600;">${escapeHtml(item.name)}</span>
                             </div>
                         </td>
-                        <td>৳${Number(item.price).toFixed(2)}</td>
+                        <td>৳${price.toFixed(2)}</td>
                         <td>
                             <div style="display:flex; align-items:center; gap:0.45rem;">
                                 <button type="button" onclick="changeQty(${index}, -1)" class="btn-outline-muted" style="width:28px; height:28px; padding:0;">-</button>
-                                <span style="min-width:20px; text-align:center; font-weight:700;">${item.quantity}</span>
+                                <span style="min-width:20px; text-align:center; font-weight:700;">${qty}</span>
                                 <button type="button" onclick="changeQty(${index}, 1)" class="btn-outline-muted" style="width:28px; height:28px; padding:0;">+</button>
                             </div>
                         </td>

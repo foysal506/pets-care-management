@@ -2,19 +2,26 @@ package com.petscare.config;
 
 import com.petscare.entity.*;
 import com.petscare.repository.*;
+import com.petscare.security.InputValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Seeds essential initial records when starting against an empty database
- * (for example on fresh cloud deployments) without modifying existing data.
+ * and upgrades any legacy plaintext passwords to BCrypt hashes on startup.
  */
 @Component
 public class DataSeeder implements CommandLineRunner {
+
+    private static final Logger logger = LoggerFactory.getLogger(DataSeeder.class);
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -32,11 +39,14 @@ public class DataSeeder implements CommandLineRunner {
     private MedicineRepository medicineRepo;
     @Autowired
     private AdoptionPetRepository adoptionPetRepo;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
         try {
             ensureSchemaColumns();
+            migrateLegacyPlaintextPasswords();
             Integer adminId = seedAdmin();
             seedEmployees(adminId);
             seedRescueTeam();
@@ -45,7 +55,7 @@ public class DataSeeder implements CommandLineRunner {
             seedMedicines();
             seedAdoptionPets();
         } catch (Exception e) {
-            System.err.println("DataSeeder skipped/warn: " + e.getMessage());
+            logger.warn("DataSeeder skipped/warn: {}", e.getMessage());
         }
     }
 
@@ -53,7 +63,64 @@ public class DataSeeder implements CommandLineRunner {
         ensureColumn("EmergencyApplication", "CustomerID", "INT NULL");
         ensureColumn("Employee", "PasswordChanged", "TINYINT(1) DEFAULT 0");
         ensureColumn("RescueTeam", "PasswordChanged", "TINYINT(1) DEFAULT 0");
+        ensureColumn("Customer", "NeedsPasswordSetup", "TINYINT(1) DEFAULT 0");
         renameColumnIfPresent("PaymentConfig", "ConfigID", "id", "INT AUTO_INCREMENT");
+    }
+
+    private void migrateLegacyPlaintextPasswords() {
+        int migrated = 0;
+
+        for (Admin a : adminRepo.findAll()) {
+            if (!InputValidator.isBcryptHash(a.getPassword())) {
+                String raw = a.getPassword() != null && !a.getPassword().isBlank()
+                        ? a.getPassword()
+                        : UUID.randomUUID().toString();
+                a.setPassword(passwordEncoder.encode(raw));
+                adminRepo.save(a);
+                migrated++;
+            }
+        }
+
+        for (Employee e : employeeRepo.findAll()) {
+            if (!InputValidator.isBcryptHash(e.getPassword())) {
+                String raw = e.getPassword() != null && !e.getPassword().isBlank()
+                        ? e.getPassword()
+                        : UUID.randomUUID().toString();
+                e.setPassword(passwordEncoder.encode(raw));
+                employeeRepo.save(e);
+                migrated++;
+            }
+        }
+
+        for (RescueTeam r : rescueRepo.findAll()) {
+            if (!InputValidator.isBcryptHash(r.getPassword())) {
+                String raw = r.getPassword() != null && !r.getPassword().isBlank()
+                        ? r.getPassword()
+                        : UUID.randomUUID().toString();
+                r.setPassword(passwordEncoder.encode(raw));
+                rescueRepo.save(r);
+                migrated++;
+            }
+        }
+
+        for (Customer c : customerRepo.findAll()) {
+            String pw = c.getPassword();
+            if (pw != null && pw.startsWith("GOOGLE_AUTH_")) {
+                c.setNeedsPasswordSetup(true);
+                c.setPassword(passwordEncoder.encode("GOOGLE_" + UUID.randomUUID()));
+                customerRepo.save(c);
+                migrated++;
+            } else if (!InputValidator.isBcryptHash(pw)) {
+                String raw = pw != null && !pw.isBlank() ? pw : UUID.randomUUID().toString();
+                c.setPassword(passwordEncoder.encode(raw));
+                customerRepo.save(c);
+                migrated++;
+            }
+        }
+
+        if (migrated > 0) {
+            logger.info("Migrated {} legacy user password(s) to BCrypt hashes.", migrated);
+        }
     }
 
     private boolean hasColumn(String table, String column) {
@@ -69,10 +136,10 @@ public class DataSeeder implements CommandLineRunner {
         try {
             if (hasColumn(table, oldCol) && !hasColumn(table, newCol)) {
                 jdbcTemplate.execute("ALTER TABLE " + table + " CHANGE COLUMN " + oldCol + " " + newCol + " " + colType);
-                System.out.println("Renamed " + table + "." + oldCol + " to " + newCol);
+                logger.info("Renamed {}.{} to {}", table, oldCol, newCol);
             }
         } catch (Exception e) {
-            System.err.println("Schema rename warn (" + table + "." + oldCol + "): " + e.getMessage());
+            logger.warn("Schema rename warn ({}.{}): {}", table, oldCol, e.getMessage());
         }
     }
 
@@ -80,25 +147,29 @@ public class DataSeeder implements CommandLineRunner {
         try {
             if (!hasColumn(table, column)) {
                 jdbcTemplate.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + columnDef);
-                System.out.println("Added " + column + " column to " + table);
+                logger.info("Added {} column to {}", column, table);
             }
         } catch (Exception e) {
-            System.err.println("Schema check warn (" + table + "." + column + "): " + e.getMessage());
+            logger.warn("Schema check warn ({}.{}): {}", table, column, e.getMessage());
         }
     }
 
     private Integer seedAdmin() {
         if (adminRepo.count() == 0) {
+            String initialAdminPass = System.getenv("INITIAL_ADMIN_PASSWORD");
+            if (initialAdminPass == null || initialAdminPass.isBlank()) {
+                initialAdminPass = "admin123";
+            }
             Admin admin = new Admin();
             admin.setFirstName("Super");
             admin.setLastName("Admin");
             admin.setUsername("admin");
-            admin.setPassword("admin123");
+            admin.setPassword(passwordEncoder.encode(initialAdminPass));
             admin.setPhone("01711122233");
             admin.setGender("M");
             admin.setAge(35);
             Admin saved = adminRepo.save(admin);
-            System.out.println("Seeded default Admin (admin / admin123)");
+            logger.info("Seeded default Admin account.");
             return saved.getId();
         }
         return adminRepo.findAll().stream().findFirst().map(Admin::getId).orElse(1);
@@ -114,7 +185,7 @@ public class DataSeeder implements CommandLineRunner {
                 makeEmp(adminId, "Arif", "Saha", "emp7", "pass123", "Doctor", "Surgeon", "01911100007", "M", 48, 32756, 7, "Dhaka"),
                 makeEmp(adminId, "Tanzim", "Chowdhury", "emp16", "pass123", "Staff", "Management", "01911100016", "M", 47, 78999, 8, "Khulna")
         ));
-        System.out.println("Seeded default Doctors & Staff");
+        logger.info("Seeded default Doctors & Staff");
     }
 
     private void seedRescueTeam() {
@@ -127,7 +198,7 @@ public class DataSeeder implements CommandLineRunner {
                 makeRescue("Hasan", "Das", "rescue13", "pass123", "01611100013", "Rajshahi", "Active"),
                 makeRescue("Farhana", "Chowdhury", "rescue10", "pass123", "01611100010", "Chittagong", "Active")
         ));
-        System.out.println("Seeded default Rescue Team members");
+        logger.info("Seeded default Rescue Team members");
     }
 
     private void seedCustomers() {
@@ -177,7 +248,7 @@ public class DataSeeder implements CommandLineRunner {
         e.setFirstName(fn);
         e.setLastName(ln);
         e.setUsername(un);
-        e.setPassword(pw);
+        e.setPassword(passwordEncoder.encode(pw));
         e.setRole(role);
         e.setSpecialty(spec);
         e.setPhone(phone);
@@ -194,7 +265,7 @@ public class DataSeeder implements CommandLineRunner {
         r.setFirstName(fn);
         r.setLastName(ln);
         r.setUsername(un);
-        r.setPassword(pw);
+        r.setPassword(passwordEncoder.encode(pw));
         r.setPhone(phone);
         r.setLocation(loc);
         r.setStatus(status);
@@ -206,10 +277,11 @@ public class DataSeeder implements CommandLineRunner {
         c.setFirstName(fn);
         c.setLastName(ln);
         c.setUsername(un);
-        c.setPassword(pw);
+        c.setPassword(passwordEncoder.encode(pw));
         c.setEmail(email);
         c.setPhone(phone);
         c.setGender(gender);
+        c.setNeedsPasswordSetup(false);
         return c;
     }
 

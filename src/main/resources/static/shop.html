@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
 </head>
 
@@ -185,24 +186,24 @@
             }
             grid.innerHTML = products.map(p => {
                 const art = getCategoryArt(p.category, p.name);
-                const imgSrc = p.imageBase64 || p.image || '';
-                const stockText = (p.quantity || 0) > 10 ? 'In Stock' : ((p.quantity || 0) > 0 ? `${p.quantity} left` : 'Out of Stock');
-                const safeName = String(p.name || '').replace(/'/g, "\\'");
+                const imgSrc = safeImageSrc(p.imageBase64 || p.image || '');
+                const stockText = (p.quantity || 0) > 10 ? 'In Stock' : ((p.quantity || 0) > 0 ? `${Number(p.quantity)} left` : 'Out of Stock');
+                const pid = Number(p.id);
                 return `
                     <article class="store-card">
                         <div class="store-thumb ${imgSrc ? '' : art.cls}">
-                            <span class="store-stock-chip">${stockText}</span>
+                            <span class="store-stock-chip">${escapeHtml(stockText)}</span>
                             ${imgSrc
-                                ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy">`
+                                ? `<img src="${imgSrc}" alt="${escapeHtml(p.name)}" loading="lazy">`
                                 : `<div class="store-art-icon"><i class="fa-solid ${art.icon}"></i></div>`}
                         </div>
                         <div class="store-body">
-                            <div class="store-cat-label">${p.category || 'Pet Care'}</div>
-                            <h3 class="store-title">${p.name}</h3>
-                            <p class="store-desc">${p.description || 'Quality veterinary-grade pet supply.'}</p>
+                            <div class="store-cat-label">${escapeHtml(p.category || 'Pet Care')}</div>
+                            <h3 class="store-title">${escapeHtml(p.name)}</h3>
+                            <p class="store-desc">${escapeHtml(p.description || 'Quality veterinary-grade pet supply.')}</p>
                             <div class="store-footer">
                                 <div class="store-price">৳${Number(p.price || 0).toFixed(0)}</div>
-                                <button type="button" onclick="addToCart(${p.id}, '${safeName}', ${Number(p.price || 0)}, '${imgSrc}')" class="btn-add-cart">
+                                <button type="button" onclick="addToCartById(${pid})" class="btn-add-cart">
                                     <i class="fa-solid fa-plus"></i> Add
                                 </button>
                             </div>
@@ -210,6 +211,12 @@
                     </article>
                 `;
             }).join('');
+        }
+
+        function addToCartById(id) {
+            const p = allProducts.find(item => Number(item.id) === Number(id));
+            if (!p) return;
+            addToCart(Number(p.id), String(p.name || ''), Number(p.price || 0), safeImageSrc(p.imageBase64 || p.image || ''));
         }
 
         function addToCart(id, name, price, image) {
@@ -226,7 +233,7 @@
                 t.className = 'toast-item';
                 t.style.background = '#0f172a';
                 t.style.pointerEvents = 'auto';
-                t.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i><span>Added ${name}</span> <a href="/cart.html" style="color:#60a5fa; text-decoration:underline; margin-left:6px;">View Cart</a>`;
+                t.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i><span>Added ${escapeHtml(name)}</span> <a href="/cart.html" style="color:#60a5fa; text-decoration:underline; margin-left:6px;">View Cart</a>`;
                 box.appendChild(t);
                 setTimeout(() => t.remove(), 2500);
             }
@@ -257,29 +264,35 @@
                         grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">No pets available for adoption right now.</p></div>';
                         return;
                     }
-                    grid.innerHTML = data.map(p => {
-                        const safeName = String(p.name || '').replace(/'/g, "\\'");
+                    window._shopAdoptionPets = Array.isArray(data) ? data : [];
+                    grid.innerHTML = window._shopAdoptionPets.map(p => {
+                        const imgSrc = safeImageSrc(p.image);
                         return `
                             <article class="store-card">
-                                <div class="store-thumb ${p.image ? '' : 'store-art-pet'}">
+                                <div class="store-thumb ${imgSrc ? '' : 'store-art-pet'}">
                                     <span class="store-stock-chip" style="color:var(--success);">Available</span>
-                                    ${p.image
-                                        ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
+                                    ${imgSrc
+                                        ? `<img src="${imgSrc}" alt="${escapeHtml(p.name)}" loading="lazy">`
                                         : '<div class="store-art-icon"><i class="fa-solid fa-paw"></i></div>'}
                                 </div>
                                 <div class="store-body">
-                                    <div class="store-cat-label">${p.category}</div>
-                                    <h3 class="store-title">${p.name}</h3>
-                                    <p class="store-desc">${p.desc || 'Recovered pet looking for a caring family.'}</p>
+                                    <div class="store-cat-label">${escapeHtml(p.category)}</div>
+                                    <h3 class="store-title">${escapeHtml(p.name)}</h3>
+                                    <p class="store-desc">${escapeHtml(p.desc || 'Recovered pet looking for a caring family.')}</p>
                                     <div class="store-footer">
                                         <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Healthy</span>
-                                        <button type="button" onclick="openAdoptionModal(${p.id}, '${safeName}')" class="btn-add-cart">Apply</button>
+                                        <button type="button" onclick="openAdoptionModalById(${Number(p.id)})" class="btn-add-cart">Apply</button>
                                     </div>
                                 </div>
                             </article>
                         `;
                     }).join('');
                 });
+        }
+
+        function openAdoptionModalById(id) {
+            const p = (window._shopAdoptionPets || []).find(item => Number(item.id) === Number(id));
+            if (p) openAdoptionModal(Number(p.id), String(p.name || ''));
         }
 
         function openAdoptionModal(id, name) {

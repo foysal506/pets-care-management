@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
     <script src="/js/auth.js" defer></script>
     <style>
@@ -112,15 +113,9 @@
     </div>
 
     <script>
-        const getCookie = (name) => {
-            const value = `; ${document.cookie}`;
-            const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split(';').shift();
-        };
-
-        let doctorId = getCookie('doctorId');
-        let specialty = getCookie('specialty') || 'General';
-        let username = getCookie('user');
+        let doctorId = null;
+        let specialty = 'General';
+        let username = 'Doctor';
         let allCases = [];
 
         function lockPasswordButton() {
@@ -143,18 +138,9 @@
                 const meRes = await fetch('/api/auth/me');
                 const me = await meRes.json();
                 if (me.authenticated) {
-                    if (me.userId) {
-                        doctorId = String(me.userId);
-                        document.cookie = `doctorId=${doctorId}; path=/`;
-                    }
-                    if (me.specialty) {
-                        specialty = me.specialty;
-                        document.cookie = `specialty=${specialty}; path=/`;
-                    }
-                    if (me.username) {
-                        username = me.username;
-                        document.cookie = `user=${username}; path=/`;
-                    }
+                    if (me.userId) doctorId = String(me.userId);
+                    if (me.specialty) specialty = me.specialty;
+                    if (me.username) username = me.username;
                     if (me.passwordChanged) {
                         lockPasswordButton();
                     }
@@ -226,20 +212,22 @@
                 let statusClass = 'status-pending';
                 if (c.status === 'RescueRequested') statusClass = 'status-rescue';
                 if (c.status === 'Rescued' || c.status === 'Awaiting Doctor') statusClass = 'status-rescued';
+                const imgSrc = safeImageSrc(c.image);
+                const phone = safePhone(c.phone);
 
                 return `
                 <div class="card">
-                    ${c.image ? `<img src="${c.image}" alt="Animal photo" style="width:100%; height:190px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.9rem;">` : ''}
+                    ${imgSrc ? `<img src="${imgSrc}" alt="Animal photo" style="width:100%; height:190px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.9rem;">` : ''}
                     <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                        <span class="status-badge ${statusClass}">${c.status}</span>
-                        <span class="badge badge-info">${c.category} #${c.id}</span>
+                        <span class="status-badge ${statusClass}">${escapeHtml(c.status)}</span>
+                        <span class="badge badge-info">${escapeHtml(c.category)} #${Number(c.id)}</span>
                     </div>
-                    <h3>${c.applicant}</h3>
-                    <p class="mb-1"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> <a href="tel:${c.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${c.phone}</a></p>
-                    <p class="mb-1"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${c.area} - ${c.location}</p>
-                    <p class="mb-2 p-2" style="background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.6rem;">${c.desc}</p>
+                    <h3>${escapeHtml(c.applicant)}</h3>
+                    <p class="mb-1"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> <a href="tel:${escapeHtml(phone)}" style="color:var(--primary); font-weight:600; text-decoration:none;">${escapeHtml(c.phone)}</a></p>
+                    <p class="mb-1"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${escapeHtml(c.area)} - ${escapeHtml(c.location)}</p>
+                    <p class="mb-2 p-2" style="background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.6rem;">${escapeHtml(c.desc)}</p>
                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                        <button type="button" onclick="assignToMe(${c.id})" class="btn-primary" style="flex:1"><i class="fa-solid fa-stethoscope"></i> Start Treatment</button>
+                        <button type="button" onclick="assignToMe(${Number(c.id)})" class="btn-primary" style="flex:1"><i class="fa-solid fa-stethoscope"></i> Start Treatment</button>
                     </div>
                 </div>
             `}).join('');
@@ -260,29 +248,32 @@
                     }
                     grid.innerHTML = data.map(p => {
                         const isDone = p.status === 'Completed' || p.status === 'Rejected';
+                        const tid = Number(p.treatmentId);
+                        const imgSrc = safeImageSrc(p.image);
+                        const phone = safePhone(p.phone);
                         return `
                         <div class="card">
-                            ${p.image ? `<img src="${p.image}" alt="Patient photo" style="width:100%; height:190px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.9rem;">` : ''}
+                            ${imgSrc ? `<img src="${imgSrc}" alt="Patient photo" style="width:100%; height:190px; object-fit:cover; border-radius:0.75rem; margin-bottom:0.9rem;">` : ''}
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
-                                <h3 style="margin:0;">${p.applicant}'s ${p.category}</h3>
-                                <span class="badge ${isDone ? 'badge-success' : 'badge-info'}">${p.status}</span>
+                                <h3 style="margin:0;">${escapeHtml(p.applicant)}'s ${escapeHtml(p.category)}</h3>
+                                <span class="badge ${isDone ? 'badge-success' : 'badge-info'}">${escapeHtml(p.status)}</span>
                             </div>
-                            <p class="mb-1"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> <a href="tel:${p.phone}" style="color:var(--primary); font-weight:600; text-decoration:none;">${p.phone}</a></p>
-                            <p class="mb-2"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${p.area} - ${p.location}</p>
+                            <p class="mb-1"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> <a href="tel:${escapeHtml(phone)}" style="color:var(--primary); font-weight:600; text-decoration:none;">${escapeHtml(p.phone)}</a></p>
+                            <p class="mb-2"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${escapeHtml(p.area)} - ${escapeHtml(p.location)}</p>
 
                             <div class="form-group">
                                 <label>Treatment Notes</label>
-                                <textarea id="notes-${p.treatmentId}" rows="3" placeholder="Add clinical notes..." class="form-control" ${isDone ? 'readonly' : ''}>${p.notes || ''}</textarea>
-                                ${!isDone ? `<button type="button" onclick="saveNotes(${p.treatmentId})" class="btn-outline-muted" style="margin-top:0.5rem; font-size:0.84rem; padding:0.4rem 0.85rem;">Save Notes</button>` : ''}
+                                <textarea id="notes-${tid}" rows="3" placeholder="Add clinical notes..." class="form-control" ${isDone ? 'readonly' : ''}>${escapeHtml(p.notes || '')}</textarea>
+                                ${!isDone ? `<button type="button" onclick="saveNotes(${tid})" class="btn-outline-muted" style="margin-top:0.5rem; font-size:0.84rem; padding:0.4rem 0.85rem;">Save Notes</button>` : ''}
                             </div>
 
-                            ${p.medicine ? `<p class="mb-2 p-2" style="background:rgba(37,99,235,0.12); color:var(--primary); border:1px solid rgba(37,99,235,0.25); border-radius:0.6rem;"><strong><i class="fa-solid fa-pills"></i> Prescribed:</strong> ${p.medicine}</p>` : ''}
+                            ${p.medicine ? `<p class="mb-2 p-2" style="background:rgba(37,99,235,0.12); color:var(--primary); border:1px solid rgba(37,99,235,0.25); border-radius:0.6rem;"><strong><i class="fa-solid fa-pills"></i> Prescribed:</strong> ${escapeHtml(p.medicine)}</p>` : ''}
 
                             ${isDone
                                 ? `<div class="badge badge-success" style="width:100%; text-align:center; padding:0.65rem;">Recovered &amp; Completed</div>`
                                 : `<div style="display:flex; gap:0.5rem; margin-top:1rem; flex-wrap:wrap;">
-                                    <button type="button" onclick="openMedicineModal(${p.treatmentId})" class="btn-outline-muted" style="flex:1"><i class="fa-solid fa-prescription-bottle-medical"></i> Prescribe</button>
-                                    <button type="button" onclick="markHealthy(${p.treatmentId})" class="btn-primary" style="flex:1; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark Healthy</button>
+                                    <button type="button" onclick="openMedicineModal(${tid})" class="btn-outline-muted" style="flex:1"><i class="fa-solid fa-prescription-bottle-medical"></i> Prescribe</button>
+                                    <button type="button" onclick="markHealthy(${tid})" class="btn-primary" style="flex:1; background:var(--secondary);"><i class="fa-solid fa-check-circle"></i> Mark Healthy</button>
                                    </div>`
                             }
                         </div>

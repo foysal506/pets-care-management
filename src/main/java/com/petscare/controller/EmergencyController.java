@@ -10,8 +10,11 @@ import com.petscare.repository.EmergencyApplicationRepository;
 import com.petscare.repository.EmployeeRepository;
 import com.petscare.repository.RescueTeamRepository;
 import com.petscare.repository.TreatmentRepository;
-import com.petscare.utils.SMSService;
+import com.petscare.security.InputValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -27,6 +30,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/emergency")
 public class EmergencyController {
+
+    private static final Logger logger = LoggerFactory.getLogger(EmergencyController.class);
 
     private static final Set<String> CANCELLABLE_STATUSES = Set.of(
             "emergency submitted",
@@ -80,10 +85,23 @@ public class EmergencyController {
     @PostMapping("/submit")
     public ResponseEntity<?> submitEmergency(@RequestBody Map<String, String> payload, Authentication auth) {
         try {
-            String area = payload.get("area");
-            String category = payload.get("animalCategory");
+            String applicantName = InputValidator.sanitizeSingleLine(payload.get("applicantName"), 150);
+            String phone = InputValidator.sanitizeSingleLine(payload.get("phone"), 20);
+            String category = InputValidator.sanitizeSingleLine(payload.get("animalCategory"), 100);
+            String description = InputValidator.sanitizeText(payload.get("description"), 3000);
+            String location = InputValidator.sanitizeSingleLine(payload.get("location"), 255);
+            String area = InputValidator.sanitizeSingleLine(payload.get("area"), 100);
+            String image = payload.get("image");
 
-            // 1. Find Rescue Team
+            if (applicantName.isEmpty() || !InputValidator.isValidPhone(phone) || location.isEmpty() || area.isEmpty()) {
+                return ResponseEntity.ok(Map.of("success", false,
+                        "message", "Applicant name, valid phone number, district, and area are required."));
+            }
+            if (!InputValidator.isValidOptionalImage(image)) {
+                return ResponseEntity.ok(Map.of("success", false,
+                        "message", "Invalid or oversized photo. Please upload a PNG/JPEG/WEBP image under 2MB."));
+            }
+
             List<RescueTeam> rescues = rescueRepo.findByLocationContainingIgnoreCaseAndStatus(area, "Active");
             if (rescues.isEmpty()) {
                 rescues = rescueRepo.findByLocationContainingIgnoreCaseAndStatus(area, "Off Duty");
@@ -96,15 +114,14 @@ public class EmergencyController {
             }
             RescueTeam assignedRescue = rescues.isEmpty() ? null : rescues.get(0);
 
-            // 2. Save Application tagged with authenticated Customer when applicable
             EmergencyApplication app = new EmergencyApplication();
-            app.setApplicantName(payload.get("applicantName"));
-            app.setPhone(payload.get("phone"));
-            app.setAnimalCategory(category);
-            app.setDescription(payload.get("description"));
-            app.setLocation(payload.get("location"));
+            app.setApplicantName(applicantName);
+            app.setPhone(phone);
+            app.setAnimalCategory(category.isEmpty() ? "Other" : category);
+            app.setDescription(description);
+            app.setLocation(location);
             app.setArea(area);
-            app.setImageBase64(payload.get("image"));
+            app.setImageBase64(image != null ? image.trim() : null);
             if (assignedRescue != null) {
                 app.setAssignedRescueId(assignedRescue.getId());
             }
@@ -113,7 +130,6 @@ public class EmergencyController {
             }
             emergencyRepo.save(app);
 
-            // 3. Create Treatment — assign rescue now, doctor assigned AFTER rescue completes
             Treatment treatment = new Treatment();
             treatment.setEmergencyAppId(app.getId());
             if (assignedRescue != null) {
@@ -135,7 +151,7 @@ public class EmergencyController {
             responseMap.put("success", true);
             responseMap.put("message", "Emergency application submitted successfully! App ID: #" + app.getId());
             responseMap.put("id", app.getId());
-            responseMap.put("category", category);
+            responseMap.put("category", app.getAnimalCategory());
             responseMap.put("assignedRescueName", rescueName);
             responseMap.put("assignedRescuePhone", rescuePhone);
             responseMap.put("assignedRescueLocation", rescueLocation);
@@ -146,8 +162,8 @@ public class EmergencyController {
 
             return ResponseEntity.ok(responseMap);
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+            logger.error("Failed to submit emergency request", e);
+            return ResponseEntity.ok(Map.of("success", false, "message", "Could not submit emergency request."));
         }
     }
 
@@ -229,10 +245,12 @@ public class EmergencyController {
     @PostMapping("/{id}/cancel")
     public ResponseEntity<?> cancelEmergency(@PathVariable("id") Integer id, Authentication auth) {
         try {
-            boolean canCancel = auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
-                    .anyMatch(a -> "ROLE_RESCUE".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
-            if (!canCancel) {
-                return ResponseEntity.ok(Map.of("success", false,
+            boolean isAdmin = auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+            boolean isRescue = auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_RESCUE".equals(a.getAuthority()));
+            if (!isAdmin && !isRescue) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("success", false,
                         "message", "Only Rescue Team or Admin can cancel an emergency request."));
             }
 
@@ -248,6 +266,15 @@ public class EmergencyController {
                 created.setRescueId(app.getAssignedRescueId());
                 return created;
             });
+
+            if (!isAdmin) {
+                Optional<RescueTeam> callerRescue = rescueRepo.findByUsername(auth.getName());
+                if (callerRescue.isEmpty()
+                        || (t.getRescueId() != null && !callerRescue.get().getId().equals(t.getRescueId()))) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("success", false,
+                            "message", "This emergency request is assigned to another rescue member."));
+                }
+            }
 
             String currentStatus = t.getStatus() != null ? t.getStatus() : "Emergency Submitted";
             if (!isCancellableStatus(currentStatus)) {
@@ -266,8 +293,8 @@ public class EmergencyController {
                     "message", "Emergency request #" + id + " has been cancelled.",
                     "status", "Cancelled"));
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.ok(Map.of("success", false, "message", "Error cancelling request: " + e.getMessage()));
+            logger.error("Error cancelling emergency {}", id, e);
+            return ResponseEntity.ok(Map.of("success", false, "message", "Error cancelling request."));
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.petscare.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
@@ -22,6 +23,7 @@ public class Customer {
     @Column(name = "UserName", nullable = false)
     private String username;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "Password", nullable = false)
     private String password;
 
@@ -30,6 +32,9 @@ public class Customer {
 
     @Column(name = "Email")
     private String email;
+
+    @Column(name = "NeedsPasswordSetup")
+    private Boolean needsPasswordSetup;
 
     // Getters and Setters
     public Integer getId() {
@@ -94,5 +99,13 @@ public class Customer {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public Boolean getNeedsPasswordSetup() {
+        return needsPasswordSetup;
+    }
+
+    public void setNeedsPasswordSetup(Boolean needsPasswordSetup) {
+        this.needsPasswordSetup = needsPasswordSetup;
     }
 }

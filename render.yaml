@@ -6,6 +6,10 @@ services:
     envVars:
       - key: PORT
         value: "8080"
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
       - key: SPRING_JPA_HIBERNATE_DDL_AUTO
         value: update
       - key: MYSQL_SSL_MODE
@@ -19,4 +23,14 @@ services:
       - key: MYSQLUSER
         sync: false
       - key: MYSQLPASSWORD
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: SMS_API_KEY
+        sync: false
+      - key: SMS_SENDER_ID
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: APP_BASE_URL
         sync: false

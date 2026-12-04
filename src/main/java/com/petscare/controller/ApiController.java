@@ -4,7 +4,9 @@ import com.petscare.entity.Medicine;
 import com.petscare.entity.Order;
 import com.petscare.entity.Pet;
 import com.petscare.repository.*;
-import com.petscare.utils.SMSService;
+import com.petscare.security.InputValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -18,18 +20,28 @@ import java.util.Optional;
 @RequestMapping("/api")
 public class ApiController {
 
+    private static final Logger logger = LoggerFactory.getLogger(ApiController.class);
+
     @Autowired
     private MedicineRepository medicineRepo;
     @Autowired
-    private EmergencyApplicationRepository emergencyRepo; // For track
+    private EmergencyApplicationRepository emergencyRepo;
     @Autowired
-    private TreatmentRepository treatmentRepo; // For track status
+    private TreatmentRepository treatmentRepo;
     @Autowired
     private OrderRepository orderRepo;
     @Autowired
     private PetRepository petRepo;
     @Autowired
     private CustomerRepository customerRepo;
+
+    private boolean isStaffOrAdmin(Authentication auth) {
+        return auth != null && auth.isAuthenticated() && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())
+                        || "ROLE_DOCTOR".equals(a.getAuthority())
+                        || "ROLE_RESCUE".equals(a.getAuthority())
+                        || "ROLE_EMPLOYEE".equals(a.getAuthority()));
+    }
 
     @GetMapping("/medicines/list")
     public List<Medicine> getMedicines() {
@@ -44,20 +56,20 @@ public class ApiController {
             String phone = payload.get("phone");
 
             Optional<com.petscare.entity.EmergencyApplication> appOpt = Optional.empty();
+            boolean searchedByNamePhone = false;
 
-            // 1. Try to find by ID first if provided
-            if (idStr != null && !idStr.isEmpty()) {
+            if (idStr != null && !idStr.isBlank()) {
                 try {
-                    Integer id = Integer.parseInt(idStr);
+                    Integer id = Integer.parseInt(idStr.trim());
                     appOpt = emergencyRepo.findById(id);
                 } catch (NumberFormatException e) {
-                    // Invalid ID format, ignore
+                    // Ignore invalid integer format
                 }
             }
 
-            // 2. If no ID match, try Name + Phone (Get LATEST)
-            if (appOpt.isEmpty() && name != null && phone != null) {
+            if (appOpt.isEmpty() && name != null && !name.isBlank() && phone != null && !phone.isBlank()) {
                 appOpt = emergencyRepo.findTopByApplicantNameIgnoreCaseAndPhoneOrderByIdDesc(name.trim(), phone.trim());
+                searchedByNamePhone = true;
             }
 
             if (appOpt.isEmpty()) {
@@ -67,10 +79,22 @@ public class ApiController {
 
             var app = appOpt.get();
 
-            // Find the treatment record for this emergency application via direct indexed lookup
+            // Prevent IDOR enumeration across unrelated customer accounts
+            if (!isStaffOrAdmin(auth)) {
+                boolean isOwner = EmergencyController.isOwnerOrAdmin(app.getCustomerId(), app.getPhone(), auth, customerRepo);
+                boolean matchedByNameAndPhone = searchedByNamePhone
+                        && name != null && phone != null
+                        && app.getApplicantName() != null && app.getApplicantName().equalsIgnoreCase(name.trim())
+                        && app.getPhone() != null && app.getPhone().trim().equals(phone.trim());
+                if (!isOwner && !matchedByNameAndPhone) {
+                    return ResponseEntity
+                            .ok(Map.of("success", false, "message", "No application found with these details."));
+                }
+            }
+
             var treatment = treatmentRepo.findByEmergencyAppId(app.getId());
 
-            String status = "Emergency Submitted"; // Default
+            String status = "Emergency Submitted";
             String updated = app.getApplicationDate() != null ? app.getApplicationDate().toString() : "N/A";
 
             if (treatment.isPresent()) {
@@ -79,16 +103,14 @@ public class ApiController {
                 updated = t.getLastUpdated() != null ? t.getLastUpdated().toString() : updated;
             }
 
-            boolean canCancel = false; // Cancellation is handled by Rescue Team / Admin only
-
             return ResponseEntity.ok(Map.of(
                     "success", true,
                     "id", app.getId(),
                     "status", status,
                     "updated", updated,
-                    "canCancel", canCancel));
+                    "canCancel", false));
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error tracking emergency application", e);
             return ResponseEntity.ok(Map.of("success", false, "message", "Error tracking application"));
         }
     }
@@ -102,21 +124,21 @@ public class ApiController {
     public ResponseEntity<?> updateOrderStatus(@RequestBody Map<String, String> payload) {
         try {
             Integer id = Integer.parseInt(payload.get("orderId"));
+            String status = InputValidator.sanitizeSingleLine(payload.get("status"), 50);
+            if (!InputValidator.ALLOWED_ORDER_STATUSES.contains(status)) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "Invalid order status."));
+            }
             Optional<Order> orderOpt = orderRepo.findById(id);
             if (orderOpt.isPresent()) {
                 Order order = orderOpt.get();
-                order.setStatus(payload.get("status"));
-                // tracking number logic if needed
+                order.setStatus(status);
                 orderRepo.save(order);
-
-                // SMS logic here
-
                 return ResponseEntity.ok(Map.of("success", true));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error updating employee order status", e);
         }
-        return ResponseEntity.ok(Map.of("success", false));
+        return ResponseEntity.ok(Map.of("success", false, "message", "Could not update order status."));
     }
 
     @GetMapping("/client/pets")

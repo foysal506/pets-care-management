@@ -1,8 +1,12 @@
 package com.petscare.utils;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -12,7 +16,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 public class SMSService {
-    private static final String API_URL = "http://bulksmsbd.net/api/smsapi";
+    private static final Logger logger = LoggerFactory.getLogger(SMSService.class);
+    private static final String DEFAULT_API_URL = "http://bulksmsbd.net/api/smsapi";
+    private static String apiUrl;
     private static String apiKey;
     private static String senderId;
 
@@ -21,11 +27,13 @@ public class SMSService {
     }
 
     private static void loadConfig() {
-        // Try environment variables first (for Docker deployment)
+        apiUrl = System.getenv("SMS_API_URL");
+        if (apiUrl == null || apiUrl.isBlank()) {
+            apiUrl = DEFAULT_API_URL;
+        }
         apiKey = System.getenv("SMS_API_KEY");
         senderId = System.getenv("SMS_SENDER_ID");
 
-        // Fall back to properties file if environment variables not set
         if (apiKey == null || senderId == null) {
             Properties prop = new Properties();
             try (FileInputStream input = new FileInputStream("sms_config.properties")) {
@@ -36,36 +44,38 @@ public class SMSService {
                 if (senderId == null) {
                     senderId = prop.getProperty("sender_id");
                 }
-                System.out.println("ℹ️  Loaded SMS config from sms_config.properties");
+                logger.info("Loaded SMS config from sms_config.properties");
             } catch (IOException ex) {
-                System.err.println("⚠️  Could not load sms_config.properties: " + ex.getMessage());
-                System.err.println("ℹ️  Set SMS_API_KEY and SMS_SENDER_ID environment variables for Docker deployment");
+                logger.warn("SMS config file not found; set SMS_API_KEY and SMS_SENDER_ID environment variables");
             }
         } else {
-            System.out.println("ℹ️  Loaded SMS config from environment variables");
+            logger.info("Loaded SMS config from environment variables");
         }
     }
 
-    public static void sendSMS(String phone, String message) {
-        System.out.println("╔═══════════════════════════════════════════════════════════════════════════");
-        System.out.println("║ 📱 SMS SERVICE - BULK SMS BD");
-        System.out.println("║═══════════════════════════════════════════════════════════════════════════");
-        System.out.println("║ 📞 Phone       │ " + phone);
-        System.out.println("║ 💬 Message     │ " + message);
-        System.out.println("║ 🔑 Sender ID   │ " + (senderId != null ? senderId : "NOT CONFIGURED"));
+    private static String maskPhone(String phone) {
+        if (phone == null || phone.length() < 4) {
+            return "***";
+        }
+        return phone.substring(0, Math.min(3, phone.length())) + "****" + phone.substring(phone.length() - 2);
+    }
 
-        if (apiKey == null || senderId == null) {
-            System.out.println("║─────────────────────────────────────────────────────────────────────────");
-            System.out.println("║ ❌ ERROR       │ SMS Configuration missing. Check sms_config.properties");
-            System.out.println("╚═══════════════════════════════════════════════════════════════════════════");
-            System.out.println("");
+    public static void sendSMS(String phone, String message) {
+        if (apiKey == null || apiKey.isBlank() || apiKey.startsWith("REPLACE_WITH_")
+                || senderId == null || senderId.isBlank()) {
+            logger.warn("SMS skipped: SMS credentials are not configured.");
+            return;
+        }
+        if (phone == null || phone.isBlank() || message == null || message.isBlank()) {
             return;
         }
 
         try {
-            URL url = new URL(API_URL);
+            URL url = new URL(apiUrl);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
+            conn.setConnectTimeout(10_000);
+            conn.setReadTimeout(10_000);
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
 
@@ -74,40 +84,25 @@ public class SMSService {
                     "&number=" + URLEncoder.encode(phone, StandardCharsets.UTF_8) +
                     "&message=" + URLEncoder.encode(message, StandardCharsets.UTF_8);
 
-            System.out.println("║─────────────────────────────────────────────────────────────────────────");
-            System.out.println("║ 🌐 API Endpoint│ " + API_URL);
-            System.out.println("║ 📡 Sending...  │ POST Request");
-
             try (OutputStream os = conn.getOutputStream()) {
                 byte[] input = urlParameters.getBytes(StandardCharsets.UTF_8);
                 os.write(input, 0, input.length);
             }
 
             int responseCode = conn.getResponseCode();
-            String statusIcon = responseCode >= 200 && responseCode < 300 ? "✅" : "❌";
-
-            System.out.println("║─────────────────────────────────────────────────────────────────────────");
-            System.out.println("║ " + statusIcon + " HTTP Status │ " + responseCode);
-
-            try (BufferedReader br = new BufferedReader(
-                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                StringBuilder response = new StringBuilder();
-                String responseLine;
-                while ((responseLine = br.readLine()) != null) {
-                    response.append(responseLine.trim());
+            InputStream stream = responseCode >= 200 && responseCode < 300 ? conn.getInputStream() : conn.getErrorStream();
+            StringBuilder response = new StringBuilder();
+            if (stream != null) {
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    String responseLine;
+                    while ((responseLine = br.readLine()) != null) {
+                        response.append(responseLine.trim());
+                    }
                 }
-                System.out.println("║ 📥 API Response│ " + response.toString());
             }
-
-            System.out.println("╚═══════════════════════════════════════════════════════════════════════════");
-            System.out.println("");
-
+            logger.info("SMS sent to {} -> HTTP {} ({})", maskPhone(phone), responseCode, response);
         } catch (Exception e) {
-            System.out.println("║─────────────────────────────────────────────────────────────────────────");
-            System.out.println("║ ❌ EXCEPTION   │ " + e.getMessage());
-            System.out.println("╚═══════════════════════════════════════════════════════════════════════════");
-            System.out.println("");
-            e.printStackTrace();
+            logger.error("Failed to send SMS to {}: {}", maskPhone(phone), e.getMessage());
         }
     }
 }

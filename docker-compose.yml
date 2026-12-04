@@ -1,21 +1,19 @@
 version: '3.8'
 
 services:
-  # MySQL Database Service (Carries your data!)
   mysql:
     image: mysql:8.0
     container_name: petscare-mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: PetsCare
-      MYSQL_USER: petscare_user
-      MYSQL_PASSWORD: petscare_pass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-PetsCare}
+      MYSQL_USER: ${MYSQL_USER:-petscare_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      # This performs the Magic: Auto-loads your database on first run
       - ./db_init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       - petscare-network
@@ -24,9 +22,7 @@ services:
       timeout: 20s
       retries: 10
 
-  # Spring Boot Application Service
   app:
-    # Build from source for maximum compatibility
     build: .
     image: my-client-app:latest
     container_name: petscare-app
@@ -35,17 +31,17 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      # Connects automatically to the 'mysql' service above
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/PetsCare?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: petscare_user
-      SPRING_DATASOURCE_PASSWORD: petscare_pass
-      # Ensure tables are updated if code changes
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-PetsCare}?sslMode=PREFERRED&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-petscare_user}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-
-      # AUTOMATIC SMS CONFIGURATION
-      # No need to set these manually on the new machine!
-      SMS_API_KEY: RxE3j0OrkkWS8hYUPmRs
-      SMS_SENDER_ID: 8809617631158
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+      SMS_API_KEY: ${SMS_API_KEY:-}
+      SMS_SENDER_ID: ${SMS_SENDER_ID:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     ports:
       - "8080:8080"
     networks:

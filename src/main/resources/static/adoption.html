@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
 </head>
 
@@ -143,27 +144,36 @@
                 return;
             }
 
-            grid.innerHTML = list.map(pet => `
+            grid.innerHTML = list.map(pet => {
+                const imgSrc = safeImageSrc(pet.image);
+                const petId = Number(pet.id);
+                return `
                 <article class="store-card">
-                    <div class="store-thumb ${pet.image ? '' : 'store-art-pet'}">
+                    <div class="store-thumb ${imgSrc ? '' : 'store-art-pet'}">
                         <span class="store-stock-chip" style="color:var(--success);">Available</span>
-                        ${pet.image
-                            ? `<img src="${pet.image}" alt="${pet.name}" loading="lazy">`
+                        ${imgSrc
+                            ? `<img src="${imgSrc}" alt="${escapeHtml(pet.name)}" loading="lazy">`
                             : `<div class="store-art-icon"><i class="fa-solid fa-paw"></i></div>`}
                     </div>
                     <div class="store-body">
-                        <div class="store-cat-label">${pet.category}</div>
-                        <h3 class="store-title">${pet.name}</h3>
-                        <p class="store-desc">${pet.desc || pet.description || 'Healthy, vaccinated and looking for a caring family.'}</p>
+                        <div class="store-cat-label">${escapeHtml(pet.category)}</div>
+                        <h3 class="store-title">${escapeHtml(pet.name)}</h3>
+                        <p class="store-desc">${escapeHtml(pet.desc || pet.description || 'Healthy, vaccinated and looking for a caring family.')}</p>
                         <div class="store-footer">
                             <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Doctor Cleared</span>
-                            <button type="button" onclick="openAdoptModal(${pet.id}, '${String(pet.name || '').replace(/'/g, "\\\\'")}')" class="btn-add-cart" style="background:var(--secondary);">
+                            <button type="button" onclick="openAdoptModalById(${petId})" class="btn-add-cart" style="background:var(--secondary);">
                                 <i class="fa-solid fa-heart"></i> Adopt Me
                             </button>
                         </div>
                     </div>
                 </article>
-            `).join('');
+            `;
+            }).join('');
+        }
+
+        function openAdoptModalById(id) {
+            const pet = allPets.find(item => Number(item.id) === Number(id));
+            if (pet) openAdoptModal(Number(pet.id), String(pet.name || ''));
         }
 
         function openAdoptModal(id, name) {

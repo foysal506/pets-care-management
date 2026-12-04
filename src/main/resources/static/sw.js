@@ -1,4 +1,4 @@
-const CACHE_NAME = 'petscare-v8';
+const CACHE_NAME = 'petscare-v9';
 const STATIC_ASSETS = [
   '/login.html',
   '/register.html',
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/js/security.js',
   '/js/pwa.js',
   '/js/auth.js'
 ];

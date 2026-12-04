@@ -6,3 +6,7 @@ target/
 *.iml
 .DS_Store
 *.log
+.env
+sms_config.properties
+*.pem
+*.key

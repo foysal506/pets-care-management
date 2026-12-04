@@ -15,6 +15,7 @@
     <meta name="apple-mobile-web-app-title" content="Pets Care">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
     <script src="/js/auth.js" defer></script>
     <style>
@@ -486,7 +487,7 @@
             el.className = 'toast-item';
             el.style.background = '#0f172a';
             el.style.pointerEvents = 'auto';
-            el.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i><span>${text}</span> <a href="/cart.html" style="color:#60a5fa; text-decoration:underline; margin-left:6px;">View Cart</a>`;
+            el.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i><span>${escapeHtml(text)}</span> <a href="/cart.html" style="color:#60a5fa; text-decoration:underline; margin-left:6px;">View Cart</a>`;
             box.appendChild(el);
             setTimeout(() => el.remove(), 2600);
         }
@@ -539,25 +540,25 @@
             const shown = list.slice(0, 8);
             grid.innerHTML = shown.map(p => {
                 const art = getCategoryArtClass(p.category, p.name);
-                const imgSrc = p.imageBase64 || p.image || '';
-                const stockLabel = (p.quantity || 0) > 10 ? 'In Stock' : ((p.quantity || 0) > 0 ? `${p.quantity} left` : 'Out of Stock');
-                const safeName = String(p.name || '').replace(/'/g, "\\'");
+                const imgSrc = safeImageSrc(p.imageBase64 || p.image || '');
+                const stockLabel = (p.quantity || 0) > 10 ? 'In Stock' : ((p.quantity || 0) > 0 ? `${Number(p.quantity)} left` : 'Out of Stock');
+                const pid = Number(p.id);
                 return `
                     <article class="store-card">
                         <div class="store-thumb ${imgSrc ? '' : art.cls}">
-                            <span class="store-stock-chip">${stockLabel}</span>
+                            <span class="store-stock-chip">${escapeHtml(stockLabel)}</span>
                             ${imgSrc
-                                ? `<img src="${imgSrc}" alt="${p.name}" loading="lazy">`
+                                ? `<img src="${imgSrc}" alt="${escapeHtml(p.name)}" loading="lazy">`
                                 : `<div class="store-art-icon"><i class="fa-solid ${art.icon}"></i></div>`}
                         </div>
                         <div class="store-body">
-                            <div class="store-cat-label">${p.category || 'Pet Care'}</div>
-                            <h3 class="store-title">${p.name}</h3>
-                            <p class="store-desc">${p.description || 'Quality veterinary-approved pet essential.'}</p>
+                            <div class="store-cat-label">${escapeHtml(p.category || 'Pet Care')}</div>
+                            <h3 class="store-title">${escapeHtml(p.name)}</h3>
+                            <p class="store-desc">${escapeHtml(p.description || 'Quality veterinary-approved pet essential.')}</p>
                             <div class="store-footer">
                                 <span class="store-price">৳${Number(p.price || 0).toFixed(0)}</span>
                                 <button type="button" class="btn-add-cart"
-                                    onclick="addHomeToCart(${p.id}, '${safeName}', ${Number(p.price || 0)}, '${imgSrc}')">
+                                    onclick="addHomeToCartById(${pid})">
                                     <i class="fa-solid fa-plus"></i> Add
                                 </button>
                             </div>
@@ -565,6 +566,12 @@
                     </article>
                 `;
             }).join('');
+        }
+
+        function addHomeToCartById(id) {
+            const p = homeProducts.find(item => Number(item.id) === Number(id));
+            if (!p) return;
+            addHomeToCart(Number(p.id), String(p.name || ''), Number(p.price || 0), safeImageSrc(p.imageBase64 || p.image || ''));
         }
 
         function addHomeToCart(id, name, price, image) {
@@ -587,18 +594,20 @@
                         grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">All pets have found happy homes! Check back soon.</p></div>';
                         return;
                     }
-                    grid.innerHTML = list.map(p => `
+                    grid.innerHTML = list.map(p => {
+                        const imgSrc = safeImageSrc(p.image);
+                        return `
                         <article class="store-card">
-                            <div class="store-thumb ${p.image ? '' : 'store-art-pet'}">
+                            <div class="store-thumb ${imgSrc ? '' : 'store-art-pet'}">
                                 <span class="store-stock-chip" style="color:var(--success);">Available</span>
-                                ${p.image
-                                    ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
+                                ${imgSrc
+                                    ? `<img src="${imgSrc}" alt="${escapeHtml(p.name)}" loading="lazy">`
                                     : `<div class="store-art-icon"><i class="fa-solid fa-paw"></i></div>`}
                             </div>
                             <div class="store-body">
-                                <div class="store-cat-label">${p.category || 'Pet'}</div>
-                                <h3 class="store-title">${p.name}</h3>
-                                <p class="store-desc">${p.desc || 'Healthy, vaccinated and looking for a caring family.'}</p>
+                                <div class="store-cat-label">${escapeHtml(p.category || 'Pet')}</div>
+                                <h3 class="store-title">${escapeHtml(p.name)}</h3>
+                                <p class="store-desc">${escapeHtml(p.desc || 'Healthy, vaccinated and looking for a caring family.')}</p>
                                 <div class="store-footer">
                                     <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Ready to adopt</span>
                                     <a href="/adoption.html" class="btn-add-cart" style="text-decoration:none; background:var(--secondary);">
@@ -607,7 +616,8 @@
                                 </div>
                             </div>
                         </article>
-                    `).join('');
+                    `;
+                    }).join('');
                 })
                 .catch(() => {});
         }

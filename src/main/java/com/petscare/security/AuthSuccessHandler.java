@@ -1,13 +1,15 @@
 package com.petscare.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petscare.entity.Employee;
 import com.petscare.repository.EmployeeRepository;
 import com.petscare.repository.RescueTeamRepository;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 
 @Component
@@ -25,6 +28,21 @@ public class AuthSuccessHandler implements AuthenticationSuccessHandler {
     @Autowired
     private RescueTeamRepository rescueRepository;
 
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    private void addSecureCookie(HttpServletRequest request, HttpServletResponse response, String name, String value) {
+        if (value == null) {
+            return;
+        }
+        ResponseCookie cookie = ResponseCookie.from(name, value)
+                .httpOnly(true)
+                .secure(request.isSecure())
+                .sameSite("Lax")
+                .path("/")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
@@ -33,37 +51,36 @@ public class AuthSuccessHandler implements AuthenticationSuccessHandler {
         String role = authorities.isEmpty() ? "" : authorities.iterator().next().getAuthority();
         String redirectUrl = "/index.html";
 
-        // Set common cookies
-        response.addCookie(new Cookie("user", username));
+        addSecureCookie(request, response, "user", username);
 
-        if (role.equals("ROLE_ADMIN")) {
+        if ("ROLE_ADMIN".equals(role)) {
             redirectUrl = "/admin.html";
-            response.addCookie(new Cookie("type", "admin"));
-        } else if (role.equals("ROLE_DOCTOR")) {
+            addSecureCookie(request, response, "type", "admin");
+        } else if ("ROLE_DOCTOR".equals(role)) {
             redirectUrl = "/doctor.html";
-            response.addCookie(new Cookie("type", "doctor"));
-
+            addSecureCookie(request, response, "type", "doctor");
             Optional<Employee> doc = employeeRepository.findByUsername(username);
             if (doc.isPresent()) {
-                response.addCookie(new Cookie("role", doc.get().getRole()));
-                response.addCookie(new Cookie("specialty", doc.get().getSpecialty()));
-                response.addCookie(new Cookie("doctorId", String.valueOf(doc.get().getId())));
-
-                if ("Rescue".equalsIgnoreCase(doc.get().getRole())) {
-                    redirectUrl = "/rescue.html";
-                }
+                addSecureCookie(request, response, "role", doc.get().getRole());
+                addSecureCookie(request, response, "specialty", doc.get().getSpecialty());
+                addSecureCookie(request, response, "doctorId", String.valueOf(doc.get().getId()));
             }
-        } else if (role.equals("ROLE_RESCUE")) {
+        } else if ("ROLE_EMPLOYEE".equals(role)) {
+            redirectUrl = "/employee.html";
+            addSecureCookie(request, response, "type", "employee");
+        } else if ("ROLE_RESCUE".equals(role)) {
             redirectUrl = "/rescue.html";
-            response.addCookie(new Cookie("type", "rescue"));
+            addSecureCookie(request, response, "type", "rescue");
             rescueRepository.findByUsername(username).ifPresent(r ->
-                    response.addCookie(new Cookie("rescueId", String.valueOf(r.getId()))));
+                    addSecureCookie(request, response, "rescueId", String.valueOf(r.getId())));
         } else {
             redirectUrl = "/index.html";
-            response.addCookie(new Cookie("type", "customer"));
+            addSecureCookie(request, response, "type", "customer");
         }
 
         response.setContentType("application/json");
-        response.getWriter().write("{\"success\":true, \"redirect\":\"" + redirectUrl + "\"}");
+        response.getWriter().write(objectMapper.writeValueAsString(Map.of(
+                "success", true,
+                "redirect", redirectUrl)));
     }
 }

@@ -1,19 +1,6 @@
 (function () {
-  window.setAuthCookies = function (username, res) {
-    const uname = res.username || username || '';
-    document.cookie = `user=${uname}; path=/`;
-    if (res.userId != null) {
-      document.cookie = `userId=${res.userId}; path=/`;
-    }
-    if (res.type === 'doctor') {
-      document.cookie = `doctorId=${res.userId}; path=/`;
-      document.cookie = `specialty=${res.specialty || 'General'}; path=/`;
-    } else if (res.type === 'rescue') {
-      document.cookie = `rescueId=${res.userId}; path=/`;
-    } else if (res.type === 'customer') {
-      document.cookie = `customerId=${res.userId}; path=/`;
-    }
-  };
+  // Server-side HttpOnly session manages identity; do not write client-accessible identity cookies.
+  window.setAuthCookies = function () {};
 
   function showAuthError(errorElId, msg) {
     const el = errorElId ? document.getElementById(errorElId) : null;
@@ -34,7 +21,6 @@
       .then((r) => r.json())
       .then((res) => {
         if (res.success) {
-          window.setAuthCookies(res.username, res);
           window.location.href = res.redirect || '/index.html';
         } else {
           showAuthError(errorElId, res.message || 'Google Sign-In failed.');
@@ -83,7 +69,7 @@
           container.querySelector('button').addEventListener('click', () => {
             showAuthError(
               errorElId,
-              'Google Sign-In needs GOOGLE_CLIENT_ID set in Render Environment Variables. Use Customer Sign Up below or add GOOGLE_CLIENT_ID to enable 1-tap Google login.'
+              'Google Sign-In needs GOOGLE_CLIENT_ID configured on the server. Use Customer Sign Up below.'
             );
           });
         }
@@ -91,7 +77,6 @@
       .catch(() => {});
   };
 
-  // Shared Change Password modal for Customer, Doctor, Rescue, and Admin portals
   window.openChangePasswordModal = function (needsPasswordSetup = false) {
     let modal = document.getElementById('sharedChangePasswordModal');
     if (!modal) {
@@ -105,7 +90,7 @@
             <i class="fa-solid fa-key"></i>
           </div>
           <h2 class="text-center mb-1" style="color:var(--text-primary);">Change Password</h2>
-          <p class="text-center text-muted mb-3" style="font-size:0.88rem;">Update your account login password</p>
+          <p class="text-center text-muted mb-3" style="font-size:0.88rem;">Use 8+ characters with letters and numbers</p>
           <form id="sharedChangePassForm">
             <div class="form-group" id="sharedCurrentPassWrap">
               <label>Current Password</label>
@@ -113,11 +98,11 @@
             </div>
             <div class="form-group">
               <label>New Password</label>
-              <input type="password" id="sharedNewPass" required minlength="4" class="form-control" placeholder="At least 4 characters">
+              <input type="password" id="sharedNewPass" required minlength="8" maxlength="72" class="form-control" placeholder="8+ chars (letters & numbers)">
             </div>
             <div class="form-group">
               <label>Confirm New Password</label>
-              <input type="password" id="sharedConfirmPass" required minlength="4" class="form-control" placeholder="Re-enter new password">
+              <input type="password" id="sharedConfirmPass" required minlength="8" maxlength="72" class="form-control" placeholder="Re-enter new password">
             </div>
             <p id="sharedPassMsg" style="display:none; font-size:0.88rem; margin-bottom:0.75rem;"></p>
             <button type="submit" id="sharedPassBtn" class="btn-submit" style="width:100%; padding:0.85rem;">Update Password</button>
@@ -135,13 +120,14 @@
         const btn = document.getElementById('sharedPassBtn');
 
         msgEl.style.display = 'none';
-        if (newEl.value.length < 4) {
+        const npw = newEl.value;
+        if (npw.length < 8 || npw.length > 72 || !/[A-Za-z]/.test(npw) || !/[0-9]/.test(npw)) {
           msgEl.style.color = 'var(--danger, #dc2626)';
-          msgEl.textContent = 'New password must be at least 4 characters.';
+          msgEl.textContent = 'Password must be 8-72 characters with both letters and numbers.';
           msgEl.style.display = 'block';
           return;
         }
-        if (newEl.value !== confEl.value) {
+        if (npw !== confEl.value) {
           msgEl.style.color = 'var(--danger, #dc2626)';
           msgEl.textContent = 'New passwords do not match.';
           msgEl.style.display = 'block';
@@ -156,7 +142,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             currentPassword: curEl ? curEl.value : '',
-            newPassword: newEl.value,
+            newPassword: npw,
             confirmPassword: confEl.value
           })
         })

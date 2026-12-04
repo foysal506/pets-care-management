@@ -1,5 +1,6 @@
 package com.petscare.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
@@ -12,6 +13,7 @@ public class PaymentConfig {
     @Column(name = "StoreId")
     private String storeId;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "StorePassword")
     private String storePassword;
 

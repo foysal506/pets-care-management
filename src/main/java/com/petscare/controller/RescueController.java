@@ -8,13 +8,16 @@ import com.petscare.repository.EmergencyApplicationRepository;
 import com.petscare.repository.EmployeeRepository;
 import com.petscare.repository.RescueTeamRepository;
 import com.petscare.repository.TreatmentRepository;
+import com.petscare.security.InputValidator;
 import com.petscare.utils.SMSService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,6 +26,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/rescue")
 public class RescueController {
+
+    private static final Logger logger = LoggerFactory.getLogger(RescueController.class);
 
     @Autowired
     private TreatmentRepository treatmentRepo;
@@ -33,16 +38,12 @@ public class RescueController {
     @Autowired
     private EmployeeRepository employeeRepo;
 
-    @GetMapping("/my-missions")
-    public List<Map<String, Object>> getMyMissions(Authentication authentication) {
-        if (authentication == null) return List.of();
-        return rescueRepo.findByUsername(authentication.getName())
-                .map(r -> getMissions(r.getId()))
-                .orElse(List.of());
+    private boolean isAdmin(Authentication auth) {
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 
-    @GetMapping("/{id}/missions")
-    public List<Map<String, Object>> getMissions(@PathVariable("id") Integer rescueId) {
+    private List<Map<String, Object>> buildMissionList(Integer rescueId) {
         List<Treatment> treatments = treatmentRepo.findByRescueIdOrderByEmergencyAppIdDesc(rescueId);
         if (treatments.isEmpty()) {
             return List.of();
@@ -92,18 +93,56 @@ public class RescueController {
                 .collect(Collectors.toList());
     }
 
+    @GetMapping("/my-missions")
+    public List<Map<String, Object>> getMyMissions(Authentication authentication) {
+        if (authentication == null) return List.of();
+        return rescueRepo.findByUsername(authentication.getName())
+                .map(r -> buildMissionList(r.getId()))
+                .orElse(List.of());
+    }
+
+    @GetMapping("/{id}/missions")
+    public ResponseEntity<List<Map<String, Object>>> getMissions(
+            @PathVariable("id") Integer rescueId,
+            Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!isAdmin(auth)) {
+            Optional<RescueTeam> callerRescue = rescueRepo.findByUsername(auth.getName());
+            if (callerRescue.isEmpty() || !callerRescue.get().getId().equals(rescueId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+        }
+        return ResponseEntity.ok(buildMissionList(rescueId));
+    }
+
     @PostMapping("/complete/{id}")
-    public ResponseEntity<?> completeRescue(@PathVariable("id") Integer emergencyId) {
+    public ResponseEntity<?> completeRescue(@PathVariable("id") Integer emergencyId, Authentication auth) {
         try {
+            if (auth == null || !auth.isAuthenticated()) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("success", false, "message", "Please log in first."));
+            }
+            boolean admin = isAdmin(auth);
+            Optional<RescueTeam> callerRescue = rescueRepo.findByUsername(auth.getName());
+            if (!admin && callerRescue.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("success", false, "message", "Only Rescue Team or Admin can complete missions."));
+            }
+
             Optional<Treatment> tOpt = treatmentRepo.findByEmergencyAppId(emergencyId);
             if (tOpt.isPresent()) {
                 Treatment t = tOpt.get();
+                if (!admin && t.getRescueId() != null && !callerRescue.get().getId().equals(t.getRescueId())) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                            .body(Map.of("success", false, "message", "This mission is assigned to another rescue member."));
+                }
                 if ("Cancelled".equalsIgnoreCase(t.getStatus())) {
                     return ResponseEntity.ok(Map.of("success", false,
-                            "message", "This emergency request was cancelled by the applicant."));
+                            "message", "This emergency request was cancelled."));
                 }
 
-                // Get Rescue Member Name
                 String rescueName = "Rescue Team";
                 if (t.getRescueId() != null) {
                     Optional<RescueTeam> rOpt = rescueRepo.findById(t.getRescueId());
@@ -112,12 +151,10 @@ public class RescueController {
                     }
                 }
 
-                // 🩺 NOW assign a Doctor (rescue is done, hand off to doctor)
                 Optional<EmergencyApplication> appOpt = emergencyRepo.findById(emergencyId);
                 Employee assignedDoctor = null;
                 if (appOpt.isPresent()) {
                     String category = appOpt.get().getAnimalCategory();
-                    // Try to find doctor by specialty first, fallback to any doctor
                     List<Employee> doctors = employeeRepo.findByRoleAndSpecialty("Doctor", category);
                     if (doctors.isEmpty()) {
                         doctors = employeeRepo.findAll().stream()
@@ -127,16 +164,12 @@ public class RescueController {
                     if (!doctors.isEmpty()) {
                         assignedDoctor = doctors.get(0);
                         t.setDoctorId(assignedDoctor.getId());
-                        System.out.println("Doctor assigned after rescue: "
-                                + assignedDoctor.getFirstName() + " " + assignedDoctor.getLastName());
                     }
                 }
 
-                // Update treatment status: Rescued → waiting for doctor
                 t.setStatus("Awaiting Doctor");
                 treatmentRepo.save(t);
 
-                // Notify Doctor via SMS
                 if (assignedDoctor != null) {
                     try {
                         String msg = "PetsCare: Rescue completed by " + rescueName +
@@ -145,7 +178,7 @@ public class RescueController {
                         return ResponseEntity.ok(Map.of("success", true,
                                 "message", "Mission completed! Dr. " + assignedDoctor.getFirstName() + " notified."));
                     } catch (Exception smsEx) {
-                        System.err.println("SMS failed: " + smsEx.getMessage());
+                        logger.warn("Rescue completion SMS failed: {}", smsEx.getMessage());
                     }
                 }
 
@@ -153,7 +186,7 @@ public class RescueController {
                         "message", "Mission completed! Doctor will be assigned shortly."));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error completing rescue {}", emergencyId, e);
         }
         return ResponseEntity.ok(Map.of("success", false, "message", "Error completing mission"));
     }
@@ -164,13 +197,14 @@ public class RescueController {
                                            Authentication auth) {
         try {
             if (auth == null || !auth.isAuthenticated()) {
-                return ResponseEntity.ok(Map.of("success", false, "message", "Please log in first."));
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("success", false, "message", "Please log in first."));
             }
-            boolean isAdmin = auth.getAuthorities().stream()
-                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+            boolean admin = isAdmin(auth);
             Optional<RescueTeam> callerRescue = rescueRepo.findByUsername(auth.getName());
-            if (!isAdmin && callerRescue.isEmpty()) {
-                return ResponseEntity.ok(Map.of("success", false, "message", "Only Rescue Team or Admin can cancel."));
+            if (!admin && callerRescue.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("success", false, "message", "Only Rescue Team or Admin can cancel."));
             }
 
             Optional<EmergencyApplication> appOpt = emergencyRepo.findById(emergencyId);
@@ -186,9 +220,10 @@ public class RescueController {
                 return created;
             });
 
-            if (!isAdmin && callerRescue.isPresent() && t.getRescueId() != null
+            if (!admin && callerRescue.isPresent() && t.getRescueId() != null
                     && !callerRescue.get().getId().equals(t.getRescueId())) {
-                return ResponseEntity.ok(Map.of("success", false, "message", "This request is assigned to another rescue member."));
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("success", false, "message", "This request is assigned to another rescue member."));
             }
 
             String currentStatus = t.getStatus() != null ? t.getStatus() : "Rescue Assigned";
@@ -197,7 +232,8 @@ public class RescueController {
                         "message", "Cannot cancel mission with status \"" + currentStatus + "\"."));
             }
 
-            String reason = payload != null && payload.get("reason") != null ? payload.get("reason").trim() : "";
+            String reason = payload != null && payload.get("reason") != null
+                    ? InputValidator.sanitizeSingleLine(payload.get("reason"), 500) : "";
             String cancelNote = reason.isEmpty() ? "Cancelled by Rescue Team" : "Cancelled by Rescue Team: " + reason;
             String existingNotes = t.getNotes() != null ? t.getNotes().trim() : "";
             t.setStatus("Cancelled");
@@ -210,7 +246,7 @@ public class RescueController {
                             "PetsCare Notice: Emergency request #" + emergencyId
                                     + " (" + app.getAnimalCategory() + ") has been cancelled by Rescue Team.");
                 } catch (Exception smsEx) {
-                    System.err.println("Cancel SMS skip: " + smsEx.getMessage());
+                    logger.warn("Cancel SMS skip: {}", smsEx.getMessage());
                 }
             }
 
@@ -218,8 +254,8 @@ public class RescueController {
                     "success", true,
                     "message", "Emergency request #" + emergencyId + " has been cancelled."));
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.ok(Map.of("success", false, "message", "Error cancelling mission: " + e.getMessage()));
+            logger.error("Error cancelling mission {}", emergencyId, e);
+            return ResponseEntity.ok(Map.of("success", false, "message", "Error cancelling mission."));
         }
     }
 }

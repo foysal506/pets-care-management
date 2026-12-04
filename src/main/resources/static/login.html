@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
     <script src="/js/auth.js" defer></script>
     <style>
@@ -201,6 +202,7 @@
         function redirectByRole(role) {
             if (role === 'ROLE_ADMIN') return '/admin.html';
             if (role === 'ROLE_DOCTOR') return '/doctor.html';
+            if (role === 'ROLE_EMPLOYEE') return '/employee.html';
             if (role === 'ROLE_RESCUE') return '/rescue.html';
             return '/index.html';
         }

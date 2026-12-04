@@ -4,6 +4,9 @@ import com.petscare.entity.AdoptionPet;
 import com.petscare.entity.AdoptionRequest;
 import com.petscare.repository.AdoptionPetRepository;
 import com.petscare.repository.AdoptionRequestRepository;
+import com.petscare.security.InputValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +18,8 @@ import java.util.Map;
 @RequestMapping("/api/adoption")
 public class AdoptionController {
 
+    private static final Logger logger = LoggerFactory.getLogger(AdoptionController.class);
+
     @Autowired
     private AdoptionPetRepository adoptionPetRepository;
 
@@ -23,7 +28,6 @@ public class AdoptionController {
 
     @GetMapping("/list")
     public List<Map<String, Object>> getAdoptionList() {
-        // Return pets WITH images included to match Shop behavior
         return adoptionPetRepository.findAllByOrderByIdDesc()
                 .stream()
                 .filter(pet -> "Available".equalsIgnoreCase(pet.getStatus()))
@@ -49,20 +53,39 @@ public class AdoptionController {
     @PostMapping("/request")
     public ResponseEntity<?> requestAdoption(@RequestBody Map<String, String> payload) {
         try {
+            Integer petId = Integer.parseInt(payload.get("petId"));
+            AdoptionPet pet = adoptionPetRepository.findById(petId).orElse(null);
+            if (pet == null || !"Available".equalsIgnoreCase(pet.getStatus())) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "This pet is no longer available for adoption."));
+            }
+
+            String applicantName = InputValidator.sanitizeSingleLine(payload.get("name"), 150);
+            String phone = InputValidator.sanitizeSingleLine(payload.get("phone"), 20);
+            String email = payload.get("email") != null ? payload.get("email").trim() : "";
+            String reason = InputValidator.sanitizeText(payload.get("reason"), 2000);
+
+            if (applicantName.isEmpty() || !InputValidator.isValidPhone(phone) || reason.isEmpty()) {
+                return ResponseEntity.ok(Map.of("success", false,
+                        "message", "Name, valid phone number, and reason are required."));
+            }
+            if (!InputValidator.isValidOptionalEmail(email)) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "Invalid email format."));
+            }
+
             AdoptionRequest request = new AdoptionRequest();
-            request.setPetId(Integer.parseInt(payload.get("petId")));
-            request.setApplicantName(payload.get("name"));
-            request.setPhone(payload.get("phone"));
-            request.setEmail(payload.get("email"));
-            request.setReason(payload.get("reason"));
+            request.setPetId(petId);
+            request.setApplicantName(applicantName);
+            request.setPhone(phone);
+            request.setEmail(email.isEmpty() ? null : email);
+            request.setReason(reason);
             request.setStatus("Pending");
 
             adoptionRequestRepository.save(request);
 
             return ResponseEntity.ok(Map.of("success", true));
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.ok(Map.of("success", false, "message", e.getMessage()));
+            logger.error("Failed to submit adoption request", e);
+            return ResponseEntity.ok(Map.of("success", false, "message", "Could not submit adoption request."));
         }
     }
 }

@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
     <script src="/js/auth.js" defer></script>
 </head>
@@ -457,7 +458,7 @@
                         </div>
                         <div class="form-group">
                             <label><i class="fa-solid fa-key"></i> Store Password</label>
-                            <input type="password" name="storePassword" id="storePassword" required placeholder="Enter Store Password" class="form-control">
+                            <input type="password" name="storePassword" id="storePassword" placeholder="Enter Store Password" class="form-control">
                         </div>
                         <div class="form-group">
                             <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
@@ -531,7 +532,7 @@
                     </div>
                     <div class="form-group">
                         <label>Initial Password</label>
-                        <input type="password" name="password" required minlength="4" placeholder="Choose initial password" class="form-control">
+                        <input type="password" name="password" required minlength="8" maxlength="72" placeholder="8+ chars (letters & numbers)" class="form-control">
                     </div>
                 </div>
 
@@ -588,7 +589,7 @@
                     </div>
                     <div class="form-group">
                         <label>Initial Password</label>
-                        <input type="password" name="password" required minlength="4" placeholder="Choose initial password" class="form-control">
+                        <input type="password" name="password" required minlength="8" maxlength="72" placeholder="8+ chars (letters & numbers)" class="form-control">
                     </div>
                 </div>
 
@@ -679,7 +680,7 @@
             const el = document.createElement('div');
             el.className = 'toast-item';
             if (isError) el.style.background = '#9f1239';
-            el.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${message}</span>`;
+            el.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(el);
             setTimeout(() => el.remove(), 3200);
         }
@@ -768,13 +769,13 @@
             }
             tbody.innerHTML = orders.slice(0, 5).map(o => `
                 <tr>
-                    <td style="font-weight:700;">#${o.id}</td>
+                    <td style="font-weight:700;">#${Number(o.id)}</td>
                     <td>
-                        <div style="font-weight:600;">${o.customerName}</div>
-                        <div style="font-size:0.8rem; color:var(--text-muted);">${o.phone}</div>
+                        <div style="font-weight:600;">${escapeHtml(o.customerName)}</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(o.phone)}</div>
                     </td>
-                    <td style="font-weight:700; color:var(--primary);">৳${o.totalAmount}</td>
-                    <td><span class="badge ${getBadgeClass(o.status)}">${o.status}</span></td>
+                    <td style="font-weight:700; color:var(--primary);">৳${Number(o.totalAmount || 0)}</td>
+                    <td><span class="badge ${getBadgeClass(o.status)}">${escapeHtml(o.status)}</span></td>
                 </tr>
             `).join('');
         }
@@ -809,24 +810,26 @@
                 return;
             }
             grid.innerHTML = list.map(d => {
-                const initials = `${(d.firstName || 'D')[0]}${(d.lastName || '')[0] || ''}`.toUpperCase();
+                const initials = escapeHtml(`${(d.firstName || 'D')[0]}${(d.lastName || '')[0] || ''}`.toUpperCase());
+                const photo = safeImageSrc(d.photo);
+                const did = Number(d.id);
                 return `
                     <div class="card" style="position:relative;">
-                        <button type="button" onclick="deleteDoctor(${d.id})" title="Delete Doctor"
+                        <button type="button" onclick="deleteDoctor(${did})" title="Delete Doctor"
                             style="position:absolute; top:12px; right:12px; background:rgba(225,29,72,0.14); color:var(--danger); border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                         <div style="display:flex; align-items:center; gap:0.9rem; margin-bottom:0.9rem; padding-right:2.2rem;">
-                            ${d.photo
-                                ? `<img src="${d.photo}" alt="Doctor avatar" class="avatar-circle">`
+                            ${photo
+                                ? `<img src="${photo}" alt="Doctor avatar" class="avatar-circle">`
                                 : `<div class="avatar-circle" style="background:rgba(37,99,235,0.14); color:var(--primary);">${initials}</div>`}
                             <div style="min-width:0;">
-                                <h3 style="margin:0 0 0.25rem; font-size:1.05rem;">${d.firstName} ${d.lastName}</h3>
-                                <span class="badge badge-info">${d.specialty || 'General'}</span>
+                                <h3 style="margin:0 0 0.25rem; font-size:1.05rem;">${escapeHtml(d.firstName)} ${escapeHtml(d.lastName)}</h3>
+                                <span class="badge badge-info">${escapeHtml(d.specialty || 'General')}</span>
                             </div>
                         </div>
-                        <p class="mb-1" style="font-size:0.9rem;"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> ${d.phone}</p>
-                        <p style="font-size:0.9rem; margin:0;"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${d.location || 'Not Specified'}</p>
+                        <p class="mb-1" style="font-size:0.9rem;"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> ${escapeHtml(d.phone)}</p>
+                        <p style="font-size:0.9rem; margin:0;"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${escapeHtml(d.location || 'Not Specified')}</p>
                     </div>
                 `;
             }).join('');
@@ -881,25 +884,29 @@
                 grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">No rescue team members found.</p></div>';
                 return;
             }
-            grid.innerHTML = list.map(r => `
+            grid.innerHTML = list.map(r => {
+                const photo = safeImageSrc(r.photo);
+                const rid = Number(r.id);
+                return `
                 <div class="card" style="position:relative;">
-                    <button type="button" onclick="deleteRescue(${r.id})" title="Delete Rescue Member"
+                    <button type="button" onclick="deleteRescue(${rid})" title="Delete Rescue Member"
                         style="position:absolute; top:12px; right:12px; background:rgba(225,29,72,0.14); color:var(--danger); border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                     <div style="display:flex; align-items:center; gap:0.9rem; margin-bottom:0.9rem; padding-right:2.2rem;">
-                        ${r.photo
-                            ? `<img src="${r.photo}" alt="Rescue avatar" class="avatar-circle">`
+                        ${photo
+                            ? `<img src="${photo}" alt="Rescue avatar" class="avatar-circle">`
                             : `<div class="avatar-circle" style="background:rgba(245,158,11,0.16); color:#d97706;"><i class="fa-solid fa-truck-medical"></i></div>`}
                         <div style="min-width:0;">
-                            <h3 style="margin:0 0 0.25rem; font-size:1.05rem;">${r.firstName} ${r.lastName}</h3>
-                            <span class="badge ${r.status === 'Available' ? 'badge-success' : 'badge-warning'}">${r.status || 'Active'}</span>
+                            <h3 style="margin:0 0 0.25rem; font-size:1.05rem;">${escapeHtml(r.firstName)} ${escapeHtml(r.lastName)}</h3>
+                            <span class="badge ${r.status === 'Available' ? 'badge-success' : 'badge-warning'}">${escapeHtml(r.status || 'Active')}</span>
                         </div>
                     </div>
-                    <p class="mb-1" style="font-size:0.9rem;"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> ${r.phone}</p>
-                    <p style="font-size:0.9rem; margin:0;"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${r.location || 'Not Specified'}</p>
+                    <p class="mb-1" style="font-size:0.9rem;"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> ${escapeHtml(r.phone)}</p>
+                    <p style="font-size:0.9rem; margin:0;"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${escapeHtml(r.location || 'Not Specified')}</p>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function deleteRescue(id) {
@@ -950,24 +957,28 @@
                 tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No products found.</td></tr>';
                 return;
             }
-            tbody.innerHTML = list.map(p => `
+            tbody.innerHTML = list.map(p => {
+                const imgSrc = safeImageSrc(p.imageBase64 || p.image || '');
+                const pid = Number(p.id);
+                return `
                 <tr>
                     <td>
-                        ${p.imageBase64 || p.image
-                            ? `<img src="${p.imageBase64 || p.image}" alt="${p.name}" style="width:42px; height:42px; object-fit:cover; border-radius:0.5rem;">`
+                        ${imgSrc
+                            ? `<img src="${imgSrc}" alt="${escapeHtml(p.name)}" style="width:42px; height:42px; object-fit:cover; border-radius:0.5rem;">`
                             : `<div style="width:42px; height:42px; background:var(--bg-light); border:1px solid var(--border-color); border-radius:0.5rem; display:flex; align-items:center; justify-content:center; color:var(--text-muted);"><i class="fa-solid fa-box"></i></div>`}
                     </td>
-                    <td style="font-weight:600;">${p.name}</td>
-                    <td><span class="badge badge-info">${p.category}</span></td>
+                    <td style="font-weight:600;">${escapeHtml(p.name)}</td>
+                    <td><span class="badge badge-info">${escapeHtml(p.category)}</span></td>
                     <td style="font-weight:700;">৳${Number(p.price || 0).toFixed(2)}</td>
-                    <td>${p.quantity}</td>
+                    <td>${Number(p.quantity || 0)}</td>
                     <td>
-                        <button type="button" class="btn-outline-muted" style="padding:0.32rem 0.65rem; font-size:0.82rem; border-color:var(--danger); color:var(--danger);" onclick="deleteProduct(${p.id})" title="Delete product">
+                        <button type="button" class="btn-outline-muted" style="padding:0.32rem 0.65rem; font-size:0.82rem; border-color:var(--danger); color:var(--danger);" onclick="deleteProduct(${pid})" title="Delete product">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function deleteProduct(id) {
@@ -1049,19 +1060,19 @@
             }
             tbody.innerHTML = list.map(t => `
                 <tr>
-                    <td style="font-weight:700;">#${t.appId}</td>
-                    <td>${t.applicant}</td>
-                    <td>${t.animal}</td>
-                    <td>${t.doctor || '<span class="text-muted">Unassigned</span>'}</td>
+                    <td style="font-weight:700;">#${Number(t.appId)}</td>
+                    <td>${escapeHtml(t.applicant)}</td>
+                    <td>${escapeHtml(t.animal)}</td>
+                    <td>${t.doctor ? escapeHtml(t.doctor) : '<span class="text-muted">Unassigned</span>'}</td>
                     <td>
                         <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-                            <span class="badge ${getStatusBadge(t.status)}">${t.status}</span>
+                            <span class="badge ${getStatusBadge(t.status)}">${escapeHtml(t.status)}</span>
                             ${t.status === 'Completed'
-                                ? `<button type="button" onclick="moveToAdoption(${t.id}, ${t.appId})" style="padding:0.25rem 0.6rem; font-size:0.75rem; background:var(--primary); color:white; border:none; border-radius:0.45rem; cursor:pointer; font-weight:600;"><i class="fa-solid fa-paw"></i> Give for Adoption</button>`
+                                ? `<button type="button" onclick="moveToAdoption(${Number(t.id)}, ${Number(t.appId)})" style="padding:0.25rem 0.6rem; font-size:0.75rem; background:var(--primary); color:white; border:none; border-radius:0.45rem; cursor:pointer; font-weight:600;"><i class="fa-solid fa-paw"></i> Give for Adoption</button>`
                                 : ''}
                         </div>
                     </td>
-                    <td>${t.updated || '-'}</td>
+                    <td>${escapeHtml(t.updated || '-')}</td>
                 </tr>
             `).join('');
         }
@@ -1116,19 +1127,19 @@
             }
             tbody.innerHTML = list.map(app => `
                 <tr>
-                    <td style="font-weight:700;">#${app.id}</td>
-                    <td>${app.applicantName}</td>
-                    <td>${app.phone}</td>
-                    <td><span class="badge badge-info">${app.animalCategory}</span></td>
-                    <td><span class="badge ${getStatusBadge(app.status)}">${app.status || 'Submitted'}</span></td>
+                    <td style="font-weight:700;">#${Number(app.id)}</td>
+                    <td>${escapeHtml(app.applicantName)}</td>
+                    <td>${escapeHtml(app.phone)}</td>
+                    <td><span class="badge badge-info">${escapeHtml(app.animalCategory)}</span></td>
+                    <td><span class="badge ${getStatusBadge(app.status)}">${escapeHtml(app.status || 'Submitted')}</span></td>
                     <td>
                         ${app.hasImage
-                            ? `<button type="button" class="btn-outline-muted" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="previewAppPhoto(${app.id})"><i class="fa-solid fa-image"></i> View</button>`
+                            ? `<button type="button" class="btn-outline-muted" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="previewAppPhoto(${Number(app.id)})"><i class="fa-solid fa-image"></i> View</button>`
                             : '<span class="text-muted">-</span>'}
                     </td>
-                    <td style="max-width:220px;">${app.description}</td>
-                    <td>${app.location}, ${app.area}</td>
-                    <td>${app.applicationDate ? new Date(app.applicationDate).toLocaleDateString() : 'N/A'}</td>
+                    <td style="max-width:220px;">${escapeHtml(app.description)}</td>
+                    <td>${escapeHtml(app.location)}, ${escapeHtml(app.area)}</td>
+                    <td>${app.applicationDate ? escapeHtml(new Date(app.applicationDate).toLocaleDateString()) : 'N/A'}</td>
                 </tr>
             `).join('');
         }
@@ -1140,8 +1151,9 @@
             fetch(`/api/admin/applications/${appId}/image`)
                 .then(res => res.json())
                 .then(res => {
-                    if (res && res.image) {
-                        document.getElementById('appPhotoBody').innerHTML = `<img src="${res.image}" alt="Emergency pet" style="width:100%; max-height:360px; object-fit:contain; border-radius:0.75rem;">`;
+                    const imgSrc = safeImageSrc(res && res.image);
+                    if (imgSrc) {
+                        document.getElementById('appPhotoBody').innerHTML = `<img src="${imgSrc}" alt="Emergency pet" style="width:100%; max-height:360px; object-fit:contain; border-radius:0.75rem;">`;
                     } else {
                         document.getElementById('appPhotoBody').innerHTML = '<p class="text-muted">No image stored for this application.</p>';
                     }
@@ -1188,44 +1200,45 @@
                 let itemsCount = 0;
                 try { itemsCount = JSON.parse(o.items || '[]').length; } catch (_) {}
                 const borderAccent = o.status === 'Delivered' ? '#10b981' : o.status === 'Rejected' ? '#e11d48' : o.status === 'Out for Delivery' ? '#3b82f6' : '#f59e0b';
+                const oid = Number(o.id);
 
                 let actionButtons = '';
                 if (o.status === 'Out for Delivery' || o.status === 'Delivered') {
                     actionButtons = `
-                        <button type="button" class="btn-outline-muted" onclick="viewOrder(${o.id})"><i class="fa-solid fa-eye"></i> View</button>
-                        <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> ${o.status}</span>
+                        <button type="button" class="btn-outline-muted" onclick="viewOrder(${oid})"><i class="fa-solid fa-eye"></i> View</button>
+                        <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> ${escapeHtml(o.status)}</span>
                     `;
                 } else if (o.status === 'Rejected') {
                     actionButtons = `
-                        <button type="button" class="btn-outline-muted" onclick="viewOrder(${o.id})"><i class="fa-solid fa-eye"></i> View</button>
+                        <button type="button" class="btn-outline-muted" onclick="viewOrder(${oid})"><i class="fa-solid fa-eye"></i> View</button>
                         <span class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Rejected</span>
                     `;
                 } else {
                     actionButtons = `
-                        <button type="button" class="btn-outline-muted" onclick="viewOrder(${o.id})"><i class="fa-solid fa-eye"></i> View</button>
-                        <button type="button" class="btn-primary" style="background:var(--success); padding:0.48rem 0.9rem;" onclick="handleApprove(${o.id})"><i class="fa-solid fa-check"></i> Approve</button>
-                        <button type="button" class="btn-outline-muted" style="border-color:var(--danger); color:var(--danger);" onclick="handleReject(${o.id})"><i class="fa-solid fa-xmark"></i> Reject</button>
+                        <button type="button" class="btn-outline-muted" onclick="viewOrder(${oid})"><i class="fa-solid fa-eye"></i> View</button>
+                        <button type="button" class="btn-primary" style="background:var(--success); padding:0.48rem 0.9rem;" onclick="handleApprove(${oid})"><i class="fa-solid fa-check"></i> Approve</button>
+                        <button type="button" class="btn-outline-muted" style="border-color:var(--danger); color:var(--danger);" onclick="handleReject(${oid})"><i class="fa-solid fa-xmark"></i> Reject</button>
                     `;
                 }
 
                 return `
-                    <div id="order-${o.id}" class="order-row-card" style="border-left:4px solid ${borderAccent};">
+                    <div id="order-${oid}" class="order-row-card" style="border-left:4px solid ${borderAccent};">
                         <div>
-                            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">ORDER #${o.id}</div>
-                            <div style="font-weight:700; font-size:1rem; color:var(--text-primary);">${o.customerName}</div>
-                            <div style="font-size:0.84rem; color:var(--text-secondary);">${o.phone} · ${o.location}</div>
-                            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${itemsCount} item(s) · ${o.paymentMethod || 'COD'}</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">ORDER #${oid}</div>
+                            <div style="font-weight:700; font-size:1rem; color:var(--text-primary);">${escapeHtml(o.customerName)}</div>
+                            <div style="font-size:0.84rem; color:var(--text-secondary);">${escapeHtml(o.phone)} · ${escapeHtml(o.location)}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${itemsCount} item(s) · ${escapeHtml(o.paymentMethod || 'COD')}</div>
                         </div>
                         <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
                             <div style="text-align:right;">
-                                <div style="font-size:1.12rem; font-weight:800; color:var(--primary);">৳${o.totalAmount}</div>
+                                <div style="font-size:1.12rem; font-weight:800; color:var(--primary);">৳${Number(o.totalAmount || 0)}</div>
                                 <div style="display:flex; gap:0.35rem; margin-top:0.2rem; justify-content:flex-end;">
-                                    <span class="badge ${o.paymentStatus === 'Paid' ? 'badge-success' : 'badge-warning'}">${o.paymentStatus || 'Pending'}</span>
-                                    <span class="badge ${getBadgeClass(o.status)}">${o.status}</span>
+                                    <span class="badge ${o.paymentStatus === 'Paid' ? 'badge-success' : 'badge-warning'}">${escapeHtml(o.paymentStatus || 'Pending')}</span>
+                                    <span class="badge ${getBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
                                 </div>
                             </div>
                         </div>
-                        <div id="actions-${o.id}" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                        <div id="actions-${oid}" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
                             ${actionButtons}
                         </div>
                     </div>
@@ -1241,18 +1254,18 @@
             document.getElementById('orderModalTitle').textContent = `Order #${order.id} Details`;
             document.getElementById('orderModalBody').innerHTML = `
                 <div style="background:var(--bg-light); border:1px solid var(--border-color); padding:0.9rem; border-radius:0.75rem; margin-bottom:0.85rem;">
-                    <p class="mb-1"><strong>Customer:</strong> ${order.customerName}</p>
-                    <p class="mb-1"><strong>Phone:</strong> ${order.phone}</p>
-                    <p class="mb-1"><strong>Address:</strong> ${order.location}</p>
-                    <p style="margin:0;"><strong>Payment:</strong> ${order.paymentMethod || 'COD'} (${order.paymentStatus || 'Pending'})</p>
+                    <p class="mb-1"><strong>Customer:</strong> ${escapeHtml(order.customerName)}</p>
+                    <p class="mb-1"><strong>Phone:</strong> ${escapeHtml(order.phone)}</p>
+                    <p class="mb-1"><strong>Address:</strong> ${escapeHtml(order.location)}</p>
+                    <p style="margin:0;"><strong>Payment:</strong> ${escapeHtml(order.paymentMethod || 'COD')} (${escapeHtml(order.paymentStatus || 'Pending')})</p>
                 </div>
                 <h4 style="margin-bottom:0.5rem;">Items (${items.length})</h4>
                 <div style="display:flex; flex-direction:column; gap:0.4rem; margin-bottom:0.9rem;">
-                    ${items.map(it => `<div style="display:flex; justify-content:space-between; padding:0.45rem 0.65rem; background:var(--bg-light); border-radius:0.5rem;"><span>${it.name} &times; ${it.quantity}</span><strong>৳${(Number(it.price || 0) * Number(it.quantity || 1)).toFixed(2)}</strong></div>`).join('') || '<span class="text-muted">No item details</span>'}
+                    ${items.map(it => `<div style="display:flex; justify-content:space-between; padding:0.45rem 0.65rem; background:var(--bg-light); border-radius:0.5rem;"><span>${escapeHtml(it.name)} &times; ${Number(it.quantity || 1)}</span><strong>৳${(Number(it.price || 0) * Number(it.quantity || 1)).toFixed(2)}</strong></div>`).join('') || '<span class="text-muted">No item details</span>'}
                 </div>
                 <div style="display:flex; justify-content:space-between; font-size:1.05rem; font-weight:800; padding-top:0.5rem; border-top:1px solid var(--border-color);">
                     <span>Total Amount</span>
-                    <span style="color:var(--primary);">৳${order.totalAmount}</span>
+                    <span style="color:var(--primary);">৳${Number(order.totalAmount || 0)}</span>
                 </div>
             `;
             openModal('orderDetailsModal');
@@ -1306,17 +1319,17 @@
                     }
                     tbody.innerHTML = data.map(a => `
                         <tr>
-                            <td style="font-weight:700;">#${a.id}</td>
-                            <td>${a.petName || 'Unknown Pet'}</td>
-                            <td>${a.applicant}</td>
-                            <td>${a.phone}</td>
-                            <td>${a.reason}</td>
-                            <td><span class="badge ${a.status === 'Approved' ? 'badge-success' : (a.status === 'Rejected' ? 'badge-danger' : 'badge-warning')}">${a.status}</span></td>
+                            <td style="font-weight:700;">#${Number(a.id)}</td>
+                            <td>${escapeHtml(a.petName || 'Unknown Pet')}</td>
+                            <td>${escapeHtml(a.applicant)}</td>
+                            <td>${escapeHtml(a.phone)}</td>
+                            <td>${escapeHtml(a.reason)}</td>
+                            <td><span class="badge ${a.status === 'Approved' ? 'badge-success' : (a.status === 'Rejected' ? 'badge-danger' : 'badge-warning')}">${escapeHtml(a.status)}</span></td>
                             <td>
                                 ${a.status && a.status.trim().toLowerCase() === 'pending' ? `
                                     <div style="display:flex; gap:0.35rem;">
-                                        <button type="button" class="btn-primary" style="padding:0.3rem 0.6rem; font-size:0.82rem;" onclick="updateAdoptionStatus(${a.id}, 'Approved')"><i class="fa-solid fa-check"></i></button>
-                                        <button type="button" class="btn-outline-muted" style="padding:0.3rem 0.6rem; font-size:0.82rem; border-color:var(--danger); color:var(--danger);" onclick="updateAdoptionStatus(${a.id}, 'Rejected')"><i class="fa-solid fa-xmark"></i></button>
+                                        <button type="button" class="btn-primary" style="padding:0.3rem 0.6rem; font-size:0.82rem;" onclick="updateAdoptionStatus(${Number(a.id)}, 'Approved')"><i class="fa-solid fa-check"></i></button>
+                                        <button type="button" class="btn-outline-muted" style="padding:0.3rem 0.6rem; font-size:0.82rem; border-color:var(--danger); color:var(--danger);" onclick="updateAdoptionStatus(${Number(a.id)}, 'Rejected')"><i class="fa-solid fa-xmark"></i></button>
                                     </div>
                                 ` : '<span class="text-muted">-</span>'}
                             </td>
@@ -1336,15 +1349,15 @@
                     }
                     tbody.innerHTML = data.map(p => `
                         <tr>
-                            <td style="font-weight:700;">#${p.id}</td>
+                            <td style="font-weight:700;">#${Number(p.id)}</td>
                             <td>
                                 <div style="display:flex; align-items:center; gap:0.65rem;">
                                     <div class="avatar-circle" style="width:36px; height:36px; font-size:0.9rem; background:rgba(37,99,235,0.14); color:var(--primary);"><i class="fa-solid fa-paw"></i></div>
-                                    <span style="font-weight:600;">${p.name}</span>
+                                    <span style="font-weight:600;">${escapeHtml(p.name)}</span>
                                 </div>
                             </td>
-                            <td>${p.category}</td>
-                            <td><span class="badge ${p.status === 'Available' ? 'badge-success' : 'badge-info'}">${p.status}</span></td>
+                            <td>${escapeHtml(p.category)}</td>
+                            <td><span class="badge ${p.status === 'Available' ? 'badge-success' : 'badge-info'}">${escapeHtml(p.status)}</span></td>
                         </tr>
                     `).join('');
                 });
@@ -1387,13 +1400,13 @@
                     }
                     tbody.innerHTML = data.map(d => `
                         <tr>
-                            <td style="font-weight:700;">#${d.id}</td>
-                            <td>${d.donorName}</td>
-                            <td>${d.phone}</td>
-                            <td style="font-weight:700; color:var(--danger);">৳${d.amount}</td>
-                            <td>${d.purpose || '-'}</td>
-                            <td>${d.date ? new Date(d.date).toLocaleDateString() : 'N/A'}</td>
-                            <td><span class="badge ${d.status === 'Successful' ? 'badge-success' : 'badge-warning'}">${d.status}</span></td>
+                            <td style="font-weight:700;">#${Number(d.id)}</td>
+                            <td>${escapeHtml(d.donorName)}</td>
+                            <td>${escapeHtml(d.phone)}</td>
+                            <td style="font-weight:700; color:var(--danger);">৳${Number(d.amount || 0)}</td>
+                            <td>${escapeHtml(d.purpose || '-')}</td>
+                            <td>${d.date ? escapeHtml(new Date(d.date).toLocaleDateString()) : 'N/A'}</td>
+                            <td><span class="badge ${d.status === 'Successful' ? 'badge-success' : 'badge-warning'}">${escapeHtml(d.status)}</span></td>
                         </tr>
                     `).join('');
                 });
@@ -1405,7 +1418,9 @@
                 .then(data => {
                     if (data) {
                         document.getElementById('storeId').value = data.storeId || '';
-                        document.getElementById('storePassword').value = data.storePassword || '';
+                        const passEl = document.getElementById('storePassword');
+                        passEl.value = '';
+                        passEl.placeholder = data.hasStorePassword ? 'Saved (leave blank to keep current)' : 'Enter Store Password';
                         document.getElementById('isLive').checked = Boolean(data.live);
                     }
                 });

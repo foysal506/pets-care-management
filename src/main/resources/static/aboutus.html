@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
 </head>
 
@@ -115,19 +116,22 @@
                         grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">No doctors available yet.</p></div>';
                         return;
                     }
-                    grid.innerHTML = data.map(d => `
+                    grid.innerHTML = data.map(d => {
+                        const photo = safeImageSrc(d.photo);
+                        return `
                         <div class="card">
                             <div style="display:flex; align-items:center; gap:0.9rem; margin-bottom:0.85rem;">
-                                ${d.photo ? `<img src="${d.photo}" alt="Doctor avatar" class="avatar-circle">` : `<div class="avatar-circle" style="background:rgba(37,99,235,0.14); color:var(--primary);"><i class="fa-solid fa-user-doctor"></i></div>`}
+                                ${photo ? `<img src="${photo}" alt="Doctor avatar" class="avatar-circle">` : `<div class="avatar-circle" style="background:rgba(37,99,235,0.14); color:var(--primary);"><i class="fa-solid fa-user-doctor"></i></div>`}
                                 <div>
-                                    <h3 style="margin:0 0 0.2rem; font-size:1.05rem;">${d.firstName} ${d.lastName}</h3>
-                                    <span class="badge badge-info">${d.specialty || 'General'}</span>
+                                    <h3 style="margin:0 0 0.2rem; font-size:1.05rem;">${escapeHtml(d.firstName)} ${escapeHtml(d.lastName)}</h3>
+                                    <span class="badge badge-info">${escapeHtml(d.specialty || 'General')}</span>
                                 </div>
                             </div>
-                            <p class="mb-1 text-muted"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> ${d.phone}</p>
-                            <p style="margin:0;" class="text-muted"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${d.location || 'Not Specified'}</p>
+                            <p class="mb-1 text-muted"><i class="fa-solid fa-phone" style="color:var(--primary);"></i> ${escapeHtml(d.phone)}</p>
+                            <p style="margin:0;" class="text-muted"><i class="fa-solid fa-location-dot" style="color:var(--secondary);"></i> ${escapeHtml(d.location || 'Not Specified')}</p>
                         </div>
-                    `).join('');
+                    `;
+                    }).join('');
                 })
                 .catch(err => console.error('Error loading public doctors:', err));
 
@@ -140,19 +144,22 @@
                         grid.innerHTML = '<div class="card text-center" style="grid-column:1/-1;"><p class="text-muted">No rescue team members available yet.</p></div>';
                         return;
                     }
-                    grid.innerHTML = data.map(r => `
+                    grid.innerHTML = data.map(r => {
+                        const photo = safeImageSrc(r.photo);
+                        return `
                         <div class="card">
                             <div style="display:flex; align-items:center; gap:0.9rem; margin-bottom:0.85rem;">
-                                ${r.photo ? `<img src="${r.photo}" alt="Rescue avatar" class="avatar-circle">` : `<div class="avatar-circle" style="background:rgba(16,185,129,0.14); color:var(--success);"><i class="fa-solid fa-truck-medical"></i></div>`}
+                                ${photo ? `<img src="${photo}" alt="Rescue avatar" class="avatar-circle">` : `<div class="avatar-circle" style="background:rgba(16,185,129,0.14); color:var(--success);"><i class="fa-solid fa-truck-medical"></i></div>`}
                                 <div>
-                                    <h3 style="margin:0 0 0.2rem; font-size:1.05rem;">${r.firstName} ${r.lastName}</h3>
-                                    <span class="badge badge-success">${r.status || 'Active'}</span>
+                                    <h3 style="margin:0 0 0.2rem; font-size:1.05rem;">${escapeHtml(r.firstName)} ${escapeHtml(r.lastName)}</h3>
+                                    <span class="badge badge-success">${escapeHtml(r.status || 'Active')}</span>
                                 </div>
                             </div>
-                            <p class="mb-1 text-muted"><i class="fa-solid fa-phone" style="color:var(--success);"></i> ${r.phone}</p>
-                            <p style="margin:0;" class="text-muted"><i class="fa-solid fa-location-dot" style="color:var(--success);"></i> ${r.location}</p>
+                            <p class="mb-1 text-muted"><i class="fa-solid fa-phone" style="color:var(--success);"></i> ${escapeHtml(r.phone)}</p>
+                            <p style="margin:0;" class="text-muted"><i class="fa-solid fa-location-dot" style="color:var(--success);"></i> ${escapeHtml(r.location)}</p>
                         </div>
-                    `).join('');
+                    `;
+                    }).join('');
                 })
                 .catch(err => console.error('Error loading public rescue team:', err));
         }

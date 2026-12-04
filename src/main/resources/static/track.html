@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#2563eb">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <script src="/js/security.js"></script>
     <script src="/js/pwa.js" defer></script>
     <style>
         .track-grid {
@@ -161,8 +162,8 @@
                         <div class="timeline-dot" style="border-color:var(--danger); background:var(--danger);"></div>
                         <div class="timeline-content" style="border-left:4px solid var(--danger);">
                             <h3 style="margin-bottom:0.45rem; color:var(--danger);">Request Cancelled</h3>
-                            <p class="text-muted">Application #${app.id} was cancelled by the rescue team.</p>
-                            ${app.updated ? `<p class="mt-2 text-muted" style="font-size:0.85rem;">Last updated: ${app.updated}</p>` : ''}
+                            <p class="text-muted">Application #${Number(app.id)} was cancelled by the rescue team.</p>
+                            ${app.updated ? `<p class="mt-2 text-muted" style="font-size:0.85rem;">Last updated: ${escapeHtml(app.updated)}</p>` : ''}
                         </div>
                     </div>
                 `;
@@ -199,10 +200,10 @@
                     <div class="${className}">
                         <div class="timeline-dot"></div>
                         <div class="timeline-content">
-                            <h3 style="margin-bottom:0.4rem; color:${index === activeIndex ? 'var(--primary)' : 'var(--text-primary)'}">${step.label}</h3>
-                            <p class="text-muted">${step.desc}</p>
-                            ${index === activeIndex && app.updated ? `<p class="mt-2 text-muted" style="font-size:0.85rem;">Last updated: ${app.updated}</p>` : ''}
-                            ${index === activeIndex ? `<p class="mt-1" style="font-size:0.86rem; font-weight:700; color:var(--primary);">Current Status: ${currentStatus}</p>` : ''}
+                            <h3 style="margin-bottom:0.4rem; color:${index === activeIndex ? 'var(--primary)' : 'var(--text-primary)'}">${escapeHtml(step.label)}</h3>
+                            <p class="text-muted">${escapeHtml(step.desc)}</p>
+                            ${index === activeIndex && app.updated ? `<p class="mt-2 text-muted" style="font-size:0.85rem;">Last updated: ${escapeHtml(app.updated)}</p>` : ''}
+                            ${index === activeIndex ? `<p class="mt-1" style="font-size:0.86rem; font-weight:700; color:var(--primary);">Current Status: ${escapeHtml(currentStatus)}</p>` : ''}
                         </div>
                     </div>
                 `;
